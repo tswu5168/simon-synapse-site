@@ -492,7 +492,7 @@ async function run(){
       if(timedOut){$('#stat').textContent='';$('#out').innerHTML=(txt?md(txt):'')+'<p style="color:var(--ji)">AI 太久沒有回應，已自動停止。</p><p class="ph">請稍後再試，或按「複製提示詞」貼到其他 AI。</p>'}
       else{$('#stat').textContent='已停止解盤。';if(!txt)$('#out').innerHTML='<p class="ph">已停止。按「開始解盤」可以重新開始。</p>'}
     }
-    else if(e.status===429&&e.type==='cooldown'){startCool(e.retry);$('#stat').textContent='';$('#out').innerHTML=`<p style="color:var(--ji)">查詢太頻繁了。</p><p class="ph">同一個來源 60 秒內只能查詢 1 次，請等 ${esc(e.retry)} 秒後再按「開始解盤」。</p>`}
+    else if(e.status===429&&(e.type==='cooldown'||!e.type)){startCool(e.retry);$('#stat').textContent='';$('#out').innerHTML=`<p style="color:var(--ji)">查詢太頻繁了。</p><p class="ph">同一個來源 60 秒內只能查詢 1 次，請等 ${esc(e.retry)} 秒後再按「開始解盤」。</p>`}
     else if(e.status===403&&e.type==='bot'){$('#stat').textContent='';$('#out').innerHTML='<p style="color:var(--ji)">沒有通過機器人驗證。</p><p class="ph">請重新整理頁面後再試一次。</p>'}
     else if(e.status===429&&e.type==='global'){$('#stat').textContent='本站今天的免費額度已全部用完。';$('#out').innerHTML='<p style="color:var(--ji);font-weight:700">本站今天的免費 AI 解盤額度已全部用完。</p><p class="ph">明天即可恢復。排盤與運限仍可使用；也可以按「複製提示詞」貼到其他 AI。</p>';showQuota('global')}
     else if(e.status===429){$('#stat').textContent='今天的免費次數已用完。';$('#out').innerHTML='<p class="ph">今天的免費解盤次數已用完。排盤與運限仍可使用；也可以按「複製提示詞」貼到其他 AI。</p>';showQuota('ip')}
