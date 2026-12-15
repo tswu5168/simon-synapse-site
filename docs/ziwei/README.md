@@ -46,3 +46,9 @@ Turnstile Site key（公開值）寫在 `public/ziwei/index.html` 的 `TURNSTILE
 1. 到 https://openrouter.ai/models 搜尋 `:free`。
 2. 修改 `functions/api/ziwei-ai.js` 的 `FREE_MODELS`。
 3. 推上 `main`，Cloudflare 自動部署。
+
+## 出生時間校正、格局判定、流月流日（2026-12-15）
+
+- 出生時間校正：表單輸入「幾點幾分」與台灣縣市。先依 IANA tz `Asia/Taipei` 判斷夏令時間（1946–1961、1974–1975、1979）與 1937-10-01～1945-09-21 的日本時間，需要時扣 60 分；再加經度修正 `(經度−120)×4 分` 與均時差（NOAA 近似式），得到真太陽時後決定時辰。跨日時改用換日後的國曆日期排盤。勾選「只知道時辰」則不校正。
+- 格局判定：`public/ziwei/patterns.js`，由 Renhuai123/ziwei-doushu（MIT）的 `lib/ziwei/patterns*.ts` 以 OpenCC 轉台灣繁體、接上 iztro 結構後用 esbuild 打包（全域 `ZWPAT.detect(astrolabe, age)`）。原始碼與打包方式放在 tianji-ziwei repo 的 `patterns/`。
+- 運限：流年／流月／流日三層，使用 iztro `horoscope(date, timeIndex)` 的 `yearly`、`monthly`、`daily`。

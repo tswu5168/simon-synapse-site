@@ -13,6 +13,10 @@ sources:
     url: https://github.com/SylarLong/iztro
   - title: OpenRouter API 用量限制
     url: https://openrouter.ai/docs/api-reference/limits
+  - title: ziwei-doushu 開源排盤引擎（格局規則來源，MIT）
+    url: https://github.com/Renhuai123/ziwei-doushu
+  - title: IANA tz 資料庫：Asia/Taipei 夏令時間紀錄
+    url: https://github.com/eggert/tz/blob/main/asia
 aiAssisted: true
 draft: false
 featured: false
@@ -29,7 +33,15 @@ status: 運作中
 
 ## 排盤
 
-排盤由 MIT 授權的 iztro 在瀏覽器內計算，支援國曆、農曆、閏月與早晚子時。命盤以傳統 4×4 宮格呈現主星亮度、生年四化，點選宮位會標出三方四正；運限分頁可查任一年份的大限、流年命宮與流年四化。
+排盤由 MIT 授權的 iztro 在瀏覽器內計算，支援國曆、農曆、閏月與早晚子時。命盤以傳統 4×4 宮格呈現主星亮度、生年四化，點選宮位會標出三方四正；運限分頁可切換流年、流月、流日，查任一天的運限命宮與四化。
+
+## 出生時間校正
+
+時辰排錯，整張盤就錯。輸入幾點幾分與出生縣市後，系統先判斷台灣當年是否實施夏令時間（1946–1961、1974–1975、1979 年的部分月份）或 1937–1945 年的日本時間，需要時扣 1 小時；再依經度與均時差換成真太陽時，最後才決定時辰。只知道時辰的人可以略過校正。
+
+## 格局判定
+
+格局規則移植自開源專案 ziwei-doushu（MIT 授權），依《紫微斗數全書》等古書條件逐條判定，列出成立、加分與破格條件與出處。判定結果也會送給 AI，要求它以此為準，不自行杜撰格局。
 
 ## AI 解盤
 

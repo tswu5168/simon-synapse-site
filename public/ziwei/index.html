@@ -61,12 +61,15 @@ form.birth{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 10px;padding
 .go{background:var(--zi);border-color:var(--zi);color:#fff;font-weight:700;flex:0 0 auto;padding:0 22px}
 .go:hover{background:#3a1f61}
 .err{flex-basis:100%;margin:0;color:var(--ji);font-size:14px}
+.tnote{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;font-size:14px;color:var(--soft);min-height:24px}
+.tnote b{color:var(--ink)}.tnote .chk{min-height:36px;color:var(--ink)}
+.tnote:has(#tnoteTxt:empty):has(#dstWrap[hidden]){display:none}
 .err:empty{display:none}
 @media(max-width:640px){
   form.birth{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
   .brand{grid-column:1/-1}
   .f,.f.w2{grid-column:span 3}.f.sm{grid-column:span 2}
-  .chk,.go{grid-column:span 3}.go{grid-column:1/-1}
+  .chk,.go{grid-column:span 3}.go,.tnote{grid-column:1/-1}
 }
 </style>
 <header class="bar">
@@ -79,9 +82,13 @@ form.birth{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 10px;padding
     <label class="f sm">日<input id="d" type="number" inputmode="numeric" min="1" max="31" value="15"></label>
     <button type="button" class="pickBtn" id="pickBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="dp">快速選日期</button>
     <label class="chk" id="leapWrap" hidden><input type="checkbox" id="leap">閏月</label>
-    <label class="f w2">時辰（23 點後選晚子）<select id="t"></select></label>
+    <label class="f" id="tmWrap">出生時間<input id="tm" type="time" value="12:00"></label>
+    <label class="f w2" id="tWrap" hidden>時辰（23 點後選晚子）<select id="t"></select></label>
+    <label class="f">出生地<select id="pl"></select></label>
+    <label class="chk"><input type="checkbox" id="noMin">只知道時辰</label>
     <div class="f"><span id="gL">性別</span><div class="seg" role="radiogroup" aria-labelledby="gL"><label><input type="radio" name="g" value="男" checked>男</label><label><input type="radio" name="g" value="女">女</label></div></div>
     <button class="go" type="submit">排盤</button>
+    <div class="tnote" id="tnote" aria-live="polite"><span id="tnoteTxt"></span><label class="chk" id="dstWrap" hidden><input type="checkbox" id="dst" checked><span id="dstTxt">扣除 1 小時</span></label></div>
     <p class="err" id="err" role="alert"></p>
   </form>
   <div class="dp" id="dp" role="dialog" aria-label="快速選擇出生日期" hidden>
@@ -132,13 +139,20 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr
 
 <style>
 .side{display:flex;flex-direction:column;container-type:inline-size;min-height:0}
+@media(min-width:1001px){.side{position:sticky;top:0;align-self:start;height:100vh;height:100dvh}.side .pane{overflow-y:auto;overscroll-behavior:contain}}
 .tabs{display:flex;border-bottom:1px solid var(--line);background:var(--zi3)}
 .tabs button{flex:1;border:0;border-radius:0;background:transparent;font-family:var(--kai);font-size:18px;color:var(--soft);border-bottom:3px solid transparent}
 .tabs button[aria-selected=true]{color:var(--zi);border-bottom-color:var(--zi);font-weight:700}
 .pane{flex:1;display:flex;flex-direction:column;gap:14px;padding:clamp(12px,2vw,20px);min-height:0}
 .pane h3{font-family:var(--kai);font-size:20px;margin:0 0 6px;line-height:1.2}
 .yr{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px}
-.yr input{min-height:44px;border:1px solid var(--line);border-radius:8px;text-align:center;width:100%;font-family:var(--kai);font-size:20px}
+.yr input{min-height:44px;border:1px solid var(--line);border-radius:8px;text-align:center;width:100%;font-family:var(--kai);font-size:19px;background:#fff}
+.lvWrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.lvWrap .lv{grid-column:1/-1}
+.today{padding:0 12px}
+.muGrid{display:grid;gap:12px}
+.muGrid h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.muGrid h3 small{font-family:var(--sans);font-size:13px;color:var(--soft);font-weight:400}
 .lastgrow{flex:1;display:flex;flex-direction:column}.lastgrow .decs{flex:1;grid-auto-rows:minmax(44px,1fr)}
 .decs{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:4px}
 .dec{border:1px solid var(--line);border-radius:6px;padding:4px;text-align:center;font-size:13px;line-height:1.3;color:var(--soft)}
@@ -179,23 +193,45 @@ details pre{white-space:pre-wrap;font:13px/1.5 var(--sans);background:var(--zi3)
 .adbox::before{content:"廣告";display:block;font-size:12px;color:var(--soft);margin-bottom:4px}
 .privacy-btn{min-height:44px;margin-top:4px}
 .about a{color:var(--zi)}
+.geIntro{margin:0;font-size:15px}
+.geIntro b{color:var(--zi)}
+.geList{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));align-content:start}
+.ge{border:1px solid var(--line);border-left:5px solid var(--c,var(--zi));border-radius:8px;padding:10px 12px;display:grid;gap:6px;background:#fff}
+.ge.excellent{--c:var(--lu)}.ge.good{--c:var(--ke)}.ge.neutral{--c:var(--soft)}.ge.caution{--c:var(--ji)}
+.ge h4{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;font-family:var(--kai);font-size:19px;line-height:1.2}
+.ge h4 .lvTag{font-family:var(--sans);font-size:12px;font-weight:700;color:#fff;background:var(--c);border-radius:4px;padding:1px 6px}
+.ge h4 .gp{font-family:var(--sans);font-size:13px;font-weight:400;color:var(--soft)}
+.ge p{margin:0;font-size:15px;line-height:1.65}
+.ge ul{margin:0;padding-left:1.1em;font-size:14px;color:var(--soft)}
+.ge ul b{color:var(--ink);font-weight:700}
+.ge .src{font-size:13px;color:var(--soft)}
+.ge .pick{justify-self:start;min-height:36px;font-size:14px;padding:0 10px}
+.geSrc{margin:auto 0 0;font-size:13px;color:var(--soft)}
+.geSrc a{color:var(--zi)}
 </style>
   <aside class="side">
     <div class="tabs" role="tablist">
       <button role="tab" id="tb-luck" aria-controls="p-luck" aria-selected="true">運限</button>
+      <button role="tab" id="tb-ge" aria-controls="p-ge" aria-selected="false">格局</button>
       <button role="tab" id="tb-ai" aria-controls="p-ai" aria-selected="false">AI 解盤</button>
       <button role="tab" id="tb-about" aria-controls="p-about" aria-selected="false">說明</button>
     </div>
 
     <div class="pane" id="p-luck" role="tabpanel" aria-labelledby="tb-luck">
-      <div>
-        <h3>查看年份</h3>
-        <div class="yr"><button type="button" id="lyPrev" aria-label="前一年">‹</button><input id="ly" type="number" min="1900" max="2150" aria-label="年份"><button type="button" id="lyNext" aria-label="後一年">›</button></div>
+      <div class="lvWrap">
+        <div class="seg lv" role="radiogroup" aria-label="運限層級"><label><input type="radio" name="lv" value="y" checked>流年</label><label><input type="radio" name="lv" value="m">流月</label><label><input type="radio" name="lv" value="d">流日</label></div>
+        <div class="yr"><button type="button" id="ldPrev" aria-label="往前">‹</button><input id="ld" type="date" min="1900-01-01" max="2150-12-31" aria-label="查看日期"><button type="button" id="ldNext" aria-label="往後">›</button></div>
+        <button type="button" class="today" id="ldToday">今天</button>
       </div>
       <dl class="facts" id="luckFacts"></dl>
-      <div><h3>大限四化</h3><div class="mrow" id="decMu"></div></div>
-      <div><h3>流年四化</h3><div class="mrow" id="yrMu"></div></div>
+      <div class="muGrid" id="muGrid"></div>
       <div class="lastgrow"><h3>十二大限</h3><div class="decs" id="decs"></div></div>
+    </div>
+
+    <div class="pane" id="p-ge" role="tabpanel" aria-labelledby="tb-ge" hidden>
+      <p class="geIntro" id="geIntro"></p>
+      <div class="geList" id="geList"></div>
+      <p class="geSrc">依《紫微斗數全書》等古書條件自動判定。格局規則移植自開源專案 <a href="https://github.com/Renhuai123/ziwei-doushu">ziwei-doushu</a>（MIT 授權），並改為台灣繁體。</p>
     </div>
 
     <div class="pane" id="p-ai" role="tabpanel" aria-labelledby="tb-ai" hidden>
@@ -214,6 +250,8 @@ details pre{white-space:pre-wrap;font:13px/1.5 var(--sans);background:var(--zi3)
     <div class="pane about" id="p-about" role="tabpanel" aria-labelledby="tb-about" hidden>
       <div><h3>怎麼看命盤</h3><p>點任一宮位，該宮與它的對宮、兩個三合宮會一起標成淡紫，這就是三方四正。宮位裡的色塊是生年四化：綠為祿、橙為權、藍為科、紅為忌；白底黑框的「年忌」等是所選年份的流年四化。</p></div>
       <div><h3>排盤引擎</h3><p>曆法轉換、安星、四化與大限流年都由開源的 <a href="https://github.com/SylarLong/iztro">iztro</a>（MIT 授權）計算，與 Python 版 py-iztro 同源。</p></div>
+      <div><h3>出生時間怎麼校正</h3><p>先依出生日期判斷台灣當年是否實施夏令時間（1946–1961、1974–1975、1979 年的部分月份），或 1937–1945 年的日本時間；是的話，出生證明上的時間要扣 1 小時。再依出生地經度與「均時差」換成真太陽時，最後才決定時辰。只知道時辰時，勾選「只知道時辰」即可，不做校正。</p></div>
+      <div><h3>格局怎麼判</h3><p>格局分頁依古書條件逐條檢查，列出成立條件、加分條件與破格條件。規則移植自開源專案 <a href="https://github.com/Renhuai123/ziwei-doushu">ziwei-doushu</a>（MIT 授權）。判出的格局也會一起送給 AI，避免 AI 自行杜撰格局。</p></div>
       <div><h3>AI 怎麼解</h3><p>只使用 OpenRouter 的免費模型，8 個模型輪流上場，一個無法回應就自動換下一個。每次只送出與主題相關的 4～6 個宮位，並要求模型依「先定格局、再看強弱、最後論四化」的順序推演，只能引用盤上真的有的星曜。</p></div>
       <div><h3>隱私</h3><p>生辰只存在你的瀏覽器。按下「開始解盤」時，只有精簡後的命盤文字會經本站伺服器轉送到 <a href="https://openrouter.ai">OpenRouter</a>，本站不儲存內容。</p></div>
       <div><h3>廣告與 Cookie</h3><p>本頁使用 Google AdSense 顯示廣告，Google 可能使用 Cookie 依你的瀏覽紀錄顯示相關廣告。詳見 <a href="https://simonsynapse.net/privacy">隱私權政策</a>。</p><button type="button" class="privacy-btn" id="privacy-settings" hidden>隱私權與 Cookie 設定</button></div>
@@ -246,6 +284,7 @@ dialog.quota::backdrop{background:rgba(28,24,38,.45)}
 </dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/iztro@2.7.1/dist/iztro.min.js"></script>
+<script src="/ziwei/patterns.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -255,27 +294,82 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 const HOURS=['早子 00–01','丑 01–03','寅 03–05','卯 05–07','辰 07–09','巳 09–11','午 11–13','未 13–15','申 15–17','酉 17–19','戌 19–21','亥 21–23','晚子 23–24'];
 $('#t').innerHTML=HOURS.map((h,i)=>`<option value="${i}">${h} 點</option>`).join('');
 $('#t').value=6;
+// ---------- 出生地與時間校正 ----------
+const PLACES=[['不校正經度',null],['基隆市',121.74],['臺北市',121.56],['新北市',121.46],['桃園市',121.30],['新竹市',120.97],['新竹縣',121.01],['苗栗縣',120.82],['臺中市',120.68],['彰化縣',120.54],['南投縣',120.68],['雲林縣',120.53],['嘉義市',120.45],['嘉義縣',120.30],['臺南市',120.20],['高雄市',120.30],['屏東縣',120.49],['宜蘭縣',121.75],['花蓮縣',121.60],['臺東縣',121.15],['澎湖縣',119.57],['金門縣',118.32],['連江縣',119.95]];
+$('#pl').innerHTML=PLACES.map((p,i)=>`<option value="${i}">${p[0]}</option>`).join('');
+$('#pl').value=2;
+// 台灣夏令時間（資料來源：IANA tz 資料庫 Asia/Taipei）；區間含起日、不含迄日
+const DST=[[19460515,19461001],[19470415,19471101],[19480501,19481001],[19490501,19491001],[19500501,19501001],[19510501,19511001],[19520301,19521101],[19530401,19531101],[19540401,19541101],[19550401,19551001],[19560401,19561001],[19570401,19571001],[19580401,19581001],[19590401,19591001],[19600601,19601001],[19610601,19611001],[19740401,19741001],[19750401,19751001],[19790701,19791001]];
+function clockShift(y,m,d,mins){
+  const k=y*10000+m*100+d;
+  if(k>=19371001&&(k<19450921||(k===19450921&&mins<60)))return {off:60,why:`${y} 年台灣使用日本時間（比標準時間快 1 小時）`,lab:'扣除日本時間 1 小時'};
+  for(const [a,b] of DST)if(k>=a&&k<b)return {off:60,why:`${y} 年 ${m} 月台灣實施夏令時間，出生證明上的時間通常快 1 小時`,lab:'扣除夏令時間 1 小時'};
+  return null;
+}
+function eot(y,m,d,mins){ // 均時差（分鐘），NOAA 近似式
+  const leap=(y%4===0&&y%100!==0)||y%400===0;
+  const doy=Math.round((Date.UTC(y,m-1,d)-Date.UTC(y,0,1))/864e5)+1;
+  const g=2*Math.PI/(leap?366:365)*(doy-1+(mins/60-12)/24);
+  return 229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+}
+const hm=x=>`${String(Math.floor(x/60)).padStart(2,'0')}:${String(Math.floor(x%60)).padStart(2,'0')}`;
+const sgn=x=>{const r=Math.round(x);return (r>=0?'+':'−')+Math.abs(r)};
+const TNAME=['早子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥','晚子'];
+// 把表單換成實際排盤用的國曆日期與時辰
+function resolveTime(v){
+  let sy=v.y,sm=v.m,sd=v.d;
+  if(v.cal==='lunar'){const t=iztro.astro.byLunar(`${v.y}-${v.m}-${v.d}`,0,v.g,v.leap,true,'zh-TW');[sy,sm,sd]=t.solarDate.split('-').map(Number)}
+  const R={sy,sm,sd,ti:v.t,raw:true,shift:null,note:''};
+  if(v.noMin)return R;
+  const [hh,mm]=v.tm.split(':').map(Number);
+  let mins=hh*60+mm;R.raw=false;R.clock=mins;
+  R.shift=clockShift(sy,sm,sd,mins);
+  if(R.shift&&v.dst)mins-=R.shift.off;
+  R.std=mins;
+  const lng=PLACES[v.pl]?PLACES[v.pl][1]:null;R.place=lng==null?'':PLACES[v.pl][0];
+  if(lng!=null){R.lngCorr=(lng-120)*4;R.eot=eot(sy,sm,sd,((mins%1440)+1440)%1440);mins+=R.lngCorr+R.eot}
+  const day=Math.floor(mins/1440);mins=((mins%1440)+1440)%1440;
+  if(day){const dt=new Date(Date.UTC(sy,sm-1,sd+day));R.sy=dt.getUTCFullYear();R.sm=dt.getUTCMonth()+1;R.sd=dt.getUTCDate()}
+  R.dayShift=day;R.mins=mins;
+  const h=Math.floor(mins/60);R.ti=h===0?0:h===23?12:Math.floor((h+1)/2);
+  return R;
+}
+function timeLine(R){
+  if(R.raw)return '';
+  const parts=[];
+  if(R.shift&&readForm().dst)parts.push('夏令／日本時間 −60 分');
+  if(R.place)parts.push(`經度 ${sgn(R.lngCorr)} 分`,`均時差 ${sgn(R.eot)} 分`);
+  return `${R.place?'真太陽時':'出生時間'} <b>${hm(R.mins)}・${TNAME[R.ti]}時</b>${parts.length?`（${parts.join('、')}）`:''}${R.dayShift?`，日期換成 ${R.sy}-${R.sm}-${R.sd}`:''}`;
+}
 
 const POS={0:[4,1],1:[3,1],2:[2,1],3:[1,1],4:[1,2],5:[1,3],6:[1,4],7:[2,4],8:[3,4],9:[4,4],10:[4,3],11:[4,2]};
 const MU=['祿','權','科','忌'],MUC=['lu','quan','ke','ji'];
-let A=null,sel=null,H=null,topic='personality',ctrl=null,isSample=true;
+let A=null,sel=null,H=null,topic='personality',ctrl=null,isSample=true,R=null,GE=[];
 
 // tabs
 const tabs=[...document.querySelectorAll('[role=tab]')];
 function showTab(b){tabs.forEach(x=>{const on=x===b;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;$('#'+x.getAttribute('aria-controls')).hidden=!on});store.set('zw_tab',b.id)}
 tabs.forEach((b,i)=>{b.addEventListener('click',()=>showTab(b));b.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];showTab(n);n.focus()}})});
 
-function readForm(){return {name:$('#nm').value.trim(),cal:document.querySelector('[name=cal]:checked').value,y:+$('#y').value,m:+$('#m').value,d:+$('#d').value,leap:$('#leap').checked,t:+$('#t').value,g:document.querySelector('[name=g]:checked').value}}
-function build(v){const ds=`${v.y}-${v.m}-${v.d}`;return v.cal==='solar'?iztro.astro.bySolar(ds,v.t,v.g,true,'zh-TW'):iztro.astro.byLunar(ds,v.t,v.g,v.leap,true,'zh-TW')}
+function readForm(){return {name:$('#nm').value.trim(),cal:document.querySelector('[name=cal]:checked').value,y:+$('#y').value,m:+$('#m').value,d:+$('#d').value,leap:$('#leap').checked,t:+$('#t').value,tm:$('#tm').value,pl:+$('#pl').value,noMin:$('#noMin').checked,dst:$('#dst').checked,g:document.querySelector('[name=g]:checked').value}}
+function build(v){
+  if(v.noMin){const ds=`${v.y}-${v.m}-${v.d}`;R=resolveTime(v);return v.cal==='solar'?iztro.astro.bySolar(ds,v.t,v.g,true,'zh-TW'):iztro.astro.byLunar(ds,v.t,v.g,v.leap,true,'zh-TW')}
+  R=resolveTime(v);
+  return iztro.astro.bySolar(`${R.sy}-${R.sm}-${R.sd}`,R.ti,v.g,true,'zh-TW');
+}
 function validate(v){
   if(!(v.y>=1900&&v.y<=2100))return '年份請填 1900～2100。';
   if(!(v.m>=1&&v.m<=12))return '月份請填 1～12。';
   if(!(v.d>=1&&v.d<=(v.cal==='lunar'?30:31)))return v.cal==='lunar'?'農曆日請填 1～30。':'日期請填 1～31。';
   if(v.cal==='solar'){const dt=new Date(v.y,v.m-1,v.d);if(dt.getMonth()!==v.m-1)return `國曆 ${v.y} 年 ${v.m} 月沒有 ${v.d} 日，請檢查日期。`}
+  if(!v.noMin&&!/^\d{2}:\d{2}/.test(v.tm))return '請填出生時間（幾點幾分）；不知道分鐘的話，勾選「只知道時辰」。';
   return '';
 }
 const triOf=i=>[i,(i+4)%12,(i+8)%12,(i+6)%12];
-function flowMu(n){if(!H)return '';const i=H.yearly.mutagen.indexOf(n);return i<0?'':`<span class="mu flow" title="流年化${MU[i]}">年${MU[i]}</span>`}
+const LV={y:['yearly','年','流年'],m:['monthly','月','流月'],d:['daily','日','流日']};
+const lv=()=>(document.querySelector('[name=lv]:checked')||{}).value||'y';
+const FL=()=>H&&H[LV[lv()][0]];
+function flowMu(n){const f=FL();if(!f)return '';const i=f.mutagen.indexOf(n);const k=LV[lv()];return i<0?'':`<span class="mu flow" title="${k[2]}化${MU[i]}">${k[1]}${MU[i]}</span>`}
 function starHtml(s,cls){
   const b=cls==='st'&&s.brightness?`<small>${esc(s.brightness)}</small>`:'';
   const m=s.mutagen?`<span class="mu ${esc(s.mutagen)}">${esc(s.mutagen)}</span>`:'';
@@ -289,11 +383,13 @@ function render(){
     const [r,c]=POS[p.index],tags=[];
     if(p.isBodyPalace)tags.push('<span class="tag b">身宮</span>');
     if(H&&H.decadal.index===p.index)tags.push('<span class="tag dc">大限命</span>');
-    if(H&&H.yearly.index===p.index)tags.push('<span class="tag y">流年命</span>');
-    if(H)tags.push(`<span class="tag" title="流年宮位">年${esc(H.yearly.palaceNames[p.index])}</span>`);
+    const f=FL(),k=LV[lv()];
+    if(H&&H.yearly.index===p.index)tags.push(`<span class="tag ${lv()==='y'?'y':''}">流年命</span>`);
+    if(H&&lv()!=='y'&&f.index===p.index)tags.push(`<span class="tag y">${k[2]}命</span>`);
+    if(f)tags.push(`<span class="tag" title="${k[2]}宮位">${k[1]}${esc(f.palaceNames[p.index])}</span>`);
     const cls=['cell'];
     if(sel===p.index)cls.push('sel');else if(tri.includes(p.index))cls.push('tri');
-    if(sel!==p.index&&H){if(H.yearly.index===p.index)cls.push('fy');else if(H.decadal.index===p.index)cls.push('fd')}
+    if(sel!==p.index&&H){if(f.index===p.index)cls.push('fy');else if(H.decadal.index===p.index)cls.push('fd')}
     return `<div class="${cls.join(' ')}" style="grid-row:${r};grid-column:${c}" tabindex="0" role="button" aria-pressed="${sel===p.index}" data-i="${p.index}" aria-label="${esc(p.name)}宮位">
       <div class="mj">${p.majorStars.map(s=>starHtml(s,'st')).join('')||'<span class="adj">空宮</span>'}</div>
       <div class="mn">${p.minorStars.map(s=>starHtml(s,'mn')).join(' ')}</div>
@@ -308,14 +404,16 @@ function render(){
       <h2>${esc(v.name||'命主')}・${esc(A.gender)}命</h2>
       <dl>
         <dt>國曆</dt><dd>${esc(A.solarDate)} ${esc(A.time)}</dd>
+        ${R&&!R.raw?`<dt>出生</dt><dd>鐘錶 ${hm(R.clock)}${R.place?`・${esc(R.place)}`:''} → ${R.place?'真太陽時':'標準時間'} ${hm(R.mins)}</dd>`:''}
         <dt>農曆</dt><dd>${esc(A.lunarDate)}</dd>
         <dt>八字</dt><dd>${esc(A.chineseDate)}</dd>
         <dt>五行局</dt><dd>${esc(A.fiveElementsClass)}</dd>
+        ${GE.length?`<dt>格局</dt><dd>${GE.slice(0,3).map(g=>esc(g.name)).join('、')}${GE.length>3?` 等 ${GE.length} 項`:''}</dd>`:''}
         <dt>命主</dt><dd>${esc(A.soul)}（身主 ${esc(A.body)}）</dd>
         <dt>生肖</dt><dd>${esc(A.zodiac)}・${esc(A.sign)}</dd>
       </dl>
       <p class="hint">${sp?`<b>${esc(sp.name)}</b>的三方四正：${triOf(sel).slice(1).map(i=>esc(A.palaces[i].name)).join('、')}`:'點任一宮位，看它的三方四正。'}</p>
-      <div class="legend"><span><span class="mu 祿">祿</span><span class="mu 權">權</span><span class="mu 科">科</span><span class="mu 忌">忌</span> 生年四化</span><span><span class="mu flow">年忌</span> 流年四化</span></div>
+      <div class="legend"><span><span class="mu 祿">祿</span><span class="mu 權">權</span><span class="mu 科">科</span><span class="mu 忌">忌</span> 生年四化</span><span><span class="mu flow">${LV[lv()][1]}忌</span> ${LV[lv()][2]}四化</span></div>
     </div></div>
     ${isSample?'<p class="sample">這是範例生辰（1990 年 6 月 15 日午時男命）。在上方輸入你的資料後按「排盤」。</p>':''}`;
 }
@@ -323,30 +421,75 @@ $('#chart').addEventListener('click',e=>{const c=e.target.closest('.cell');if(!c
 $('#chart').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('cell')){e.preventDefault();e.target.click()}});
 
 function where(n){const p=A.palaces.find(p=>p.majorStars.concat(p.minorStars).some(s=>s.name===n));return p?p.name:'不在盤上'}
-function calcH(){const y=+$('#ly').value||new Date().getFullYear();try{H=A.horoscope(`${y}-7-1`,+$('#t').value)}catch(e){H=null}}
+const pad=n=>String(n).padStart(2,'0');
+const todayStr=()=>{const t=new Date();return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`};
+function ldVal(){const v=$('#ld').value;return /^\d{4}-\d{2}-\d{2}$/.test(v)?v:todayStr()}
+function calcH(){const [y,m,d]=ldVal().split('-').map(Number);try{H=A.horoscope(`${y}-${m}-${d}`,R?R.ti:+$('#t').value)}catch(e){H=null}}
 function luck(){
   if(!A)return;
   calcH();render();
   const decs=A.palaces.slice().sort((a,b)=>a.decadal.range[0]-b.decadal.range[0]);
   $('#decs').innerHTML=decs.map(p=>`<div class="dec ${H&&H.decadal.index===p.index?'on':''}"><b>${esc(p.decadal.range[0])}–${esc(p.decadal.range[1])}</b>${esc(p.name)}</div>`).join('');
-  if(!H){$('#luckFacts').innerHTML='';$('#decMu').innerHTML='';$('#yrMu').innerHTML='';return}
-  $('#luckFacts').innerHTML=`<dt>虛歲</dt><dd>${esc(H.age.nominalAge)} 歲</dd>
-    <dt>大限命宮</dt><dd>本命${esc(A.palaces[H.decadal.index].name)}（${esc(H.decadal.heavenlyStem+H.decadal.earthlyBranch)}），盤上藍框</dd>
-    <dt>流年命宮</dt><dd>本命${esc(A.palaces[H.yearly.index].name)}（${esc(H.yearly.heavenlyStem+H.yearly.earthlyBranch)}），盤上紅框</dd>`;
+  if(!H){$('#luckFacts').innerHTML='';$('#muGrid').innerHTML='';return}
+  const L=lv(),gz=o=>esc(o.heavenlyStem+o.earthlyBranch);
+  const row=(lab,o,frame)=>`<dt>${lab}</dt><dd>本命${esc(A.palaces[o.index].name)}（${gz(o)}）${frame?`，盤上${frame}`:''}</dd>`;
+  let f=`<dt>日期</dt><dd>${esc(ldVal())}（農曆 ${esc(H.lunarDate.replace(/腊/g,'臘'))}）</dd><dt>虛歲</dt><dd>${esc(H.age.nominalAge)} 歲</dd>`;
+  f+=row('大限命宮',H.decadal,'藍框');
+  f+=row('流年命宮',H.yearly,L==='y'?'紅框':'');
+  if(L!=='y')f+=row('流月命宮',H.monthly,L==='m'?'紅框':'');
+  if(L==='d')f+=row('流日命宮',H.daily,'紅框');
+  $('#luckFacts').innerHTML=f;
   const chips=a=>a.map((n,i)=>`<div class="mchip" style="border-color:var(--${MUC[i]})"><b>${esc(n)}化${MU[i]}</b><span>入${esc(where(n))}</span></div>`).join('');
-  $('#decMu').innerHTML=chips(H.decadal.mutagen);
-  $('#yrMu').innerHTML=chips(H.yearly.mutagen);
+  const blk=(t,o)=>`<div><h3>${t}<small>${gz(o)}</small></h3><div class="mrow">${chips(o.mutagen)}</div></div>`;
+  let g=blk('大限四化',H.decadal)+blk('流年四化',H.yearly);
+  if(L!=='y')g+=blk('流月四化',H.monthly);
+  if(L==='d')g+=blk('流日四化',H.daily);
+  $('#muGrid').innerHTML=g;
   prompt();
 }
-$('#ly').addEventListener('change',()=>{store.set('zw_ly',$('#ly').value);luck()});
-$('#lyPrev').addEventListener('click',()=>{$('#ly').value=+$('#ly').value-1;store.set('zw_ly',$('#ly').value);luck()});
-$('#lyNext').addEventListener('click',()=>{$('#ly').value=+$('#ly').value+1;store.set('zw_ly',$('#ly').value);luck()});
+function stepLd(dir){
+  const [y,m,d]=ldVal().split('-').map(Number),L=lv();
+  const dt=L==='y'?new Date(y+dir,m-1,Math.min(d,28)):L==='m'?new Date(y,m-1+dir,Math.min(d,28)):new Date(y,m-1,d+dir);
+  $('#ld').value=`${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}`;store.set('zw_ld',$('#ld').value);luck();
+}
+function lvLabels(){const L=lv(),t={y:['前一年','後一年'],m:['前一個月','後一個月'],d:['前一天','後一天']}[L];$('#ldPrev').setAttribute('aria-label',t[0]);$('#ldNext').setAttribute('aria-label',t[1])}
+$('#ld').addEventListener('change',()=>{store.set('zw_ld',$('#ld').value);luck()});
+$('#ldPrev').addEventListener('click',()=>stepLd(-1));
+$('#ldNext').addEventListener('click',()=>stepLd(1));
+$('#ldToday').addEventListener('click',()=>{$('#ld').value=todayStr();store.set('zw_ld',$('#ld').value);luck()});
+document.querySelectorAll('[name=lv]').forEach(r=>r.addEventListener('change',()=>{store.set('zw_lv',lv());lvLabels();luck()}));
+
+// ---------- 格局 ----------
+const GLV={excellent:['上格',0],good:['吉格',1],neutral:['中性',2],caution:['需留意',3]};
+function calcGE(){
+  GE=[];
+  if(!window.ZWPAT||!A)return;
+  try{const age=H?H.age.nominalAge:0;GE=ZWPAT.detect(A,age).slice().sort((a,b)=>(GLV[a.level]||[0,9])[1]-(GLV[b.level]||[0,9])[1])}catch(e){GE=[]}
+}
+function renderGE(){
+  if(!window.ZWPAT){$('#geIntro').textContent='格局判定模組沒有載入，請重新整理頁面。';$('#geList').innerHTML='';return}
+  const cnt=k=>GE.filter(g=>g.level===k).length;
+  $('#geIntro').innerHTML=GE.length?`這張盤判出 <b>${GE.length}</b> 個格局：上格 ${cnt('excellent')}、吉格 ${cnt('good')}、需留意 ${cnt('caution')}。格局只是起點，還要看主星亮度與四化。`:'這張盤沒有判出古書列名的格局。沒有格局不代表不好，重點仍在主星亮度與四化。';
+  const li=(t,a)=>a&&a.length?`<li><b>${t}</b>${a.map(esc).join('；')}</li>`:'';
+  $('#geList').innerHTML=GE.map((g,i)=>{const L=GLV[g.level]||['',0];const c=g.conditions||{};
+    return `<article class="ge ${esc(g.level)}"><h4>${esc(g.name)}<span class="lvTag">${L[0]}</span><span class="gp">${esc((g.palaces||[]).join('、'))}</span></h4>
+    <p>${esc(g.description)}</p>
+    <ul>${li('成立：',c.required)}${li('加分：',c.bonus)}${li('破格：',c.breaking)}</ul>
+    ${g.source?`<span class="src">出處：${esc(g.source)}</span>`:''}
+    ${(g.palaces||[]).length?`<button type="button" class="pick" data-gi="${i}">在命盤上標出${esc(g.palaces[0])}</button>`:''}</article>`}).join('');
+}
+$('#geList').addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b)return;const g=GE[+b.dataset.gi];const p=A.palaces.find(p=>p.name===g.palaces[0]||p.name.replace('宮','')===g.palaces[0].replace('宮',''));if(!p)return;sel=p.index;render();const n=document.querySelector(`.cell[data-i="${p.index}"]`);n&&n.focus()});
+function geTxt(){
+  if(!GE.length)return '';
+  const t=GE.slice(0,10).map(g=>{const c=g.conditions||{};const x=[];if(c.bonus&&c.bonus.length)x.push('加分：'+c.bonus.join('、'));if(c.breaking&&c.breaking.length)x.push('破格：'+c.breaking.join('、'));return `${g.name}（${(GLV[g.level]||['?'])[0]}${x.length?'；'+x.join('；'):''}）`}).join('、');
+  return `\n【格局判定】${t.slice(0,700)}`;
+}
 
 const TOPICS={
   personality:{t:'性格天賦',d:'命、身、福德、遷移',p:['命宮','福德','遷移','官祿','財帛'],q:'請解讀命主的先天性格、思考模式與天賦優勢，以及最需要留意的性格盲點。'},
   career:{t:'事業財運',d:'官祿、財帛、田宅',p:['官祿','財帛','命宮','遷移','田宅'],q:'請解讀命主適合的事業方向與工作型態、求財方式與理財風險。'},
   love:{t:'感情婚姻',d:'夫妻、福德、子女',p:['夫妻','官祿','福德','遷移','子女'],q:'請解讀命主的感情模式、適合的伴侶特質，以及婚姻中容易出現的課題。'},
-  year:{t:'流年運勢',d:'依「運限」所選年份',p:[],q:'請解讀命主在這一年的整體運勢、重點機會與需要防範的事項，並給出每季可執行的建議。'}
+  year:{t:'運限運勢',d:'依「運限」所選日期與層級',p:[],q:'請解讀命主在這一年的整體運勢、重點機會與需要防範的事項，並給出每季可執行的建議。'}
 };
 $('#topics').innerHTML=Object.entries(TOPICS).map(([k,o])=>`<button type="button" data-k="${k}" aria-pressed="${k===topic}"><b>${o.t}</b><small>${o.d}</small></button>`).join('');
 $('#topics').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;topic=b.dataset.k;document.querySelectorAll('#topics button').forEach(x=>x.setAttribute('aria-pressed',x===b));prompt()});
@@ -360,7 +503,7 @@ const SYSTEM=`你是一位紫微斗數解盤老師，解讀取向參考倪海厦
 
 嚴格規則：
 1. 只能使用下方【命盤資料】中列出的星曜與四化，資料沒有的星不准提，不准自行安星或改動位置。
-2. 每個論點都要指出依據，例如「官祿宮武曲化權（廟）」。
+2. 每個論點都要指出依據，例如「官祿宮武曲化權（廟）」。若有【格局判定】，格局總論以它為準，不要自行杜撰格局名稱；有「破格」條件的要一併說明。
 3. 不做疾病診斷、死亡、災禍的斷言，不提供醫療、法律、投資建議；遇到負面組合，改用「需要留意」並附具體行動建議。
 4. 一律使用台灣繁體中文與台灣用語，語氣專業、白話、溫和。
 5. 輸出格式：用 ### 小標分成「格局總論」「星曜強弱」「四化引動」「具體建議」四段，每段 2～5 句或條列；全文 600～900 字。`;
@@ -375,23 +518,33 @@ function prompt(){
   if(!A)return '';
   const v=readForm(),T=TOPICS[topic];
   const mutList=A.palaces.flatMap(p=>p.majorStars.concat(p.minorStars).filter(s=>s.mutagen).map(s=>`${s.name}化${s.mutagen}→${p.name}`)).join('；');
-  let body=`【基本資料】${v.g}命，${A.solarDate}（農曆 ${A.lunarDate}）${A.time}，八字 ${A.chineseDate}，${A.fiveElementsClass}，命主 ${A.soul}，身主 ${A.body}。\n【生年四化】${mutList}\n\n【命盤資料】\n`;
+  const tInfo=R&&!R.raw?`（鐘錶 ${hm(R.clock)}${R.place?`，出生地 ${R.place}，真太陽時 ${hm(R.mins)}`:''}${R.shift&&v.dst?'，已扣夏令時間':''}）`:'';
+  let body=`【基本資料】${v.g}命，${A.solarDate}（農曆 ${A.lunarDate}）${A.time}${tInfo}，八字 ${A.chineseDate}，${A.fiveElementsClass}，命主 ${A.soul}，身主 ${A.body}。\n【生年四化】${mutList}${geTxt()}\n\n【命盤資料】\n`;
   if(topic==='year'){
     if(!H)calcH();
     const yi=H.yearly.index,di=H.decadal.index;
     const flowOf=n=>{const i=A.palaces.findIndex(p=>p.name===where(n));return i<0?'—':H.yearly.palaceNames[i]};
-    body+=`查看年份：${$('#ly').value} 年（虛歲 ${H.age.nominalAge}）\n`;
+    body+=`查看日期：${ldVal()}（農曆 ${H.lunarDate.replace(/腊/g,'臘')}，流年 ${H.yearly.heavenlyStem}${H.yearly.earthlyBranch}，虛歲 ${H.age.nominalAge}）\n`;
     body+=palTxt(A.palaces[di],`大限命宮＝本命${A.palaces[di].name}`)+'\n';
     body+=`  大限四化：${H.decadal.mutagen.map((n,i)=>`${n}化${MU[i]}→本命${where(n)}`).join('；')}\n`;
     triOf(yi).forEach(i=>{body+=palTxt(A.palaces[i],`流年${H.yearly.palaceNames[i]}＝本命${A.palaces[i].name}`)+'\n'});
     body+=`  流年四化：${H.yearly.mutagen.map((n,i)=>`${n}化${MU[i]}→本命${where(n)}（流年${flowOf(n)}）`).join('；')}\n`;
+    const L=lv();
+    if(L!=='y'){
+      const o=L==='m'?H.monthly:H.daily,nm=L==='m'?'流月':'流日';
+      body+=palTxt(A.palaces[o.index],`${nm}命宮＝本命${A.palaces[o.index].name}`)+'\n';
+      body+=`  ${nm}四化：${o.mutagen.map((n,i)=>`${n}化${MU[i]}→本命${where(n)}`).join('；')}\n`;
+    }
     body+=palTxt(byName('命宮'),'本命命宮（參考）');
   }else{
     const names=[...new Set(T.p)],bp=A.palaces.find(p=>p.isBodyPalace);
     if(topic==='personality'&&bp&&!names.includes(bp.name))names.push(bp.name);
     body+=names.map(n=>palTxt(byName(n))).join('\n');
   }
-  const user=`${body}\n\n【問題】${T.q}`;
+  let q=T.q;
+  if(topic==='year'&&lv()==='m')q=`請解讀命主在農曆 ${H.lunarDate.split('年').pop().split('月')[0]}月這個月的運勢重點、機會與需要留意的事，並給出這個月可執行的建議。`;
+  if(topic==='year'&&lv()==='d')q=`請解讀命主在 ${ldVal()} 這一天的運勢重點、適合做與不適合做的事。`;
+  const user=`${body}\n\n【問題】${q}`;
   $('#pv').textContent=`[System]\n${SYSTEM}\n\n[User]\n${user}`;
   return user;
 }
@@ -520,12 +673,23 @@ $('#copy').addEventListener('click',async()=>{
 });
 
 document.querySelectorAll('[name=cal]').forEach(r=>r.addEventListener('change',()=>{$('#leapWrap').hidden=readForm().cal!=='lunar'}));
+function tnote(){
+  const v=readForm();$('#tmWrap').hidden=v.noMin;$('#tWrap').hidden=!v.noMin;$('#pl').disabled=v.noMin;
+  if(validate(v)||!window.iztro){$('#tnoteTxt').textContent='';$('#dstWrap').hidden=true;return}
+  let r;try{r=resolveTime(v)}catch(e){$('#tnoteTxt').textContent='';$('#dstWrap').hidden=true;return}
+  $('#dstWrap').hidden=!r.shift;
+  if(r.shift){$('#dstTxt').textContent=r.shift.lab}
+  $('#tnoteTxt').innerHTML=v.noMin?'只用時辰排盤，不做夏令時間與真太陽時校正。':(r.shift?esc(r.shift.why)+'。':'')+timeLine(r);
+}
+['#y','#m','#d','#tm','#pl','#noMin','#dst','#leap','#t'].forEach(s=>{$(s).addEventListener('input',tnote);$(s).addEventListener('change',tnote)});
+document.querySelectorAll('[name=cal]').forEach(r=>r.addEventListener('change',tnote));
 function chart(save){
   const v=readForm(),er=validate(v);$('#err').textContent=er;if(er)return;
   try{A=build(v)}catch(e){$('#err').textContent='排盤失敗：請確認日期；選了閏月時，該年必須真的有這個閏月。';return}
   sel=null;
   if(save){isSample=false;store.set('zw_birth',JSON.stringify(v))}
-  luck();
+  calcH();calcGE();renderGE();
+  luck();tnote();
 }
 $('#f').addEventListener('submit',e=>{e.preventDefault();chart(true)});
 
@@ -636,8 +800,11 @@ function init(){
   if(!window.iztro){$('#boardWrap').innerHTML='<p class="err">排盤引擎沒有載入，請確認網路連線後重新整理頁面。</p>';return}
   const saved=store.get('zw_birth');
   if(saved){try{const v=JSON.parse(saved);$('#nm').value=v.name||'';$('#y').value=v.y;$('#m').value=v.m;$('#d').value=v.d;$('#t').value=v.t;$('#leap').checked=!!v.leap;
+    if(v.tm){$('#tm').value=v.tm;$('#noMin').checked=!!v.noMin;$('#dst').checked=v.dst!==false;if(v.pl!=null)$('#pl').value=v.pl}else{$('#noMin').checked=true}
     document.querySelector(`[name=cal][value=${v.cal==='lunar'?'lunar':'solar'}]`).checked=true;document.querySelector(`[name=g][value=${v.g==='女'?'女':'男'}]`).checked=true;$('#leapWrap').hidden=v.cal!=='lunar';isSample=false}catch(e){}}
-  $('#ly').value=store.get('zw_ly')||new Date().getFullYear();
+  $('#ld').value=store.get('zw_ld')||todayStr();
+  const sl=store.get('zw_lv');if(sl){const r=document.querySelector(`[name=lv][value="${sl}"]`);if(r)r.checked=true}
+  lvLabels();
   const tb=document.getElementById(store.get('zw_tab')||'');if(tb)showTab(tb);
   chart(false);
 }
