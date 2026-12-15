@@ -415,7 +415,7 @@ function tickCool(){
 }
 const IDLE_MS=45000;
 // ---------- 裝置 ID 與 Turnstile 機器人驗證 ----------
-const TURNSTILE_SITEKEY=''; // Cloudflare Turnstile 的 Site Key（公開值）；留空代表不啟用
+const TURNSTILE_SITEKEY='0x4AAAAAAGwSVbGKIQqorYDE'; // Cloudflare Turnstile 的 Site Key（公開值）；留空代表不啟用
 function deviceId(){let d='';try{d=localStorage.getItem('zw_dev')||''}catch(e){}
   if(!/^[a-z0-9-]{8,64}$/i.test(d)){d=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());try{localStorage.setItem('zw_dev',d)}catch(e){}}return d}
 let tsWidget=null,tsWait=null;
