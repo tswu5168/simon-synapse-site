@@ -87,7 +87,8 @@ export async function onRequestPost({ request, env }) {
       body: JSON.stringify({
         model,
         temperature: 0.55,
-        max_tokens: 2000,
+        max_tokens: 6000, // 推理型模型會先花 token 思考，上限要留足
+        reasoning: { effort: "low", exclude: true }, // 少想一點、不回傳思考過程
         stream: true,
         messages: [
           { role: "system", content: SYSTEM },
