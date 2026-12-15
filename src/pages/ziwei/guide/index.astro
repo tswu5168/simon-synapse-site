@@ -80,13 +80,14 @@ import { ZIWEI_GUIDES } from "../../../config/ziwei-guides";
   }
 
   .h-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: clamp(0.75rem, 2vw, 1.25rem);
     padding-block: clamp(1.5rem, 4vw, 3rem) clamp(2.5rem, 6vw, 4.5rem);
   }
 
   .h-card {
+    flex: 1 1 20rem;
     container-type: inline-size;
     display: grid;
     align-content: start;
@@ -105,11 +106,13 @@ import { ZIWEI_GUIDES } from "../../../config/ziwei-guides";
   .h-card h2 {
     margin: 0;
     font-size: clamp(1.15rem, 0.9rem + 4cqi, 1.5rem);
+    line-height: 1.4;
   }
 
   .h-card p {
     margin: 0;
     color: var(--text-muted);
+    line-height: 1.75;
   }
 
   @media (max-width: 60rem) {

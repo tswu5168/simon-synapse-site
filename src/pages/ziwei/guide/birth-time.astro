@@ -20,42 +20,137 @@ const DST: [string, string][] = [
 ];
 ---
 
-<ZiweiGuideLayout slug="birth-time">
-  <ZiweiQuick slot="tool" mode="time" title="先算：你的時辰需不需要校正" button="計算真太陽時" />
+<ZiweiGuideLayout slug="birth-time" wide>
+  <ZiweiQuick slot="tool" mode="time" title="先算：你的時辰需不需要校正" button="計算真太陽時" ex={{ y: 1975, m: 6, d: 10, tm: "07:10", g: "男" }} hint={["表格一步一步列出每項修正", "最後一列是<b>校正後的時辰</b>", "下方縣市表會標出你選的出生地"]} />
 
   <h2>為什麼差幾分鐘，命盤就完全不同</h2>
-  <p>紫微斗數每兩個小時換一個時辰（例如 05:00–06:59 是卯時、07:00–08:59 是辰時）。時辰一換，命宮的位置就跟著換，十二宮、主星、格局全部不一樣。</p>
-  <p>所以出生時間如果剛好在時辰交界前後半小時內，就很值得校正。最常見的誤差有兩個：<strong>夏令時間</strong>和<strong>真太陽時</strong>。</p>
+  <div class="duo">
+    <div class="prose">
+      <p>紫微斗數每兩個小時換一個時辰（例如 05:00–06:59 是卯時、07:00–08:59 是辰時）。時辰一換，命宮的位置就跟著換，十二宮、主星、格局全部不一樣。</p>
+      <p>所以出生時間如果剛好在時辰交界前後半小時內，就很值得校正。最常見的誤差有兩個：<strong>夏令時間</strong>和<strong>真太陽時</strong>。</p>
+    </div>
+    <dl class="facts">
+      <div><dt>時辰長度</dt><dd>2 小時</dd></div>
+      <div><dt>值得校正</dt><dd>交界前後 30 分內</dd></div>
+      <div><dt>夏令時間</dt><dd>扣 1 小時</dd></div>
+      <div><dt>真太陽時</dt><dd>約 −21 到 +23 分</dd></div>
+    </dl>
+  </div>
 
   <h2>台灣夏令時間年表</h2>
-  <p>台灣在下列期間實施過夏令時間，時鐘撥快 1 小時。這段期間出生的人，出生證明上的時間通常是當時的時鐘時間，要<strong>先扣 1 小時</strong>才是標準時間。</p>
-  <div class="tbl">
-    <table>
-      <thead><tr><th scope="col">年份</th><th scope="col">實施期間</th></tr></thead>
-      <tbody>{DST.map(([y, p]) => <tr><th scope="row">{y}</th><td>{p}</td></tr>)}</tbody>
-    </table>
+  <div class="duo">
+    <div class="tbl">
+      <table>
+        <thead><tr><th scope="col">年份</th><th scope="col">實施期間</th></tr></thead>
+        <tbody>{DST.map(([y, p]) => <tr><th scope="row">{y}</th><td>{p}</td></tr>)}</tbody>
+      </table>
+    </div>
+    <div class="mine">
+      <p class="mine-h">要扣 1 小時的情況</p>
+      <p>這段期間出生的人，出生證明上的時間通常是當時的時鐘時間，要<strong>先扣 1 小時</strong>才是標準時間。</p>
+      <p>另外，1937 年 10 月 1 日到 1945 年 9 月 21 日，台灣使用日本時間（比現在快 1 小時），同樣要扣 1 小時。</p>
+      <p class="mine-s">資料來源：IANA 時區資料庫（Asia/Taipei），電腦與手機共用的時區紀錄。家裡若有紀錄顯示當時已換算成標準時間，就不要再扣。</p>
+    </div>
   </div>
-  <p>另外，1937 年 10 月 1 日到 1945 年 9 月 21 日，台灣使用日本時間（比現在快 1 小時），這段期間出生的人同樣要扣 1 小時。</p>
-  <p class="tip">資料來源：IANA 時區資料庫（Asia/Taipei），這是電腦與手機系統共同使用的時區紀錄。如果家裡有明確紀錄當時已換算成標準時間，就不要再扣。</p>
 
-  <h2>真太陽時：經度修正</h2>
-  <p>台灣的標準時間是以東經 120 度為準。住在 120 度以東的地方，太陽比較早升起，真正的當地時間比時鐘快；以西則比較慢。每差 1 度，大約差 4 分鐘。</p>
-  <div class="tbl">
-    <table>
-      <thead><tr><th scope="col">出生地</th><th scope="col">經度</th><th scope="col">修正</th></tr></thead>
-      <tbody>{PLACES.map(([n, l]) => <tr><th scope="row">{n}</th><td>東經 {l.toFixed(2)}°</td><td>{corr(l)}</td></tr>)}</tbody>
-    </table>
-  </div>
+  <h2>真太陽時：縣市經度修正</h2>
+  <p>台灣標準時間以東經 120 度為準。在 120 度以東出生，當地真正的時間比時鐘快；以西則比較慢，每差 1 度大約差 4 分鐘。小工具算完，你的出生地會標出來。</p>
+  <ul class="geo" aria-label="縣市經度修正">
+    {PLACES.map(([n, l]) => (
+      <li data-place={n}>
+        <b>{n}</b>
+        <span class="geo-v">{corr(l)}</span>
+        <span class="geo-l">東經 {l.toFixed(2)}°</span>
+      </li>
+    ))}
+  </ul>
   <p>同樣是時鐘 06:58 出生，在花蓮是真太陽時 07:04（辰時），在金門則是 06:51 左右（卯時），時辰剛好不同。</p>
 
-  <h2>真太陽時：均時差</h2>
-  <p>地球繞太陽的軌道是橢圓形，自轉軸也有傾斜，所以太陽每天走到正中央的時間不固定。這個誤差叫<strong>均時差</strong>，一年之中大約在 −14 分（2 月中）到 +16 分（11 月初）之間變化。</p>
-  <p>把「時鐘時間 − 夏令時間 + 經度修正 + 均時差」加起來，就是<strong>真太陽時</strong>，再用它決定時辰。上方小工具和本站排盤工具都會自動算好。</p>
+  <h2>從時鐘時間到時辰</h2>
+  <div class="duo">
+    <ol class="steps">
+      <li><b>時鐘時間</b>出生證明上寫的時間。</li>
+      <li><b>扣夏令時間</b>在上表期間出生，先扣 1 小時。</li>
+      <li><b>加經度修正</b>依出生縣市，加或減幾分鐘。</li>
+      <li><b>加均時差</b>依出生日期，加或減最多約 16 分鐘，得到真太陽時，再決定時辰。</li>
+    </ol>
+    <div>
+      <p class="mine-h">均時差是什麼</p>
+      <p>地球繞太陽的軌道是橢圓形，自轉軸也有傾斜，所以太陽每天走到正中央的時間不固定。這個誤差叫<strong>均時差</strong>，一年之中大約在 −14 分（2 月中）到 +16 分（11 月初）之間變化。小工具與本站<a href="/ziwei/">排盤工具</a>都會自動算好。</p>
+    </div>
+  </div>
 
-  <h2>只知道時辰、不知道幾點幾分</h2>
-  <p>如果只知道「大約卯時」，就直接用時辰排盤，不做校正。在本站排盤工具勾選「只知道時辰」即可。</p>
-  <p>完全不知道出生時間的話，有一種方法是用過去發生的大事反推時辰（又叫定盤），需要比對很多人生經歷，本站目前還沒有提供這個功能。</p>
-
-  <h2>晚子時與早子時</h2>
-  <p>23:00 到 01:00 是子時，但跨過午夜。本站把 23:00–23:59 叫<strong>晚子時</strong>、00:00–00:59 叫<strong>早子時</strong>，分開計算。校正後如果時間跨過午夜，日期也會跟著換，小工具會提醒你改用哪一天。</p>
+  <h2>常見問題</h2>
+  <div class="faq two">
+    <div>
+      <h3>只知道時辰、不知道幾點幾分？</h3>
+      <p>直接用時辰排盤，不做校正。在本站排盤工具勾選「只知道時辰」即可。</p>
+    </div>
+    <div>
+      <h3>完全不知道出生時間？</h3>
+      <p>有一種方法是用過去發生的大事反推時辰（又叫定盤），要比對很多人生經歷，本站目前還沒有提供。</p>
+    </div>
+    <div>
+      <h3>晚子時、早子時怎麼分？</h3>
+      <p>23:00–23:59 是晚子時、00:00–00:59 是早子時，本站分開計算。校正後跨過午夜，日期會跟著換，小工具會提醒你。</p>
+    </div>
+    <div>
+      <h3>校正完要看什麼？</h3>
+      <p>先看<a href="/ziwei/guide/how-to-read">新手看盤指南</a>，認得命宮、身宮與三方四正。</p>
+    </div>
+  </div>
 </ZiweiGuideLayout>
+
+<script is:inline>
+  document.addEventListener("zq:time", function (e) {
+    var p = (e.detail && e.detail.place) || "";
+    document.querySelectorAll(".geo li").forEach(function (li) { li.classList.toggle("is-me", li.getAttribute("data-place") === p); });
+  });
+</script>
+
+<style>
+  .geo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1.25rem 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .geo li {
+    flex: 1 1 10.5rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 0.5rem;
+    align-items: baseline;
+    border: 2px solid transparent;
+    border-radius: var(--radius-md);
+    padding: 0.65rem 0.85rem;
+    background: var(--band);
+  }
+
+  .geo b {
+    font-size: 1.05em;
+  }
+
+  .geo-v {
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .geo-l {
+    grid-column: 1 / -1;
+    color: var(--text-muted);
+    font-size: max(0.9em, 15px);
+  }
+
+  .geo li.is-me {
+    border-color: var(--cyan);
+    background: #fff;
+  }
+
+  .geo li.is-me b {
+    color: var(--cyan);
+  }
+</style>

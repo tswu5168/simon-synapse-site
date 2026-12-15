@@ -107,10 +107,20 @@
 }
 
 /* 十二宮格 */
-.g-body .pg {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+/* 卡片列：最後一列的卡片會自動拉寬，不留空格 */
+.g-body .pg,
+.g-body .next {
+  display: flex;
+  flex-wrap: wrap;
   gap: clamp(0.6rem, 1.6vw, 1rem);
+}
+
+.g-body .pg > *,
+.g-body .next > * {
+  flex: 1 1 17rem;
+}
+
+.g-body .pg {
   margin: 1.25rem 0;
   padding: 0;
   list-style: none;
@@ -161,7 +171,7 @@
   border-radius: 4px;
   padding: 0 0.4rem;
   color: #fff;
-  font-size: 0.85em;
+  font-size: max(0.85em, 15px);
   line-height: 1.9;
 }
 
@@ -195,19 +205,19 @@
 }
 
 .g-body .steps li {
-  display: grid;
-  grid-template-columns: 2.5rem minmax(0, 1fr);
-  gap: 0 0.9rem;
-  align-items: start;
+  position: relative;
+  min-height: 4.2rem;
   counter-increment: s;
   border-radius: var(--radius-md);
-  padding: 0.85rem 1rem;
+  padding: 0.85rem 1rem 0.85rem 4.4rem;
   background: var(--band);
   line-height: 1.7;
 }
 
 .g-body .steps li::before {
-  grid-row: span 2;
+  position: absolute;
+  top: 0.85rem;
+  left: 1rem;
   display: grid;
   place-items: center;
   width: 2.5rem;
@@ -291,6 +301,12 @@
   }
 }
 
+@media (max-width: 48rem) {
+  .g-body .faq.two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* 適合／留意兩欄、加分破格條件 */
 .g-body .split {
   display: grid;
@@ -344,9 +360,89 @@
   border-radius: 4px;
   padding: 0 0.45rem;
   color: #fff;
-  font-size: 0.9em;
+  font-size: max(0.9em, 15px);
   line-height: 1.9;
 }
 
 .g-body .cond .plus b { background: var(--lu); }
 .g-body .cond .minus b { background: var(--ji); }
+
+/* 兩欄常見問題 */
+.g-body .faq.two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem clamp(1.25rem, 3vw, 3rem);
+}
+
+.g-body .faq.two p {
+  margin-block-end: 0;
+}
+
+/* 延伸閱讀卡片 */
+.g-body .next {
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.g-body .next a {
+  display: grid;
+  gap: 0.35rem;
+  height: 100%;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.1rem;
+  color: var(--text);
+  background: #fff;
+  text-decoration: none;
+  line-height: 1.6;
+}
+
+.g-body .next a:hover {
+  border-color: var(--cyan);
+}
+
+.g-body .next b {
+  color: var(--cyan);
+  font-size: 1.1em;
+}
+
+.g-body .next span {
+  color: var(--text-muted);
+}
+
+/* 四化色塊說明 */
+.g-body .mu-key {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.6rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.g-body .mu-key li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: center;
+  border-radius: var(--radius-md);
+  padding: 0.75rem 1rem;
+  background: var(--band);
+  line-height: 1.6;
+}
+
+.g-body .mu-key b {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 1.2em;
+}
+
+.g-body .mu-key .k0 b { background: var(--lu); }
+.g-body .mu-key .k1 b { background: var(--quan); }
+.g-body .mu-key .k2 b { background: var(--ke); }
+.g-body .mu-key .k3 b { background: var(--ji); }

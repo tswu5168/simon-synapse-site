@@ -260,12 +260,11 @@ const jsonLd = {
 
   .g-chips :global(ol) {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.5rem;
     margin: 0;
-    padding: 0 0 2px;
-    overflow-x: auto;
+    padding: 0;
     list-style: none;
-    scrollbar-width: thin;
   }
 
   .g-chips :global(a) {
@@ -305,8 +304,17 @@ const jsonLd = {
   }
 
   @media (max-width: 48rem) {
+    .g-chips {
+      position: static;
+    }
+
     .g-chips-h {
       display: none;
+    }
+
+    .g-chips :global(a) {
+      min-height: 2.75rem;
+      white-space: normal;
     }
 
     .is-wide .g-end {

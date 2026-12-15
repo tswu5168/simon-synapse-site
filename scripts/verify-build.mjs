@@ -25,6 +25,9 @@ const REQUIRED_OUTPUTS = [
   "ziwei/guide/empty-palace/index.html",
   "ziwei/guide/sha-po-lang/index.html",
   "ziwei/guide/ji-yue-tong-liang/index.html",
+  "ziwei/guide/spouse-palace/index.html",
+  "ziwei/guide/wealth-palace/index.html",
+  "ziwei/guide/how-to-read/index.html",
 ];
 const ROUTES_WITHOUT_ADS = new Set([
   "/",

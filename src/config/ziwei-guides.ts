@@ -9,6 +9,15 @@ export interface ZiweiGuide {
 
 export const ZIWEI_GUIDES: ZiweiGuide[] = [
   {
+    slug: "how-to-read",
+    title: "紫微斗數免費排盤怎麼看？命宮、身宮、三方四正新手指南",
+    short: "新手看盤指南",
+    description:
+      "第一次看紫微命盤，先認得四件事：命宮、身宮、三方四正、四化。輸入生日，直接在你自己的命盤上標出來，再照步驟看懂十二宮。",
+    publishedAt: "2026-12-15",
+    updatedAt: "2026-12-15",
+  },
+  {
     slug: "2027-liunian",
     title: "2027 紫微斗數流年：丁未年四化落在你哪一宮",
     short: "2027 丁未年流年四化",
@@ -68,6 +77,24 @@ export const ZIWEI_GUIDES: ZiweiGuide[] = [
     short: "機月同梁",
     description:
       "天機、太陰、天同、天梁四星會齊命宮三方四正，就是機月同梁。輸入生日檢查你會到幾顆，再看這個格局適合與不適合的工作型態。",
+    publishedAt: "2026-12-15",
+    updatedAt: "2026-12-15",
+  },
+  {
+    slug: "spouse-palace",
+    title: "夫妻宮主星看感情：紫微斗數 14 主星對照",
+    short: "夫妻宮看感情",
+    description:
+      "夫妻宮的主星，描述你容易遇到的伴侶與相處模式。輸入生日查出你的夫妻宮主星，對照 14 主星的感情傾向，空宮也一併說明。",
+    publishedAt: "2026-12-15",
+    updatedAt: "2026-12-15",
+  },
+  {
+    slug: "wealth-palace",
+    title: "財帛宮主星看財運：紫微斗數 14 主星求財方式",
+    short: "財帛宮看財運",
+    description:
+      "財帛宮的主星，代表你賺錢與用錢的方式。輸入生日查出你的財帛宮主星，對照 14 主星適合的收入型態與要留意的花錢習慣。",
     publishedAt: "2026-12-15",
     updatedAt: "2026-12-15",
   },

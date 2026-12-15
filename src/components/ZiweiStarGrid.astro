@@ -1,0 +1,124 @@
+---
+interface Props {
+  /** [星名, 第一欄, 第二欄, 第三欄] */
+  rows: [string, string, string, string][];
+  labels: [string, string, string];
+  /** 小工具算完會發出的事件名稱，例如 zq:star */
+  event: string;
+  badge: string;
+  label: string;
+}
+const { rows, labels, event, badge, label } = Astro.props;
+const ZIWEI = new Set(["紫微", "天機", "太陽", "武曲", "天同", "廉貞"]);
+---
+
+<ul class="sg" aria-label={label} data-ev={event}>
+  {
+    rows.map(([n, a, b, c]) => (
+      <li class:list={["sg-c", ZIWEI.has(n) ? "zw" : "tf"]} data-star={n}>
+        <h3>
+          {n}
+          <span class="sg-g">{ZIWEI.has(n) ? "紫微星系" : "天府星系"}</span>
+          <span class="sg-me" hidden>{badge}</span>
+        </h3>
+        <dl>
+          <div><dt>{labels[0]}</dt><dd>{a}</dd></div>
+          <div><dt>{labels[1]}</dt><dd>{b}</dd></div>
+          <div><dt>{labels[2]}</dt><dd>{c}</dd></div>
+        </dl>
+      </li>
+    ))
+  }
+</ul>
+
+<script is:inline define:vars={{ event }}>
+  document.addEventListener(event, function (e) {
+    var on = (e.detail && e.detail.stars) || [];
+    document.querySelectorAll('.sg[data-ev="' + event + '"] .sg-c').forEach(function (c) {
+      var hit = on.indexOf(c.getAttribute("data-star")) >= 0;
+      c.classList.toggle("is-me", hit);
+      c.querySelector(".sg-me").hidden = !hit;
+    });
+  });
+</script>
+
+<style>
+  .sg {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(0.6rem, 1.6vw, 1rem);
+    margin: 1.25rem 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sg-c {
+    flex: 1 1 16rem;
+    container-type: inline-size;
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    border: 2px solid transparent;
+    border-top: 6px solid var(--c);
+    border-radius: 4px 4px var(--radius-md) var(--radius-md);
+    padding: clamp(0.9rem, 5cqi, 1.25rem);
+    background: var(--band);
+  }
+
+  .sg-c.zw { --c: #4b2a7b; }
+  .sg-c.tf { --c: #8f5200; }
+
+  .sg-c h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.6rem;
+    margin: 0;
+    color: var(--c);
+    font-size: clamp(1.6rem, 1rem + 7cqi, 2.1rem);
+    line-height: 1.15;
+  }
+
+  .sg-g {
+    color: var(--text-muted);
+    font-size: max(0.45em, 15px);
+    font-weight: 700;
+  }
+
+  .sg-me {
+    border-radius: 6px;
+    padding: 0.05rem 0.5rem;
+    color: #fff;
+    background: var(--cyan);
+    font-size: max(0.45em, 15px);
+  }
+
+  .sg-c dl {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0;
+  }
+
+  .sg-c dl div {
+    display: grid;
+    grid-template-columns: 4.5em minmax(0, 1fr);
+    gap: 0.6rem;
+    line-height: 1.7;
+  }
+
+  .sg-c dt {
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  .sg-c dd {
+    margin: 0;
+  }
+
+  .sg-c.is-me {
+    border-color: var(--cyan);
+    border-top-color: var(--cyan);
+    background: #fff;
+    box-shadow: 0 0 0 1px var(--cyan);
+  }
+</style>

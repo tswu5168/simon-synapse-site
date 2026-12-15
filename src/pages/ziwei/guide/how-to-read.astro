@@ -1,0 +1,80 @@
+---
+import ZiweiQuick from "../../../components/ZiweiQuick.astro";
+import ZiweiGuideLayout from "../../../layouts/ZiweiGuideLayout.astro";
+import { ZIWEI_GUIDES } from "../../../config/ziwei-guides";
+
+const PALACES: [string, string][] = [
+  ["命宮", "你自己：個性、想法、做事方式"],
+  ["兄弟", "手足、同事、合夥人"],
+  ["夫妻", "伴侶與感情模式"],
+  ["子女", "子女、晚輩、學生、合作專案"],
+  ["財帛", "賺錢與用錢的方式"],
+  ["疾厄", "身體狀況與壓力"],
+  ["遷移", "外出、在外發展、給人的印象"],
+  ["僕役", "朋友、客戶、部屬（也叫交友宮）"],
+  ["官祿", "工作、事業、讀書"],
+  ["田宅", "家庭、居住、不動產"],
+  ["福德", "心情、興趣、價值觀"],
+  ["父母", "長輩、主管、文書往來"],
+];
+const next = ZIWEI_GUIDES.filter((g) => g.slug !== "how-to-read");
+---
+
+<ZiweiGuideLayout slug="how-to-read" wide>
+  <ZiweiQuick slot="tool" mode="basics" title="先畫：你自己的命盤重點" button="畫出我的命盤重點" hint={["<b>淺藍底</b>是命宮，宮名是藍色粗體", "<b>粗框</b>是命宮的三方四正", "<b>色塊</b>是生年四化：綠祿、橙權、藍科、紅忌", "標著「身宮」的格子就是身宮"]} />
+
+  <h2>命盤是什麼</h2>
+  <div class="duo">
+    <div class="prose">
+      <p>紫微斗數的命盤，是用出生的年、月、日、時辰和性別排出來的一張圖。它把人生分成<strong>十二個宮位</strong>，每一宮管一件事；再把<strong>十四顆主星</strong>和其他輔星放進宮位裡，描述那一方面的樣子。</p>
+      <p>第一次看盤，不用每顆星都認得。先抓住四件事就夠了：<strong>命宮、身宮、三方四正、四化</strong>。上方小工具已經在你的命盤上標出來了。</p>
+    </div>
+    <dl class="facts">
+      <div><dt>宮位</dt><dd>12 個</dd></div>
+      <div><dt>主星</dt><dd>14 顆</dd></div>
+      <div><dt>四化</dt><dd>祿、權、科、忌</dd></div>
+      <div><dt>排盤需要</dt><dd>生日、時辰、性別</dd></div>
+    </dl>
+  </div>
+
+  <h2>十二宮各管什麼</h2>
+  <ul class="pg" aria-label="十二宮">
+    {PALACES.map(([p, t]) => (
+      <li class="pc">
+        <h3>{p}宮</h3>
+        <p>{t}</p>
+      </li>
+    ))}
+  </ul>
+
+  <h2>看盤的四個步驟</h2>
+  <div class="duo">
+    <ol class="steps">
+      <li><b>找命宮與主星</b>命宮裡的主星，就是你的基本個性。對照看<a href="/ziwei/guide/main-star">14 主星坐命</a>。</li>
+      <li><b>看三方四正</b>命宮加上財帛、官祿與對面的遷移宮，四宮一起決定格局，例如<a href="/ziwei/guide/sha-po-lang">殺破狼</a>、<a href="/ziwei/guide/ji-yue-tong-liang">機月同梁</a>。</li>
+      <li><b>看四化</b>生年四化落在哪一宮，那一宮就特別有動態，化忌尤其要留意。看<a href="/ziwei/guide/hua-ji">生年化忌</a>。</li>
+      <li><b>看運限</b>大限十年一換、流年每年一換，看現在走到哪一宮。看<a href="/ziwei/guide/2027-liunian">2027 流年</a>。</li>
+    </ol>
+    <div>
+      <p class="mine-h">身宮是什麼</p>
+      <p>除了命宮，還有一個<strong>身宮</strong>。命宮像是天生的底子，身宮比較像中年以後更在意、更投入的方向。身宮一定會和命宮、夫妻、財帛、遷移、官祿、福德其中一宮重疊。</p>
+      <p class="mine-h">四化的顏色</p>
+      <ul class="mu-key">
+        <li class="k0"><b>祿</b>順利、有收穫</li>
+        <li class="k1"><b>權</b>主導、掌控</li>
+        <li class="k2"><b>科</b>名聲、貴人</li>
+        <li class="k3"><b>忌</b>在意、要用功</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>時辰要先確認</h2>
+  <p>時辰一換，命宮位置就跟著換，整張盤都不同。出生在 1946–1979 年夏令時間期間，或出生時間剛好在時辰交界附近，建議先看<a href="/ziwei/guide/birth-time">出生時間校正</a>。</p>
+
+  <h2>接下來可以看</h2>
+  <ul class="next" aria-label="其他紫微斗數教學">
+    {next.map((g) => (
+      <li><a href={`/ziwei/guide/${g.slug}`}><b>{g.short}</b><span>{g.title}</span></a></li>
+    ))}
+  </ul>
+</ZiweiGuideLayout>

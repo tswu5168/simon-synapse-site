@@ -53,6 +53,38 @@
     "父母": "與長輩、主管意見不同，文件與公文細節要核對。"
   };
 
+  var LOVE = {
+    "紫微": ["伴侶有主見、有份量", "重視對方的能力與體面", "兩個人都想主導"],
+    "天機": ["伴侶聰明、反應快", "感情重溝通與交流", "想太多、忽冷忽熱"],
+    "太陽": ["伴侶熱情外向、樂於付出", "相處開朗、不記仇", "對方忙於工作、聚少離多"],
+    "武曲": ["伴侶務實、重承諾", "說到做到，靠得住", "表達直接，少了浪漫"],
+    "天同": ["伴侶溫和、好相處", "感情甜、少衝突", "遇到問題容易逃避"],
+    "廉貞": ["伴侶有魅力、個性強", "感情濃烈、投入", "情緒起伏與佔有慾"],
+    "天府": ["伴侶穩重、會顧家", "重視生活品質與安全感", "保守、愛面子"],
+    "太陰": ["伴侶細膩體貼、重家庭", "懂得照顧彼此的感受", "心事放心裡、敏感"],
+    "貪狼": ["伴侶多才、有吸引力", "生活多采多姿", "外面的誘惑與分心"],
+    "巨門": ["伴侶口才好、有想法", "能深談、互相啟發", "口角與互相挑剔"],
+    "天相": ["伴侶講道理、重和諧", "相敬如賓、分工清楚", "容易受旁人意見影響"],
+    "天梁": ["伴侶成熟、會照顧人", "像有個可靠的依靠", "對方愛說教"],
+    "七殺": ["伴侶獨立、有個性", "感情來得快、很直接", "各自為政、硬碰硬"],
+    "破軍": ["伴侶有衝勁、不按牌理", "關係有新鮮感", "衝動做決定"]
+  };
+  var MONEY = {
+    "紫微": ["管理、決策型收入", "有財運，也敢投資自己", "排場與面子開銷"],
+    "天機": ["點子、企劃、專業技術", "腦筋動得快，機會多", "收入變動、追短線"],
+    "太陽": ["公開型工作、服務大眾", "靠名聲與人脈帶財", "大方過頭、錢留不住"],
+    "武曲": ["實幹、金融、數字相關", "正財星，善於理財", "太剛硬、不肯讓利"],
+    "天同": ["穩定工作、錢來得自然", "不缺用度", "懶得理財、花在享受"],
+    "廉貞": ["專業、技術、競爭型工作", "肯拚就有回報", "財來財去、衝動消費"],
+    "天府": ["累積資產、穩健經營", "財庫星，守得住錢", "太保守、錯過機會"],
+    "太陰": ["細水長流、儲蓄、不動產", "善於存錢與規劃", "患得患失"],
+    "貪狼": ["交際、業務、多元收入", "機會多、管道多", "投機與應酬開銷"],
+    "巨門": ["口才、專業、教學、法律", "靠一張嘴與專業吃飯", "合約與口舌糾紛"],
+    "天相": ["穩定職位、合作分工", "收支平衡、按部就班", "替人作保、被拖累"],
+    "天梁": ["專業服務、醫療、顧問", "不貪財，錢反而穩", "心軟借錢給人"],
+    "七殺": ["業績型、衝刺型收入", "敢衝，爆發力強", "大進大出、起伏大"],
+    "破軍": ["開創、轉型、新事業", "先破後立，能翻身", "花費大、存不住錢"]
+  };
   var NATAL_JI = {
     "命宮": "對自己要求高、容易鑽牛角尖。一生的功課是放過自己、穩定情緒。",
     "兄弟": "與手足、同事、合夥人之間容易有虧欠感。合作前先把規則講清楚。",
@@ -75,7 +107,8 @@
     opt = opt || {};
     var cells = a.palaces.map(function (p) {
       var rc = POS[p.index], extra = opt.cls ? opt.cls(p) : "", note = opt.note ? opt.note(p) : "";
-      var stars = p.majorStars.map(function (s) { return esc(s.name); }).join("<br>");
+      var stars = p.majorStars.map(function (s) { return esc(s.name) + (opt.mu && s.mutagen ? "<i class=\"zb-mu mu-" + MU.indexOf(s.mutagen) + "\">" + esc(s.mutagen) + "</i>" : ""); }).join("<br>");
+      if (opt.mu) { var mm = p.minorStars.filter(function (s) { return s.mutagen; }); if (mm.length) note = (note ? note + "<br>" : "") + mm.map(function (s) { return esc(s.name) + "<i class=\"zb-mu mu-" + MU.indexOf(s.mutagen) + "\">" + esc(s.mutagen) + "</i>"; }).join(" "); }
       return "<div class=\"zb-c " + extra + "\" style=\"grid-row:" + rc[0] + ";grid-column:" + rc[1] + "\">" +
         "<span class=\"zb-s\">" + (stars || "空宮") + "</span>" + (note ? "<span class=\"zb-x\">" + note + "</span>" : "") +
         "<span class=\"zb-p\">" + esc(p.name) + "<small>" + esc(p.earthlyBranch) + "</small></span></div>";
@@ -165,6 +198,7 @@
       return "<li><b>" + esc(s.name) + "</b>：" + esc(t[0]) + "。優勢是" + esc(t[1]) + "；要留意" + esc(t[2]) + "。</li>";
     }).join("") + "</ul>";
     html += "<p class=\"zq-sub\">身宮在" + esc(body.name) + "，主星 " + esc(starLine(body) || "空宮") + "。身宮代表中年以後更在意、更投入的方向。</p>";
+    document.dispatchEvent(new CustomEvent("zq:star", { detail: { stars: src.majorStars.map(function (s) { return s.name; }) } }));
     return html + link(v, "", "看完整命盤與格局");
   }
   function render2027(a, v, R) {
@@ -190,6 +224,7 @@
     var html = (R.shift ? "<p class=\"zq-warn\">" + esc(R.shift.why) + "。</p>" : "") + "<table class=\"zq-table\"><tbody>" + rows + "</tbody></table>";
     html += rawTi !== R.ti ? "<p class=\"zq-big\">校正後時辰從 <b>" + TNAME[rawTi] + "時</b> 變成 <b>" + TNAME[R.ti] + "時</b>，命盤會完全不同。</p>" : "<p class=\"zq-big\">校正後仍是 <b>" + TNAME[R.ti] + "時</b>，時辰沒有變。</p>";
     if (R.dayShift) html += "<p>校正後日期換成 " + R.y + "-" + R.m + "-" + R.d + "，排盤時要用這一天。</p>";
+    document.dispatchEvent(new CustomEvent("zq:time", { detail: { place: R.place } }));
     return html + link(v, "", "用校正後的時間排盤");
   }
   function renderJi(a, v, R) {
@@ -216,6 +251,42 @@
       center: "<b>斜線格</b>是空宮<br>借對宮主星來看"
     });
     return html + link(v, "", "看完整命盤");
+  }
+  function focus(a, v, name, DATA, words, extra) {
+    var p = a.palaces.find(function (x) { return x.name === name; });
+    var empty = !p.majorStars.length, src = empty ? a.palaces[(p.index + 6) % 12] : p, sf = tri(p.index);
+    var names = src.majorStars.map(function (s) { return s.name; });
+    var html = "<p class=\"zq-big\">你的" + esc(name) + "宮主星：<b>" + esc(empty ? "空宮" : starLine(p)) + "</b></p>";
+    if (empty) html += "<p>" + esc(name) + "宮沒有主星，借對宮（" + esc(src.name) + "）的 <b>" + esc(starLine(src)) + "</b> 來看，力量打折扣。</p>";
+    html += "<ul class=\"zq-traits\">" + names.map(function (n) {
+      var t = DATA[n]; if (!t) return "";
+      return "<li><b>" + esc(n) + "</b>：" + words[0] + esc(t[0]) + "；" + words[1] + esc(t[1]) + "；" + words[2] + esc(t[2]) + "。</li>";
+    }).join("") + "</ul>";
+    html += board(a, {
+      label: "命盤示意：粗框是" + name + "宮的三方四正",
+      cls: function (x) { var k = []; if (sf.indexOf(x.index) >= 0) k.push("is-sf"); if (x === p) k.push("is-hit"); if (x.name === "命宮") k.push("is-me"); return k.join(" "); },
+      center: "<b>淺藍底</b>：" + esc(name) + "宮<br><b>粗框</b>：它的三方四正"
+    });
+    document.dispatchEvent(new CustomEvent(extra, { detail: { stars: names } }));
+    return html + link(v, "", "看完整命盤與格局");
+  }
+  function renderSpouse(a, v) { return focus(a, v, "夫妻", LOVE, ["容易遇到", "優點是", "要留意"], "zq:spouse"); }
+  function renderWealth(a, v) { return focus(a, v, "財帛", MONEY, ["適合", "優點是", "要留意"], "zq:wealth"); }
+  function renderBasics(a, v, R) {
+    var ming = a.palaces.find(function (p) { return p.name === "命宮"; }), body = a.palaces.find(function (p) { return p.isBodyPalace; }), sf = tri(ming.index);
+    var mu = [];
+    a.palaces.forEach(function (p) { p.majorStars.concat(p.minorStars).forEach(function (s) { if (s.mutagen) mu.push([s.mutagen, s.name, p.name]); }); });
+    mu.sort(function (x, y) { return MU.indexOf(x[0]) - MU.indexOf(y[0]); });
+    var html = "<p class=\"zq-big\">命宮在<b>" + esc(ming.earthlyBranch) + "</b>，主星 <b>" + esc(starLine(ming) || "空宮") + "</b>；身宮在<b>" + esc(body.name) + "</b>。</p>";
+    html += "<p>三方四正：" + sf.map(function (i) { return esc(a.palaces[i].name); }).join("、") + "。生年四化：" + mu.map(function (m) { return esc(m[1]) + "化" + m[0] + "（" + esc(m[2]) + "）"; }).join("、") + "。</p>";
+    html += board(a, {
+      label: "命盤示意：標出命宮、身宮、三方四正與生年四化",
+      mu: true,
+      cls: function (x) { var k = []; if (sf.indexOf(x.index) >= 0) k.push("is-sf"); if (x.name === "命宮") k.push("is-me is-hit"); if (x.isBodyPalace) k.push("is-body"); return k.join(" "); },
+      note: function (x) { return x.isBodyPalace ? "身宮" : ""; },
+      center: "<b>淺藍底</b>：命宮<br><b>粗框</b>：三方四正<br><b>色塊</b>：生年四化"
+    });
+    return html + link(v, "", "打開完整命盤");
   }
   function locate(a, n) { return a.palaces.find(function (p) { return p.majorStars.some(function (s) { return s.name === n; }); }); }
   function geOf(a, names) {
@@ -280,7 +351,7 @@
         var a = window.iztro.astro.bySolar(R.y + "-" + R.m + "-" + R.d, R.ti, v.g, true, "zh-TW");
         var who = v.y + "-" + v.m + "-" + v.d + " " + v.tm + "・" + PLACES[v.pl][0] + "・" + v.g;
         var tag = auto && !mine ? "<p class=\"zq-tag\">範例結果（" + esc(who) + "）：換成你的生日再按一次</p>" : "<p class=\"zq-tag mine\">" + (auto ? "上次輸入的生日" : "你的結果") + "（" + esc(who) + "）</p>";
-        var fn = { "2027": render2027, time: renderTime, star: renderStar, ji: renderJi, empty: renderEmpty, spl: renderSpl, jytl: renderJytl }[mode] || renderStar;
+        var fn = { "2027": render2027, time: renderTime, star: renderStar, ji: renderJi, empty: renderEmpty, spl: renderSpl, jytl: renderJytl, spouse: renderSpouse, wealth: renderWealth, basics: renderBasics }[mode] || renderStar;
         out.innerHTML = tag + fn(a, v, R);
         if (!auto) out.focus();
       }).catch(function () { out.innerHTML = "<p class=\"zq-err\">排盤引擎載入失敗，請確認網路連線後再試一次。</p>"; });

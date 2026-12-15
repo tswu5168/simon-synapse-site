@@ -10,7 +10,7 @@ const ver = hash("public/ziwei/quick.js");
 const pv = hash("public/ziwei/patterns.js");
 
 interface Props {
-  mode: "star" | "2027" | "time" | "ji" | "empty" | "spl" | "jytl";
+  mode: "star" | "2027" | "time" | "ji" | "empty" | "spl" | "jytl" | "spouse" | "wealth" | "basics";
   title: string;
   button: string;
   /** 範例生日：讓第一次打開的人直接看到格局成立的樣子 */
@@ -370,6 +370,23 @@ const id = `zq-${mode}`;
     color: var(--cyan);
     font-weight: 900;
   }
+
+  .zq-out :global(.zb-mu) {
+    display: inline-block;
+    margin-inline-start: 0.2em;
+    border-radius: 3px;
+    padding: 0 0.25em;
+    color: #fff;
+    font-size: max(0.85em, 15px);
+    font-style: normal;
+    line-height: 1.4;
+    vertical-align: 0.05em;
+  }
+
+  .zq-out :global(.mu-0) { background: #136e4b; }
+  .zq-out :global(.mu-1) { background: #8f5200; }
+  .zq-out :global(.mu-2) { background: #2463b0; }
+  .zq-out :global(.mu-3) { background: #b8281f; }
 
   .zq-out :global(.zb-l) {
     position: absolute;
