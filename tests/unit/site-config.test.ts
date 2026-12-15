@@ -19,5 +19,8 @@ describe("site configuration", () => {
     expect(isAdEligible("/", true)).toBe(false);
     expect(isAdEligible("/privacy", true)).toBe(false);
     expect(isAdEligible("/insights/example", false)).toBe(false);
+    expect(isAdEligible("/projects/xiaosai-ai-lottery", true)).toBe(false);
+    expect(isAdEligible("/projects/fifa-ai-prediction/", true)).toBe(false);
+    expect(isAdEligible("/insights/honest-prediction-models", true)).toBe(false);
   });
 });

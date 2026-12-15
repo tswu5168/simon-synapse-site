@@ -31,9 +31,17 @@ export const ROUTES_WITHOUT_ADS = new Set([
   "/404",
 ]);
 
+// 樂透、世足賽（博彩相關）內容不放廣告，避免觸犯 AdSense 博弈內容政策
+export const ROUTES_EXCLUDED_FROM_ADS = new Set([
+  "/projects/xiaosai-ai-lottery",
+  "/projects/fifa-ai-prediction",
+  "/insights/honest-prediction-models",
+]);
+
 export function isAdEligible(pathname: string, enabled = ADS.enabled): boolean {
   if (!enabled) return false;
   const normalized = pathname !== "/" ? pathname.replace(/\/$/, "") : pathname;
   if (ROUTES_WITHOUT_ADS.has(normalized)) return false;
+  if (ROUTES_EXCLUDED_FROM_ADS.has(normalized)) return false;
   return /^\/(insights|projects)\/[^/]+$/.test(normalized);
 }
