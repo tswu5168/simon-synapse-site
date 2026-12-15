@@ -2,7 +2,22 @@
 // 讓訪客不用自備 API Key 也能使用天紀紫微斗數的 AI 解盤。
 // 金鑰只存在 Cloudflare 環境變數 OPENROUTER_API_KEY（Secret），不會出現在前端或 Git。
 
-const MODELS = ["z-ai/glm-5.3:free", "openrouter/free"];
+// 免費模型輪流使用：每次請求從下一個模型開始（round-robin），
+// 遇到限流（429）、模型下架（404）或上游錯誤（5xx）就自動換下一個。
+// 清單更新：到 https://openrouter.ai/models 搜尋 ":free"。
+const FREE_MODELS = [
+  "z-ai/glm-5.3:free",
+  "google/gemma-4-31b-it:free",
+  "meta/muse-ember-1.1:free",
+  "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "nvidia/nemotron-3.5-super-vl:free",
+  "google/gemma-4-26b-a4b-it:free",
+  "nvidia/nemotron-3.5-lightning:free",
+];
+const LAST_RESORT = "openrouter/free"; // 全部失敗時，交給 OpenRouter 自動挑免費模型
+const MAX_ATTEMPTS = 4; // 單次解盤最多試幾個模型，避免使用者等太久
+const RETRY_STATUS = new Set([404, 408, 429, 500, 502, 503, 504]);
+let rr = 0;
 const DAILY_LIMIT_PER_IP = 5; // 每個 IP 每天最多幾次（同一個 Worker 執行個體內計算，屬於盡力限制）
 const MAX_USER_CHARS = 6000;
 const ALLOWED_ORIGINS = ["https://simonsynapse.net", "https://www.simonsynapse.net"];
@@ -55,33 +70,45 @@ export async function onRequestPost({ request, env }) {
     return json(400, "只接受本站產生的命盤資料。");
   }
 
-  const upstream = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
-      "Content-Type": "application/json",
-      "HTTP-Referer": "https://simonsynapse.net/ziwei/",
-      "X-Title": "Tianji Ziwei",
-    },
-    body: JSON.stringify({
-      model: MODELS[0],
-      models: MODELS,
-      temperature: 0.55,
-      max_tokens: 2000,
-      stream: true,
-      messages: [
-        { role: "system", content: SYSTEM },
-        { role: "user", content: user },
-      ],
-    }),
-  });
+  const start = rr++ % FREE_MODELS.length;
+  const order = Array.from({ length: Math.min(MAX_ATTEMPTS - 1, FREE_MODELS.length) }, (_, i) => FREE_MODELS[(start + i) % FREE_MODELS.length]);
+  order.push(LAST_RESORT);
 
-  return new Response(upstream.body, {
-    status: upstream.status,
-    headers: {
-      "content-type": upstream.headers.get("content-type") || "text/event-stream",
-      "cache-control": "no-store",
-    },
+  let last;
+  for (const model of order) {
+    last = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
+        "Content-Type": "application/json",
+        "HTTP-Referer": "https://simonsynapse.net/ziwei/",
+        "X-Title": "Tianji Ziwei",
+      },
+      body: JSON.stringify({
+        model,
+        temperature: 0.55,
+        max_tokens: 2000,
+        stream: true,
+        messages: [
+          { role: "system", content: SYSTEM },
+          { role: "user", content: user },
+        ],
+      }),
+    });
+    if (last.ok) {
+      return new Response(last.body, {
+        status: 200,
+        headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-store", "x-ziwei-model": model },
+      });
+    }
+    if (!RETRY_STATUS.has(last.status)) break; // 例如 402 額度用完：換模型也沒用
+    try { await last.body?.cancel(); } catch {}
+  }
+
+  const text = await last.text().catch(() => "");
+  return new Response(text || JSON.stringify({ error: { code: last.status, message: "AI 服務暫時無法使用" } }), {
+    status: last.status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
   });
 }
 
