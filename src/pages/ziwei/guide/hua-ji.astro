@@ -1,0 +1,157 @@
+---
+import ZiweiQuick from "../../../components/ZiweiQuick.astro";
+import ZiweiGuideLayout from "../../../layouts/ZiweiGuideLayout.astro";
+
+const STEMS: [string, string, string, string, string][] = [
+  ["甲", "廉貞", "破軍", "武曲", "太陽"],
+  ["乙", "天機", "天梁", "紫微", "太陰"],
+  ["丙", "天同", "天機", "文昌", "廉貞"],
+  ["丁", "太陰", "天同", "天機", "巨門"],
+  ["戊", "貪狼", "太陰", "右弼", "天機"],
+  ["己", "武曲", "貪狼", "天梁", "文曲"],
+  ["庚", "太陽", "武曲", "太陰", "天同"],
+  ["辛", "巨門", "太陽", "文曲", "文昌"],
+  ["壬", "天梁", "紫微", "左輔", "武曲"],
+  ["癸", "破軍", "巨門", "太陰", "貪狼"],
+];
+const JI: [string, string][] = [
+  ["命宮", "對自己要求高、容易鑽牛角尖。一生的功課是放過自己、穩定情緒。"],
+  ["兄弟", "與手足、同事、合夥人之間容易有虧欠感。合作前先把規則講清楚。"],
+  ["夫妻", "對感情很在意、付出多。把期待說出口，別讓壓力悶在心裡。"],
+  ["子女", "容易為子女、晚輩操心。合夥與投資要多看細節。"],
+  ["財帛", "對錢很在意，賺錢要花較多力氣。量入為出，避免借貸與作保。"],
+  ["疾厄", "壓力容易累積在身上。固定作息、定期健康檢查，身體不適就找醫師。"],
+  ["遷移", "在外奔波、環境變動多。重要的事當面確認，行程多留餘裕。"],
+  ["僕役", "在朋友、客戶、部屬身上容易費心。交友看長期，金錢往來寫清楚。"],
+  ["官祿", "對工作投入很深、壓力也大。選能長期累積的專業，少頻繁轉換。"],
+  ["田宅", "家庭、居住、房產容易讓你操心。買房租屋多比較，家事多溝通。"],
+  ["福德", "想得多、不容易放鬆。培養固定的興趣或運動來紓壓。"],
+  ["父母", "與長輩、主管觀念不同。文件、合約的細節要多核對。"],
+];
+---
+
+<ZiweiGuideLayout slug="hua-ji" wide>
+  <ZiweiQuick slot="tool" mode="ji" title="先查：你的生年化忌在哪一宮" button="查我的生年化忌" hint={["第一行是你的<b>生年天干</b>與化忌星", "下方十天干表會標出你的那一列", "十二宮格會標出化忌所在的宮位"]} />
+
+  <h2>化忌是什麼</h2>
+  <div class="duo">
+    <div class="prose">
+      <p>紫微斗數有「四化」：化祿、化權、化科、化忌。四化會讓某幾顆星的力量改變，其中<strong>化忌</strong>代表卡住、在意、要花力氣的地方。</p>
+      <p>每個人出生那一年，都會有一顆星化忌，叫做<strong>生年化忌</strong>。它落在哪一宮，那一宮的事就是你一生最在意、也最需要用心經營的地方。化忌不是壞事，比較像一份長期作業：知道在哪裡，就能提早準備。</p>
+    </div>
+    <dl class="facts">
+      <div><dt>由什麼決定</dt><dd>出生年的天干</dd></div>
+      <div><dt>每個人都有</dt><dd>剛好一顆</dd></div>
+      <div><dt>換年時間</dt><dd>農曆正月初一</dd></div>
+      <div><dt>流年化忌</dt><dd><a href="/ziwei/guide/2027-liunian">2027 是巨門</a></dd></div>
+    </dl>
+  </div>
+
+  <h2>十天干四化表</h2>
+  <p>出生年的天干，決定你的生年四化。例如 1990 年是庚午年，天干是庚，所以生年化忌是天同。用上方小工具算完，你的天干會標出來。</p>
+  <div class="tbl">
+    <table class="sihua-t">
+      <thead>
+        <tr>
+          <th scope="col">天干</th>
+          <th scope="col" class="h-lu">化祿</th>
+          <th scope="col" class="h-quan">化權</th>
+          <th scope="col" class="h-ke">化科</th>
+          <th scope="col" class="h-ji">化忌</th>
+        </tr>
+      </thead>
+      <tbody>
+        {STEMS.map(([s, a, b, c, d]) => (
+          <tr data-stem={s}><th scope="row">{s}</th><td>{a}</td><td>{b}</td><td>{c}</td><td class="c-ji">{d}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="note">庚年的化科與化忌，以及戊年、壬年的化科，各派說法不同。本站採用排盤引擎 iztro 的預設。</p>
+
+  <h2>生年化忌落入十二宮</h2>
+  <p>每一格是生年化忌落在那一宮時的簡讀。小工具算完後，你的化忌宮位會標出來。</p>
+  <ol class="pg" aria-label="生年化忌十二宮簡讀">
+    {JI.map(([p, t]) => (
+      <li class="pc" data-p={p}>
+        <h3>{p}宮<span class="pc-tag" hidden>你的化忌</span></h3>
+        <p>{t}</p>
+      </li>
+    ))}
+  </ol>
+
+  <div class="duo top">
+    <section aria-labelledby="h-read">
+      <h2 id="h-read">讀化忌的三個重點</h2>
+      <ul class="keys">
+        <li><b>看是哪一顆星化忌</b>太陽化忌和文曲化忌的意思差很多：前者跟付出、名聲有關，後者跟文書、口才有關。</li>
+        <li><b>看那顆星亮不亮</b>星在廟旺時，化忌的影響比較能化解；落陷時，要花更多力氣。</li>
+        <li><b>看有沒有被引動</b>大限、流年的四化再碰到同一宮時，那段時間會特別明顯。可以到<a href="/ziwei/">排盤工具</a>的運限分頁對照。</li>
+      </ul>
+    </section>
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">常見問題</h2>
+      <div class="faq">
+        <h3>化忌在命宮是不是很不好？</h3>
+        <p>不是。化忌在命宮的人，通常很認真、對自己要求高。要留意的是別給自己太大壓力，學會適時放鬆。</p>
+        <h3>生年化忌和流年化忌有什麼不同？</h3>
+        <p>生年化忌一輩子都在同一宮，是長期的課題；流年化忌每年換一顆星，只影響那一年。</p>
+        <h3>為什麼我查到的四化和別的網站不一樣？</h3>
+        <p>多半是庚、戊、壬年的派別差異，或是換年時間不同（正月初一或立春）。可以看<a href="/ziwei/guide/birth-time">出生時間校正</a>確認日期與時辰。</p>
+      </div>
+    </section>
+  </div>
+</ZiweiGuideLayout>
+
+<script is:inline>
+  document.addEventListener("zq:ji", function (e) {
+    var d = e.detail || {};
+    document.querySelectorAll("tr[data-stem]").forEach(function (r) { r.classList.toggle("is-me", r.getAttribute("data-stem") === d.stem); });
+    document.querySelectorAll(".pc").forEach(function (c) {
+      var on = c.getAttribute("data-p") === d.palace;
+      c.classList.toggle("is-ji", on);
+      c.querySelector(".pc-tag").hidden = !on;
+    });
+  });
+</script>
+
+<style>
+  .sihua-t th[scope="col"] {
+    border-bottom-width: 4px;
+  }
+
+  .sihua-t .h-lu { border-bottom-color: var(--lu); color: var(--lu); }
+  .sihua-t .h-quan { border-bottom-color: var(--quan); color: var(--quan); }
+  .sihua-t .h-ke { border-bottom-color: var(--ke); color: var(--ke); }
+  .sihua-t .h-ji { border-bottom-color: var(--ji); color: var(--ji); }
+
+  .sihua-t th[scope="row"] {
+    font-size: 1.15em;
+  }
+
+  .sihua-t .c-ji {
+    color: var(--ji);
+    font-weight: 700;
+  }
+
+  .keys {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .keys li {
+    border-inline-start: 4px solid var(--ji);
+    border-radius: 4px;
+    padding: 0.8rem 1rem;
+    background: var(--band);
+    line-height: 1.75;
+  }
+
+  .keys b {
+    display: block;
+    font-size: 1.08em;
+  }
+</style>

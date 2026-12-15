@@ -1,0 +1,85 @@
+---
+import ZiweiQuick from "../../../components/ZiweiQuick.astro";
+import ZiweiGuideLayout from "../../../layouts/ZiweiGuideLayout.astro";
+
+const STARS = [
+  { n: "七殺", c: "#b8281f", k: "將星・衝鋒", t: "行動力強、敢做決定，習慣自己扛。優點是開路；要留意急躁、一個人硬撐。" },
+  { n: "破軍", c: "#1f3b8f", k: "先破後立", t: "喜歡打破舊規則、重新開始。優點是改革與轉型；要留意衝動、前期消耗大。" },
+  { n: "貪狼", c: "#8f5200", k: "多才・交際", t: "學得快、興趣廣、人緣好。優點是跨領域與社交；要留意貪多、分心。" },
+];
+---
+
+<ZiweiGuideLayout slug="sha-po-lang" wide>
+  <ZiweiQuick slot="tool" mode="spl" ex={{ y: 1985, m: 2, d: 5, tm: "08:30", g: "女" }} title="先看：你是不是殺破狼" button="畫出我的殺破狼" hint={["<b>藍色連線</b>是七殺、破軍、貪狼", "<b>粗框</b>是你的命宮三方四正", "連線落在粗框裡，就是殺破狼格局"]} />
+
+  <h2>殺破狼是什麼</h2>
+  <div class="duo">
+    <div class="prose">
+      <p>殺破狼是七殺、破軍、貪狼三顆主星的合稱。依安星規則，這三顆星在每個人的命盤上<strong>一定連成三角形</strong>（彼此相隔四個宮位，叫做三合）。所以每張盤都有殺破狼，差別在於它落在哪裡。</p>
+      <p>當這個三角形落在你的<strong>命宮三方四正</strong>（命宮、財帛宮、官祿宮，加上對面的遷移宮）時，才算殺破狼格局。上方小工具畫的連線，就是你這三顆星的位置。</p>
+    </div>
+    <dl class="facts">
+      <div><dt>每張盤都有</dt><dd>一定連成三角形</dd></div>
+      <div><dt>成為格局的條件</dt><dd>落在命宮三方四正</dd></div>
+      <div><dt>成格比例</dt><dd>約四分之一</dd></div>
+      <div><dt>一句話特質</dt><dd>變動、開創</dd></div>
+    </dl>
+  </div>
+
+  <h2>三顆星各自的性格</h2>
+  <ul class="stars" aria-label="七殺、破軍、貪狼">
+    {STARS.map((s) => (
+      <li class="star" style={`--c:${s.c}`}>
+        <h3>{s.n}<small>{s.k}</small></h3>
+        <p>{s.t}</p>
+      </li>
+    ))}
+  </ul>
+  <p class="note">命宮是哪一顆星，就以那顆星的特質為主，另外兩顆在財帛、官祿或遷移宮輔助。三顆一起看，才是完整的殺破狼。</p>
+
+  <h2>適合的方向與要留意的地方</h2>
+  <div class="split">
+    <section class="good" aria-labelledby="h-good">
+      <h3 id="h-good">比較適合</h3>
+      <ul>
+        <li>需要開拓的工作：業務、創業、新事業、展店</li>
+        <li>變化快的環境：專案制、新創、媒體、行銷</li>
+        <li>講求執行與膽識：軍警、救難、工程現場</li>
+        <li>自己能主導節奏的位置</li>
+      </ul>
+    </section>
+    <section class="care" aria-labelledby="h-care">
+      <h3 id="h-care">要留意</h3>
+      <ul>
+        <li>年輕時容易衝太快，重大決定先給自己一個冷靜期</li>
+        <li>換工作、換跑道的頻率偏高，要留下可累積的成果</li>
+        <li>資金進出大，記得留緊急預備金</li>
+        <li>中年後通常比較穩，前期不必急著定型</li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="duo top">
+    <section aria-labelledby="h-plus">
+      <h2 id="h-plus">加分與破格條件</h2>
+      <p>本站格局判定依古書條件檢查，小工具會列出你符合哪幾項。</p>
+      <ul class="cond">
+        <li class="plus"><b>加分</b>三方四正有化祿或化權，變動比較有收穫。</li>
+        <li class="plus"><b>加分</b>左輔、右弼同會，變動中有貴人幫忙。</li>
+        <li class="minus"><b>破格</b>擎羊、陀羅、火星、鈴星會到三顆以上，動得辛苦、不易有成。</li>
+        <li class="minus"><b>破格</b>命宮坐地空或地劫，衝勁容易落空。</li>
+      </ul>
+    </section>
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">常見問題</h2>
+      <div class="faq">
+        <h3>殺破狼是不是很兇的命？</h3>
+        <p>不是。它代表的是變動與開創，適合自己闖的人。變動本身沒有好壞，重點是能不能把每次變動累積成資產。</p>
+        <h3>我不是殺破狼，但命宮有七殺？</h3>
+        <p>七殺坐命一定會把破軍、貪狼帶進財帛或官祿宮，所以命宮是這三顆星之一的人，一定都算殺破狼。小工具會直接告訴你。</p>
+        <h3>想看其他格局？</h3>
+        <p>可以看<a href="/ziwei/guide/ji-yue-tong-liang">機月同梁</a>，或到<a href="/ziwei/">排盤工具</a>的格局分頁，一次列出你所有的格局。</p>
+      </div>
+    </section>
+  </div>
+</ZiweiGuideLayout>

@@ -53,6 +53,41 @@
     "父母": "與長輩、主管意見不同，文件與公文細節要核對。"
   };
 
+  var NATAL_JI = {
+    "命宮": "對自己要求高、容易鑽牛角尖。一生的功課是放過自己、穩定情緒。",
+    "兄弟": "與手足、同事、合夥人之間容易有虧欠感。合作前先把規則講清楚。",
+    "夫妻": "對感情很在意、付出多。把期待說出口，別讓壓力悶在心裡。",
+    "子女": "容易為子女、晚輩操心。合夥與投資要多看細節。",
+    "財帛": "對錢很在意，賺錢要花較多力氣。量入為出，避免借貸與作保。",
+    "疾厄": "壓力容易累積在身上。固定作息、定期健康檢查，身體不適就找醫師。",
+    "遷移": "在外奔波、環境變動多。重要的事當面確認，行程多留餘裕。",
+    "僕役": "在朋友、客戶、部屬身上容易費心。交友看長期，金錢往來寫清楚。",
+    "官祿": "對工作投入很深、壓力也大。選能長期累積的專業，少頻繁轉換。",
+    "田宅": "家庭、居住、房產容易讓你操心。買房租屋多比較，家事多溝通。",
+    "福德": "想得多、不容易放鬆。培養固定的興趣或運動來紓壓。",
+    "父母": "與長輩、主管觀念不同。文件、合約的細節要多核對。"
+  };
+  // 4x4 命盤：iztro palace.index 0 = 寅
+  var POS = { 0: [4, 1], 1: [3, 1], 2: [2, 1], 3: [1, 1], 4: [1, 2], 5: [1, 3], 6: [1, 4], 7: [2, 4], 8: [3, 4], 9: [4, 4], 10: [4, 3], 11: [4, 2] };
+  function tri(i) { return [i, (i + 4) % 12, (i + 8) % 12, (i + 6) % 12]; }
+  // opt: cls(p) -> 額外 class；note(p) -> 額外一行；lines: [palace index...] 連線；center: 中央文字
+  function board(a, opt) {
+    opt = opt || {};
+    var cells = a.palaces.map(function (p) {
+      var rc = POS[p.index], extra = opt.cls ? opt.cls(p) : "", note = opt.note ? opt.note(p) : "";
+      var stars = p.majorStars.map(function (s) { return esc(s.name); }).join("<br>");
+      return "<div class=\"zb-c " + extra + "\" style=\"grid-row:" + rc[0] + ";grid-column:" + rc[1] + "\">" +
+        "<span class=\"zb-s\">" + (stars || "空宮") + "</span>" + (note ? "<span class=\"zb-x\">" + note + "</span>" : "") +
+        "<span class=\"zb-p\">" + esc(p.name) + "<small>" + esc(p.earthlyBranch) + "</small></span></div>";
+    }).join("");
+    var svg = "";
+    if (opt.lines && opt.lines.length > 1) {
+      var pts = opt.lines.map(function (i) { var rc = POS[i]; return (rc[1] - 0.5) + "," + (rc[0] - 0.5); }).join(" ");
+      svg = "<svg class=\"zb-l\" viewBox=\"0 0 4 4\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><polygon points=\"" + pts + "\" /></svg>";
+    }
+    return "<div class=\"zb\" role=\"img\" aria-label=\"" + esc(opt.label || "命盤示意") + "\">" + cells + "<div class=\"zb-m\"><p>" + (opt.center || "") + "</p></div>" + svg + "</div>";
+  }
+
   function clockShift(y, m, d, mins) {
     var k = y * 10000 + m * 100 + d;
     if (k >= 19371001 && (k < 19450921 || (k === 19450921 && mins < 60))) return { off: 60, why: y + " 年台灣使用日本時間，比標準時間快 1 小時" };
@@ -104,6 +139,18 @@
     return loading;
   }
 
+  var patLoading = null;
+  function loadPat() {
+    if (window.ZWPAT) return Promise.resolve();
+    if (patLoading) return patLoading;
+    var box = document.querySelector(".zq[data-pv]");
+    patLoading = new Promise(function (ok) {
+      var s = document.createElement("script"); s.src = "/ziwei/patterns.js?v=" + (box ? box.getAttribute("data-pv") : "1"); s.async = true;
+      s.onload = function () { ok(); }; s.onerror = function () { ok(); };
+      document.head.appendChild(s);
+    });
+    return patLoading;
+  }
   function starLine(p) { return p.majorStars.map(function (s) { return s.name + (s.brightness ? "（" + s.brightness + "）" : ""); }).join("、"); }
 
   function renderStar(a, v, R) {
@@ -145,6 +192,74 @@
     if (R.dayShift) html += "<p>校正後日期換成 " + R.y + "-" + R.m + "-" + R.d + "，排盤時要用這一天。</p>";
     return html + link(v, "", "用校正後的時間排盤");
   }
+  function renderJi(a, v, R) {
+    var mu = {}, at = {};
+    a.palaces.forEach(function (p) { p.majorStars.concat(p.minorStars).forEach(function (s) { if (s.mutagen) { mu[s.mutagen] = s.name; at[s.mutagen] = p; } }); });
+    var stem = a.chineseDate.charAt(0), jp = at["忌"];
+    var html = "<p class=\"zq-big\">生年天干「<b>" + esc(stem) + "</b>」，生年化忌是 <b>" + esc(mu["忌"] || "—") + "</b>，落在本命 <b>" + esc(jp ? jp.name : "—") + "</b>。</p>";
+    if (jp && NATAL_JI[jp.name]) html += "<p>" + esc(NATAL_JI[jp.name]) + "</p>";
+    html += "<table class=\"zq-table\"><thead><tr><th scope=\"col\">生年四化</th><th scope=\"col\">星曜</th><th scope=\"col\">落入本命</th></tr></thead><tbody>" + MU.map(function (k) {
+      return "<tr><td><b>化" + k + "</b></td><td>" + esc(mu[k] || "—") + "</td><td>" + esc(at[k] ? at[k].name : "—") + "</td></tr>";
+    }).join("") + "</tbody></table>";
+    document.dispatchEvent(new CustomEvent("zq:ji", { detail: { stem: stem, palace: jp ? jp.name : "" } }));
+    return html + link(v, "", "看完整命盤與四化");
+  }
+  function renderEmpty(a, v, R) {
+    var ming = a.palaces.find(function (p) { return p.name === "命宮"; });
+    var empty = a.palaces.filter(function (p) { return !p.majorStars.length; });
+    var html = "<p class=\"zq-big\">" + (ming.majorStars.length ? "你的命宮<b>不是</b>空宮（主星：" + esc(starLine(ming)) + "）。" : "你的命宮是<b>空宮</b>，借對宮遷移的 " + esc(starLine(a.palaces[(ming.index + 6) % 12])) + "。") + "</p>";
+    html += "<p>這張盤共有 <b>" + empty.length + "</b> 個空宮" + (empty.length ? "：" + empty.map(function (p) { return esc(p.name) + "（借" + esc(a.palaces[(p.index + 6) % 12].majorStars.map(function (s) { return s.name; }).join("、")) + "）"; }).join("、") : "") + "。</p>";
+    html += board(a, {
+      label: "命盤示意：斜線格是空宮",
+      cls: function (p) { return (p.majorStars.length ? "" : "is-empty") + (p.name === "命宮" ? " is-me" : ""); },
+      note: function (p) { return p.majorStars.length ? "" : "借 " + esc(a.palaces[(p.index + 6) % 12].majorStars.map(function (s) { return s.name; }).join(" ")); },
+      center: "<b>斜線格</b>是空宮<br>借對宮主星來看"
+    });
+    return html + link(v, "", "看完整命盤");
+  }
+  function locate(a, n) { return a.palaces.find(function (p) { return p.majorStars.some(function (s) { return s.name === n; }); }); }
+  function geOf(a, names) {
+    if (!window.ZWPAT) return null;
+    try { return window.ZWPAT.detect(a, 30).filter(function (g) { return names.indexOf(g.name) >= 0; })[0] || null; } catch (e) { return null; }
+  }
+  function geHtml(g) {
+    if (!g) return "";
+    var c = g.conditions || {}, li = function (t, x) { return x && x.length ? "<li><b>" + t + "</b>" + x.map(esc).join("；") + "</li>" : ""; };
+    return "<ul class=\"zq-traits\">" + li("成立：", c.required) + li("加分：", c.bonus) + li("破格：", c.breaking) + "</ul>";
+  }
+  function renderSpl(a, v, R) {
+    var ming = a.palaces.find(function (p) { return p.name === "命宮"; }), sf = tri(ming.index);
+    var three = ["七殺", "破軍", "貪狼"].map(function (n) { return [n, locate(a, n)]; });
+    var g = geOf(a, ["殺破狼"]);
+    var html = "<p class=\"zq-big\">" + (g ? "你的命盤<b>是殺破狼格局</b>。" : "你的命盤<b>不是</b>殺破狼格局。") + "</p>";
+    html += "<p>殺破狼分別在" + three.map(function (x) { return esc(x[1].name) + "（" + esc(x[0]) + "）"; }).join("、") + "，三顆星一定連成三角形。" + (g ? "這個三角形正好落在你的命宮三方四正。" : "這個三角形沒有落在你的命宮三方四正。") + "</p>";
+    html += geHtml(g);
+    html += board(a, {
+      label: "命盤示意：連線是七殺、破軍、貪狼",
+      lines: three.map(function (x) { return x[1].index; }),
+      cls: function (p) { var k = []; if (sf.indexOf(p.index) >= 0) k.push("is-sf"); if (p.name === "命宮") k.push("is-me"); if (three.some(function (x) { return x[1] === p; })) k.push("is-hit"); return k.join(" "); },
+      center: "<b>連線</b>：殺破狼<br><b>粗框</b>：命宮三方四正"
+    });
+    return html + link(v, "", "看完整命盤與格局");
+  }
+  function renderJytl(a, v, R) {
+    var ming = a.palaces.find(function (p) { return p.name === "命宮"; }), sf = tri(ming.index);
+    var four = ["天機", "太陰", "天同", "天梁"].map(function (n) { var p = locate(a, n); return [n, p, p && sf.indexOf(p.index) >= 0]; });
+    var inN = four.filter(function (x) { return x[2]; }).length;
+    var g = geOf(a, ["機月同梁", "機月同梁三星會"]);
+    var verdict = inN === 4 ? "四顆星都在命宮三方四正，<b>是完整的機月同梁</b>。" : inN === 3 ? "四顆星會到三顆，是<b>機月同梁三星會</b>，力量減一檔。" : "只會到 " + inN + " 顆，<b>不算機月同梁格局</b>。";
+    var html = "<p class=\"zq-big\">" + verdict + "</p>";
+    html += "<table class=\"zq-table\"><thead><tr><th scope=\"col\">星曜</th><th scope=\"col\">落入本命</th><th scope=\"col\">在三方四正</th></tr></thead><tbody>" + four.map(function (x) {
+      return "<tr><td><b>" + esc(x[0]) + "</b></td><td>" + esc(x[1] ? x[1].name : "—") + "</td><td>" + (x[2] ? "是" : "否") + "</td></tr>";
+    }).join("") + "</tbody></table>";
+    html += geHtml(g);
+    html += board(a, {
+      label: "命盤示意：粗框是命宮三方四正",
+      cls: function (p) { var k = []; if (sf.indexOf(p.index) >= 0) k.push("is-sf"); if (p.name === "命宮") k.push("is-me"); if (four.some(function (x) { return x[1] === p; })) k.push("is-hit"); return k.join(" "); },
+      center: "<b>粗框</b>：命宮三方四正<br><b>藍底</b>：機月同梁所在"
+    });
+    return html + link(v, "", "看完整命盤與格局");
+  }
   function link(v, extra, text) { return "<p><a class=\"button primary zq-go\" href=\"" + esc(chartUrl(v, extra)) + "\">" + esc(text) + "</a></p>"; }
 
   function init(box) {
@@ -159,12 +274,14 @@
       if (!(v.y >= 1900 && v.y <= 2100) || dt.getMonth() !== v.m - 1 || dt.getDate() !== v.d) { out.innerHTML = "<p class=\"zq-err\">日期不存在，請檢查年、月、日。</p>"; return; }
       if (!/^\d{2}:\d{2}/.test(v.tm)) { out.innerHTML = "<p class=\"zq-err\">請填出生時間（幾點幾分）。</p>"; return; }
       out.innerHTML = "<p>計算中…</p>";
-      loadIztro().then(function () {
+      var need = (mode === "spl" || mode === "jytl") ? loadIztro().then(loadPat) : loadIztro();
+      need.then(function () {
         var R = resolve(v);
         var a = window.iztro.astro.bySolar(R.y + "-" + R.m + "-" + R.d, R.ti, v.g, true, "zh-TW");
         var who = v.y + "-" + v.m + "-" + v.d + " " + v.tm + "・" + PLACES[v.pl][0] + "・" + v.g;
         var tag = auto && !mine ? "<p class=\"zq-tag\">範例結果（" + esc(who) + "）：換成你的生日再按一次</p>" : "<p class=\"zq-tag mine\">" + (auto ? "上次輸入的生日" : "你的結果") + "（" + esc(who) + "）</p>";
-        out.innerHTML = tag + (mode === "2027" ? render2027(a, v, R) : mode === "time" ? renderTime(a, v, R) : renderStar(a, v, R));
+        var fn = { "2027": render2027, time: renderTime, star: renderStar, ji: renderJi, empty: renderEmpty, spl: renderSpl, jytl: renderJytl }[mode] || renderStar;
+        out.innerHTML = tag + fn(a, v, R);
         if (!auto) out.focus();
       }).catch(function () { out.innerHTML = "<p class=\"zq-err\">排盤引擎載入失敗，請確認網路連線後再試一次。</p>"; });
     }

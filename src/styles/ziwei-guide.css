@@ -1,0 +1,352 @@
+/* 紫微斗數教學頁共用版塊（全寬版面） */
+.g-body {
+  --lu: #136e4b;
+  --quan: #8f5200;
+  --ke: #2463b0;
+  --ji: #b8281f;
+}
+
+.g-body .duo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: clamp(1.25rem, 3vw, 3rem);
+  align-items: start;
+}
+
+.g-body .duo.top {
+  margin-block-start: 1rem;
+}
+
+.g-body .duo.top h2 {
+  margin-block-start: 1.5rem;
+}
+
+.g-body .prose {
+  max-width: 44em;
+}
+
+.g-body .prose p:last-child {
+  margin-block-end: 0;
+}
+
+.g-body .facts,
+.g-body .mine dl {
+  display: grid;
+  margin: 0;
+}
+
+.g-body .facts {
+  border-radius: var(--radius-lg);
+  padding: 0.5rem 1.25rem;
+  background: var(--band);
+}
+
+.g-body .facts div,
+.g-body .mine dl div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding-block: 0.7rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.g-body .facts div:last-child,
+.g-body .mine dl div:last-child {
+  border-bottom: 0;
+}
+
+.g-body .facts dt,
+.g-body .mine dt {
+  color: var(--text-muted);
+}
+
+.g-body .facts dd,
+.g-body .mine dd {
+  margin: 0;
+  font-weight: 900;
+  text-align: end;
+}
+
+.g-body .facts dd {
+  font-size: 1.1em;
+}
+
+.g-body .note {
+  border-inline-start: 4px solid var(--cyan);
+  border-radius: 4px;
+  padding: 0.9rem 1.1rem;
+  background: var(--band);
+}
+
+.g-body .mine {
+  border: 2px solid var(--text);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.25rem;
+  background: #fff;
+}
+
+.g-body .mine-h {
+  margin: 0 0 0.25rem;
+  font-size: 1.1em;
+  font-weight: 900;
+}
+
+.g-body .mine dd {
+  font-size: 1.15em;
+}
+
+.g-body .mine .lu dd { color: var(--lu); }
+.g-body .mine .ji dd { color: var(--ji); }
+
+.g-body .mine-s {
+  margin: 0.5rem 0 0;
+  color: var(--text-muted);
+  font-size: max(0.92em, 15px);
+  line-height: 1.7;
+}
+
+/* 十二宮格 */
+.g-body .pg {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: clamp(0.6rem, 1.6vw, 1rem);
+  margin: 1.25rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.g-body .pc {
+  container-type: inline-size;
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  padding: clamp(0.9rem, 5cqi, 1.25rem);
+  background: var(--band);
+}
+
+.g-body .pc h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+  margin: 0;
+  font-size: clamp(1.15rem, 1rem + 3cqi, 1.35rem);
+}
+
+.g-body .pc-tag {
+  border-radius: 6px;
+  padding: 0.05rem 0.5rem;
+  color: #fff;
+  background: var(--text);
+  font-size: max(0.75em, 15px);
+  font-weight: 700;
+}
+
+.g-body .pc p {
+  margin: 0;
+  line-height: 1.75;
+}
+
+.g-body .pc p.lab {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.6rem;
+}
+
+.g-body .pc p.lab b {
+  align-self: start;
+  border-radius: 4px;
+  padding: 0 0.4rem;
+  color: #fff;
+  font-size: 0.85em;
+  line-height: 1.9;
+}
+
+.g-body .pc .b-lu { background: var(--lu); }
+.g-body .pc .b-ji { background: var(--ji); }
+
+.g-body .pc.is-lu {
+  border-color: var(--lu);
+  background: #eaf5ef;
+}
+
+.g-body .pc.is-ji {
+  border-color: var(--ji);
+  background: #fbeceb;
+}
+
+.g-body .pc.is-lu.is-ji,
+.g-body .pc.is-ming:not(.is-lu):not(.is-ji) {
+  border-color: var(--text);
+  background: #fff;
+}
+
+/* 有順序的步驟 */
+.g-body .steps {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: s;
+}
+
+.g-body .steps li {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 0 0.9rem;
+  align-items: start;
+  counter-increment: s;
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1rem;
+  background: var(--band);
+  line-height: 1.7;
+}
+
+.g-body .steps li::before {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--cyan);
+  font-weight: 900;
+  content: counter(s);
+}
+
+.g-body .steps b {
+  display: block;
+  font-size: 1.08em;
+}
+
+.g-body .faq h3 {
+  margin-block: 0 0.4rem;
+}
+
+.g-body .faq p {
+  margin-block-end: 1.4rem;
+}
+
+.g-body .faq p:last-child {
+  margin-block-end: 0;
+}
+
+/* 星曜卡（大字星名） */
+.g-body .stars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: clamp(0.75rem, 2vw, 1.25rem);
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.g-body .star {
+  container-type: inline-size;
+  display: grid;
+  gap: 0.5rem;
+  border-top: 6px solid var(--c, var(--cyan));
+  border-radius: 4px 4px var(--radius-md) var(--radius-md);
+  padding: clamp(0.9rem, 5cqi, 1.4rem);
+  background: var(--band);
+}
+
+.g-body ul.stars .star h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+  color: var(--c, var(--cyan));
+  font-size: clamp(2rem, 1.2rem + 9cqi, 2.75rem);
+  line-height: 1.1;
+}
+
+.g-body ul.stars .star h3 small {
+  color: var(--text);
+  font-size: max(0.4em, 16px);
+  font-weight: 700;
+}
+
+.g-body .star p {
+  margin: 0;
+  line-height: 1.8;
+}
+
+/* 表格中標出自己的那一列 */
+.g-body tr.is-me th,
+.g-body tr.is-me td {
+  background: #e6ebfb;
+  font-weight: 700;
+}
+
+@media (max-width: 60rem) {
+  .g-body .duo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 適合／留意兩欄、加分破格條件 */
+.g-body .split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: clamp(0.75rem, 2vw, 1.25rem);
+}
+
+.g-body .split section {
+  border-radius: var(--radius-md);
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+  background: var(--band);
+}
+
+.g-body .split .good { border-top: 6px solid var(--lu); }
+.g-body .split .care { border-top: 6px solid var(--ji); }
+
+.g-body .split h3 {
+  margin: 0 0 0.5rem;
+}
+
+.g-body .split ul {
+  margin: 0;
+  padding-inline-start: 1.2em;
+  line-height: 1.8;
+}
+
+.g-body .split li + li {
+  margin-block-start: 0.35rem;
+}
+
+.g-body .cond {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.g-body .cond li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+  border-radius: var(--radius-md);
+  padding: 0.75rem 1rem;
+  background: var(--band);
+  line-height: 1.75;
+}
+
+.g-body .cond b {
+  border-radius: 4px;
+  padding: 0 0.45rem;
+  color: #fff;
+  font-size: 0.9em;
+  line-height: 1.9;
+}
+
+.g-body .cond .plus b { background: var(--lu); }
+.g-body .cond .minus b { background: var(--ji); }

@@ -1,0 +1,143 @@
+---
+import ZiweiQuick from "../../../components/ZiweiQuick.astro";
+import ZiweiGuideLayout from "../../../layouts/ZiweiGuideLayout.astro";
+
+const SHARE = [
+  { n: "沒有空宮", v: 17 },
+  { n: "2 個空宮", v: 66 },
+  { n: "4 個空宮", v: 17 },
+];
+const READ: [string, string][] = [
+  ["命宮", "個性的可塑性高，容易受環境與身邊的人影響。借遷移宮的主星來看，也代表在外面的經歷會大大塑造你。"],
+  ["夫妻", "感情觀比較隨緣，伴侶的樣子常跟對宮官祿的主星有關。感情與工作容易互相牽動。"],
+  ["財帛", "求財方式不固定，借福德宮主星來看。花錢與賺錢的習慣，跟心情與價值觀很有關係。"],
+  ["官祿", "工作型態彈性大，借夫妻宮主星來看。伴侶或合作夥伴，常會影響你的事業選擇。"],
+  ["遷移", "在外的表現借命宮主星來看，出門在外和在家差別不大，比較看得到真實的自己。"],
+  ["福德", "興趣與精神寄託比較多變，借財帛宮主星來看。金錢狀況容易影響心情。"],
+];
+---
+
+<ZiweiGuideLayout slug="empty-palace" wide>
+  <ZiweiQuick slot="tool" mode="empty" ex={{ y: 1985, m: 1, d: 5, tm: "10:30", g: "女" }} title="先看：你的命盤有哪些空宮" button="畫出我的空宮" hint={["<b>斜線格</b>是空宮，格內寫著借到的星", "宮名藍色粗體的是你的命宮", "空宮通常有 2 個，也可能是 0 或 4 個"]} />
+
+  <h2>什麼是空宮</h2>
+  <div class="duo">
+    <div class="prose">
+      <p>紫微斗數有 14 顆主星，要分布在 12 個宮位上。有些宮會有兩顆主星同宮，有些宮就一顆主星都沒有，這種宮位叫做<strong>空宮</strong>。</p>
+      <p>空宮不是壞事，也不代表那一方面「沒有」。它的意思是：這一宮的事沒有固定的主調，比較容易隨環境、隨運勢改變。命宮空宮的人，大約每 6 個人就有 1 個。</p>
+    </div>
+    <div class="share" aria-labelledby="share-h">
+      <p class="share-h" id="share-h">一張命盤有幾個空宮</p>
+      <ul>
+        {SHARE.map((x) => (
+          <li>
+            <span class="share-n">{x.n}</span>
+            <span class="share-bar" style={`--w:${x.v}%`}></span>
+            <span class="share-v">{x.v}%</span>
+          </li>
+        ))}
+      </ul>
+      <p class="share-s">本站用排盤引擎抽樣 2,880 張命盤統計，結果都是 0、2 或 4 個。</p>
+    </div>
+  </div>
+
+  <h2>借對宮：空宮的標準讀法</h2>
+  <div class="duo">
+    <div class="prose">
+      <p>空宮的讀法是<strong>借對宮的主星</strong>來看。對宮就是正對面的宮位，例如命宮的對宮是遷移宮、夫妻宮的對宮是官祿宮。</p>
+      <p>借來的星力量會打折扣，所以空宮的人比較有彈性，也比較容易受外在影響。另外，空宮裡如果有左輔、右弼、文昌、文曲這類吉星，或擎羊、陀羅這類煞星，它們的影響會比在有主星的宮位更明顯。</p>
+    </div>
+    <dl class="facts">
+      <div><dt>對宮一定有主星</dt><dd>所以一定借得到</dd></div>
+      <div><dt>借來的力量</dt><dd>打折扣</dd></div>
+      <div><dt>宮內吉星煞星</dt><dd>影響更明顯</dd></div>
+      <div><dt>受運勢影響</dt><dd>比較大</dd></div>
+    </dl>
+  </div>
+
+  <h2>不同宮位空宮的讀法</h2>
+  <ul class="pg" aria-label="常見空宮讀法">
+    {READ.map(([p, t]) => (
+      <li class="pc">
+        <h3>{p}宮空宮</h3>
+        <p>{t}</p>
+      </li>
+    ))}
+  </ul>
+
+  <h2>常見問題</h2>
+  <div class="faq two">
+    <div>
+      <h3>命宮空宮是不是命不好？</h3>
+      <p>不是。空宮只是沒有固定主調，可塑性反而比較高。很多人覺得自己「在不同環境像不同的人」，就是這個特徵。</p>
+    </div>
+    <div>
+      <h3>空宮要借對宮，那對宮也是空宮怎麼辦？</h3>
+      <p>這種情況不會發生。依安星的規則，空宮的對宮一定有主星。本站抽樣近 1,900 個空宮，沒有一個例外。</p>
+    </div>
+    <div>
+      <h3>空宮和身宮有關係嗎？</h3>
+      <p>沒有直接關係。身宮看的是中年以後的重心，可以看<a href="/ziwei/guide/main-star">14 主星坐命對照</a>裡的身宮說明。</p>
+    </div>
+    <div>
+      <h3>時辰不準，空宮會變嗎？</h3>
+      <p>會。時辰一換，命宮位置就換，空宮也跟著變。建議先看<a href="/ziwei/guide/birth-time">出生時間校正</a>。</p>
+    </div>
+  </div>
+</ZiweiGuideLayout>
+
+<style>
+  .share {
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+    background: var(--band);
+  }
+
+  .share-h {
+    margin: 0 0 0.5rem;
+    font-weight: 900;
+  }
+
+  .share ul {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .share li {
+    display: grid;
+    grid-template-columns: 5.5em minmax(0, 1fr) 3em;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  .share-bar {
+    height: 0.9rem;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--cyan) var(--w), #dcdce3 var(--w));
+  }
+
+  .share-v {
+    font-weight: 900;
+    text-align: end;
+  }
+
+  .share-s {
+    margin: 0.75rem 0 0;
+    color: var(--text-muted);
+    font-size: max(0.92em, 15px);
+    line-height: 1.7;
+  }
+
+  .faq.two {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 1rem clamp(1.25rem, 3vw, 3rem);
+  }
+
+  .faq.two p {
+    margin-block-end: 0;
+  }
+</style>

@@ -4,38 +4,48 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 // 依檔案內容產生版本號，檔案一改就換網址，避免瀏覽器與 CDN 用到舊快取
-const ver = createHash("sha256")
-  .update(readFileSync(join(process.cwd(), "public/ziwei/quick.js")))
-  .digest("hex")
-  .slice(0, 10);
+const hash = (f: string) =>
+  createHash("sha256").update(readFileSync(join(process.cwd(), f))).digest("hex").slice(0, 10);
+const ver = hash("public/ziwei/quick.js");
+const pv = hash("public/ziwei/patterns.js");
 
 interface Props {
-  mode: "star" | "2027" | "time";
+  mode: "star" | "2027" | "time" | "ji" | "empty" | "spl" | "jytl";
   title: string;
   button: string;
+  /** 範例生日：讓第一次打開的人直接看到格局成立的樣子 */
+  ex?: { y: number; m: number; d: number; tm: string; g: "男" | "女" };
+  /** 左欄的「結果怎麼看」說明，每一項一行 */
+  hint?: string[];
 }
-const { mode, title, button } = Astro.props;
+const { mode, title, button, hint = [], ex = { y: 1990, m: 6, d: 15, tm: "12:00", g: "男" } } = Astro.props;
 const id = `zq-${mode}`;
 ---
 
-<section class="zq" data-mode={mode} aria-labelledby={`${id}-h`}>
+<section class="zq" data-mode={mode} data-pv={pv} aria-labelledby={`${id}-h`}>
   <div class="zq-grid">
   <div class="zq-in">
   <h2 id={`${id}-h`} class="zq-h">{title}</h2>
   <form class="zq-form" novalidate>
-    <label>年<input name="y" type="number" inputmode="numeric" min="1900" max="2100" value="1990" required /></label>
-    <label>月<input name="m" type="number" inputmode="numeric" min="1" max="12" value="6" required /></label>
-    <label>日<input name="d" type="number" inputmode="numeric" min="1" max="31" value="15" required /></label>
-    <label class="w2">出生時間<input name="tm" type="time" value="12:00" required /></label>
+    <label>年<input name="y" type="number" inputmode="numeric" min="1900" max="2100" value={ex.y} required /></label>
+    <label>月<input name="m" type="number" inputmode="numeric" min="1" max="12" value={ex.m} required /></label>
+    <label>日<input name="d" type="number" inputmode="numeric" min="1" max="31" value={ex.d} required /></label>
+    <label class="w2">出生時間<input name="tm" type="time" value={ex.tm} required /></label>
     <label class="w2">出生地<select name="pl"></select></label>
     <fieldset class="w2">
       <legend>性別</legend>
-      <label class="rb"><input type="radio" name="g" value="男" checked />男</label>
-      <label class="rb"><input type="radio" name="g" value="女" />女</label>
+      <label class="rb"><input type="radio" name="g" value="男" checked={ex.g === "男"} />男</label>
+      <label class="rb"><input type="radio" name="g" value="女" checked={ex.g === "女"} />女</label>
     </fieldset>
     <button class="button primary" type="submit">{button}</button>
   </form>
   <p class="zq-note">日期請填國曆。出生證明上的時間直接填，夏令時間會自動扣除。資料只在你的瀏覽器計算。</p>
+  {hint.length > 0 && (
+    <div class="zq-hint">
+      <p class="zq-hint-h">結果怎麼看</p>
+      <ul>{hint.map((h) => <li set:html={h} />)}</ul>
+    </div>
+  )}
   </div>
   <div class="zq-out" tabindex="-1" aria-live="polite"></div>
   </div>
@@ -141,6 +151,29 @@ const id = `zq-${mode}`;
     color: var(--text-muted);
     font-size: max(0.9em, 15px);
     line-height: 1.7;
+  }
+
+  .zq-hint {
+    border-radius: var(--radius-md);
+    padding: 0.85rem 1rem;
+    background: #fff;
+  }
+
+  .zq-hint-h {
+    margin: 0 0 0.35rem;
+    font-weight: 900;
+  }
+
+  .zq-hint ul {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0;
+    padding-inline-start: 1.1em;
+    line-height: 1.7;
+  }
+
+  .zq-hint :global(b) {
+    color: var(--cyan);
   }
 
   .zq-out :global(.zq-tag) {
@@ -251,5 +284,106 @@ const id = `zq-${mode}`;
     .zq-form button {
       grid-column: span 6;
     }
+  }
+  /* ---------- 命盤示意（小工具結果用） ---------- */
+  .zq-out :global(.zb) {
+    position: relative;
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(5.5rem, 1fr));
+    gap: 2px;
+    margin-block: 0.25rem;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 2px;
+    background: var(--border);
+    isolation: isolate;
+  }
+
+  .zq-out :global(.zb-c) {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.4rem;
+    background: rgb(255 255 255 / 0.8);
+    font-size: max(3.4cqi, 15px);
+    line-height: 1.3;
+  }
+
+  .zq-out :global(.zb-s) {
+    font-weight: 900;
+  }
+
+  .zq-out :global(.zb-x) {
+    color: #8a4b00;
+    font-weight: 700;
+  }
+
+  .zq-out :global(.zb-p) {
+    margin-block-start: auto;
+    color: var(--text-muted);
+  }
+
+  .zq-out :global(.zb-p small) {
+    margin-inline-start: 0.3em;
+    font-size: 1em;
+  }
+
+  .zq-out :global(.zb-m) {
+    grid-row: 2 / 4;
+    grid-column: 2 / 4;
+    z-index: 1;
+    display: grid;
+    place-content: center;
+    padding: 0.5rem;
+    background: rgb(255 255 255 / 0.72);
+    color: var(--text-muted);
+    font-size: max(3.4cqi, 15px);
+    line-height: 1.6;
+    text-align: center;
+  }
+
+  .zq-out :global(.zb-m p) {
+    margin: 0;
+  }
+
+  .zq-out :global(.zb-m b) {
+    color: var(--text);
+  }
+
+  .zq-out :global(.zb-c.is-empty) {
+    background: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.8) 0 8px, rgb(232 220 200 / 0.8) 8px 10px);
+  }
+
+  .zq-out :global(.zb-c.is-sf) {
+    box-shadow: inset 0 0 0 3px var(--text);
+  }
+
+  .zq-out :global(.zb-c.is-hit) {
+    background: rgb(220 228 251 / 0.85);
+  }
+
+  .zq-out :global(.zb-c.is-me .zb-p) {
+    color: var(--cyan);
+    font-weight: 900;
+  }
+
+  .zq-out :global(.zb-l) {
+    position: absolute;
+    inset: 2px;
+    z-index: 0;
+    width: calc(100% - 4px);
+    height: calc(100% - 4px);
+    pointer-events: none;
+  }
+
+  .zq-out :global(.zb-l polygon) {
+    fill: rgb(35 53 201 / 0.06);
+    stroke: var(--cyan);
+    stroke-width: 0.045;
+    stroke-linejoin: round;
   }
 </style>

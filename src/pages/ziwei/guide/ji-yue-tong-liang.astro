@@ -1,0 +1,96 @@
+---
+import ZiweiQuick from "../../../components/ZiweiQuick.astro";
+import ZiweiGuideLayout from "../../../layouts/ZiweiGuideLayout.astro";
+
+const STARS = [
+  { n: "天機", c: "#2463b0", k: "企劃・思考", t: "反應快、愛分析，擅長規劃與找方法。" },
+  { n: "太陰", c: "#5b3a9e", k: "細膩・積累", t: "觀察入微、重視安穩，擅長理財與長期經營。" },
+  { n: "天同", c: "#136e4b", k: "協調・服務", t: "溫和好相處，擅長化解衝突、照顧人。" },
+  { n: "天梁", c: "#8f5200", k: "照顧・原則", t: "有責任感、講原則，擅長解決問題與指導別人。" },
+];
+const JOBS: [string, string][] = [
+  ["公職、公營事業", "制度穩定、升遷看年資與累積，正好發揮規劃與耐心。"],
+  ["教育、研究", "需要長期鑽研與整理知識，適合天機與天梁的特質。"],
+  ["醫療、照護、社工", "天同與天梁都有照顧人的傾向，適合助人工作。"],
+  ["行政、企劃、幕僚", "擅長規劃細節、協調各方，是組織裡可靠的中堅。"],
+  ["金融、會計、文書", "太陰的細膩與條理，適合處理數字與文件。"],
+];
+---
+
+<ZiweiGuideLayout slug="ji-yue-tong-liang" wide>
+  <ZiweiQuick slot="tool" mode="jytl" ex={{ y: 1985, m: 1, d: 15, tm: "08:30", g: "女" }} title="先查：你會到幾顆機月同梁" button="檢查我的機月同梁" hint={["<b>粗框</b>是你的命宮三方四正", "<b>淺藍底</b>是四顆星所在的宮位", "四顆都在粗框內，就是完整格局"]} />
+
+  <h2>機月同梁是什麼</h2>
+  <div class="duo">
+    <div class="prose">
+      <p>機月同梁是天機、太陰、天同、天梁四顆主星的合稱。當這四顆星都落在你的<strong>命宮三方四正</strong>（命宮、財帛宮、官祿宮與對面的遷移宮），就是完整的機月同梁格局。</p>
+      <p>古書有一句「機月同梁作吏人」，意思是這種格局的人，適合在穩定的組織裡發揮所長、靠累積往上走，而不是大起大落地冒險。放到現代，就是公職、專業與幕僚型的工作。</p>
+    </div>
+    <dl class="facts">
+      <div><dt>完整格局</dt><dd>四顆都會到</dd></div>
+      <div><dt>完整格局比例</dt><dd>約八分之一</dd></div>
+      <div><dt>三星會</dt><dd>會到三顆，力量減一檔</dd></div>
+      <div><dt>一句話特質</dt><dd>穩定、累積、助人</dd></div>
+    </dl>
+  </div>
+
+  <h2>四顆星的分工</h2>
+  <ul class="stars" aria-label="天機、太陰、天同、天梁">
+    {STARS.map((s) => (
+      <li class="star" style={`--c:${s.c}`}>
+        <h3>{s.n}<small>{s.k}</small></h3>
+        <p>{s.t}</p>
+      </li>
+    ))}
+  </ul>
+
+  <h2>適合什麼工作</h2>
+  <div class="tbl">
+    <table>
+      <thead><tr><th scope="col">工作類型</th><th scope="col">為什麼適合</th></tr></thead>
+      <tbody>{JOBS.map(([a, b]) => <tr><th scope="row">{a}</th><td>{b}</td></tr>)}</tbody>
+    </table>
+  </div>
+  <div class="split">
+    <section class="good" aria-labelledby="h-good">
+      <h3 id="h-good">發揮得好的時候</h3>
+      <ul>
+        <li>規劃細、做事穩，是團隊裡最讓人放心的人</li>
+        <li>靠專業與年資累積，越做越有分量</li>
+        <li>人緣好，擅長協調與照顧人</li>
+      </ul>
+    </section>
+    <section class="care" aria-labelledby="h-care">
+      <h3 id="h-care">要留意</h3>
+      <ul>
+        <li>想得多、行動慢，重要機會要設期限逼自己決定</li>
+        <li>不適合高槓桿投機與大起大落的生意</li>
+        <li>太習慣安穩，可能錯過該轉換的時機</li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="duo top">
+    <section aria-labelledby="h-plus">
+      <h2 id="h-plus">加分與破格條件</h2>
+      <p>本站格局判定依古書條件檢查，小工具會列出你符合哪幾項。</p>
+      <ul class="cond">
+        <li class="plus"><b>加分</b>三方四正再會文昌或文曲，文才與考運更好。</li>
+        <li class="plus"><b>加分</b>三方四正有化科，名聲與評價加分。</li>
+        <li class="minus"><b>破格</b>擎羊、陀羅、火星、鈴星會到三顆以上，穩定被打亂。</li>
+        <li class="minus"><b>破格</b>命宮坐煞星，個性多了急躁與壓力。</li>
+      </ul>
+    </section>
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">常見問題</h2>
+      <div class="faq">
+        <h3>機月同梁一定要當公務員嗎？</h3>
+        <p>不一定。重點是「穩定、能累積」的環境。在企業裡當專業人員、幕僚或主管，一樣能發揮。</p>
+        <h3>只會到三顆算不算？</h3>
+        <p>本站判為「機月同梁三星會」，有相似的傾向，但力量比較弱，要再看缺的那顆星與四化怎麼配合。</p>
+        <h3>想看其他格局？</h3>
+        <p>可以看<a href="/ziwei/guide/sha-po-lang">殺破狼</a>，或到<a href="/ziwei/">排盤工具</a>的格局分頁，一次列出你所有的格局。</p>
+      </div>
+    </section>
+  </div>
+</ZiweiGuideLayout>

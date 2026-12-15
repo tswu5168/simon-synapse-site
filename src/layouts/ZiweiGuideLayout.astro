@@ -4,6 +4,7 @@ import { isAdEligible } from "../config/site";
 import { ZIWEI_GUIDES } from "../config/ziwei-guides";
 import { articleJsonLd } from "../lib/seo";
 import BaseLayout from "./BaseLayout.astro";
+import "../styles/ziwei-guide.css";
 
 interface Props {
   slug: string;
@@ -176,6 +177,10 @@ const jsonLd = {
     gap: clamp(1.25rem, 3vw, 3rem);
     align-items: end;
     padding-block: clamp(1.5rem, 4vw, 3rem);
+  }
+
+  .g-head .eyebrow {
+    font-size: max(0.85em, 15px);
   }
 
   .g-head h1 {
