@@ -22,6 +22,8 @@ button:hover{border-color:var(--zi)}
 html [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<meta name="google-adsense-account" content="ca-pub-7384783799477371">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7384783799477371" crossorigin="anonymous"></script>
 </head>
 <body>
 
@@ -173,6 +175,9 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr
 details summary{cursor:pointer;color:var(--soft);font-size:14px;min-height:32px}
 details pre{white-space:pre-wrap;font:13px/1.5 var(--sans);background:var(--zi3);border-radius:8px;padding:10px;max-height:300px;overflow:auto;margin:6px 0 0}
 .about p{margin:0 0 10px;font-size:15px}
+.adbox{border-top:1px solid var(--line);padding:10px clamp(12px,2vw,20px);min-height:120px;container-type:inline-size}
+.adbox::before{content:"廣告";display:block;font-size:12px;color:var(--soft);margin-bottom:4px}
+.privacy-btn{min-height:44px;margin-top:4px}
 .about a{color:var(--zi)}
 </style>
   <aside class="side">
@@ -211,8 +216,10 @@ details pre{white-space:pre-wrap;font:13px/1.5 var(--sans);background:var(--zi3)
       <div><h3>排盤引擎</h3><p>曆法轉換、安星、四化與大限流年都由開源的 <a href="https://github.com/SylarLong/iztro">iztro</a>（MIT 授權）計算，與 Python 版 py-iztro 同源。</p></div>
       <div><h3>AI 怎麼解</h3><p>只使用 OpenRouter 的免費模型，8 個模型輪流上場，一個無法回應就自動換下一個。每次只送出與主題相關的 4～6 個宮位，並要求模型依「先定格局、再看強弱、最後論四化」的順序推演，只能引用盤上真的有的星曜。</p></div>
       <div><h3>隱私</h3><p>生辰只存在你的瀏覽器。按下「開始解盤」時，只有精簡後的命盤文字會經本站伺服器轉送到 <a href="https://openrouter.ai">OpenRouter</a>，本站不儲存內容。</p></div>
+      <div><h3>廣告與 Cookie</h3><p>本頁使用 Google AdSense 顯示廣告，Google 可能使用 Cookie 依你的瀏覽紀錄顯示相關廣告。詳見 <a href="https://simonsynapse.net/privacy">隱私權政策</a>。</p><button type="button" class="privacy-btn" id="privacy-settings" hidden>隱私權與 Cookie 設定</button></div>
       <div><h3>免責</h3><p>本站為個人開源學習專案，解讀取向參考倪海厦《天紀》課程，但與倪海厦先生、漢唐中醫及其相關單位無任何關係。內容僅供參考，不構成醫療、法律或投資建議。</p></div>
     </div>
+    <aside class="adbox" id="adbox" aria-label="廣告" hidden></aside>
   </aside>
 </main>
 
@@ -611,7 +618,20 @@ $('#qCopy').addEventListener('click',async()=>{
 });
 $('#quota').addEventListener('close',()=>{$('#qCopy').textContent='複製提示詞'});
 
+// ---------- Google AdSense ----------
+const AD_CLIENT='ca-pub-7384783799477371';
+const AD_SLOT=''; // AdSense 後台建立「多媒體廣告」單元後，把 data-ad-slot 的數字填在這裡；留空則只使用自動廣告
+function initAds(){
+  if(!AD_SLOT)return;
+  const box=$('#adbox');box.hidden=false;
+  box.insertAdjacentHTML('beforeend',`<ins class="adsbygoogle" style="display:block" data-ad-client="${AD_CLIENT}" data-ad-slot="${AD_SLOT}" data-ad-format="auto" data-full-width-responsive="true"></ins>`);
+  try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}
+}
+window.googlefc=window.googlefc||{};window.googlefc.callbackQueue=window.googlefc.callbackQueue||[];
+window.googlefc.callbackQueue.push({CONSENT_API_READY:()=>{const b=$('#privacy-settings');if(b){b.hidden=false;b.addEventListener('click',()=>window.googlefc.showRevocationMessage())}}});
+
 function init(){
+  initAds();
   tickCool();loadTurnstile();
   if(!window.iztro){$('#boardWrap').innerHTML='<p class="err">排盤引擎沒有載入，請確認網路連線後重新整理頁面。</p>';return}
   const saved=store.get('zw_birth');
