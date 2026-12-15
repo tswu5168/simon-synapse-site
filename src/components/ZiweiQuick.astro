@@ -1,4 +1,14 @@
 ---
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+// 依檔案內容產生版本號，檔案一改就換網址，避免瀏覽器與 CDN 用到舊快取
+const ver = createHash("sha256")
+  .update(readFileSync(join(process.cwd(), "public/ziwei/quick.js")))
+  .digest("hex")
+  .slice(0, 10);
+
 interface Props {
   mode: "star" | "2027" | "time";
   title: string;
@@ -31,7 +41,7 @@ const id = `zq-${mode}`;
   </div>
 </section>
 
-<script is:inline src="/ziwei/quick.js" defer></script>
+<script is:inline src={`/ziwei/quick.js?v=${ver}`} defer></script>
 
 <style>
   .zq {
