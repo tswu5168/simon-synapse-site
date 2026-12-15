@@ -10,6 +10,7 @@ const publishedProjectSlugs = [
 ];
 const previewOnlyProjectSlugs = ["exam-roadmap"];
 const publishedInsightSlugs = [
+  "sovereign-ai-for-small-factories",
   "self-correcting-workflows",
   "graph-engineering",
   "claude-code-hooks-field-manual",
@@ -109,13 +110,14 @@ test("home displays the six approved core projects in order", async ({
   ).toHaveAttribute("href", "https://simonsynapse.net/kakeya/interactive");
 });
 
-test("graph engineering insight is featured and preserves its source trail", async ({
+test("graph engineering insight is listed and preserves its source trail", async ({
   page,
 }) => {
   const title = "別再把代理排成一列：圖工程如何讓 AI 工作系統不失控";
 
-  await page.goto("/");
-  const featured = page.locator('section[aria-labelledby="featured-heading"]');
+  // 首頁焦點區只顯示最新 2 篇焦點文章，較新的焦點文章發布後，這篇改從文章列表進入。
+  await page.goto("/insights");
+  const featured = page.locator("main");
   await expect(
     featured.getByRole("heading", { name: title, exact: true }),
   ).toBeVisible();
