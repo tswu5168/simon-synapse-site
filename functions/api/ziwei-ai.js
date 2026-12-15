@@ -5,6 +5,7 @@
 //   OPENROUTER_API_KEY   Secret   OpenRouter 金鑰（必要）
 //   TURNSTILE_SECRET     Secret   Turnstile 機器人驗證密鑰（沒設就略過驗證）
 //   ZIWEI_KV             KV 繫結  次數帳本＋結果快取（沒設就退回記憶體計數、不快取）
+//   DAILY_LIMIT_GLOBAL   文字     全站每日上限（選填，預設 500）
 //
 // 防刷五層：①前端 60 秒冷卻 ②Cloudflare WAF 邊緣限流 ③Turnstile 驗證
 //          ④次數帳本（IP 60 秒冷卻、IP／裝置每日上限、全站每日上限）⑤結果快取（重複查詢不花 token）
@@ -32,7 +33,8 @@ const FIRST_TOKEN_TIMEOUT_MS = 20000; // 單一模型 20 秒內沒吐出正文�
 const COOLDOWN_SEC = 60; // 同一個 IP 60 秒內只放行 1 次
 const DAILY_LIMIT_PER_IP = 5; // 同一個 IP 每天最多幾次
 const DAILY_LIMIT_PER_DEVICE = 5; // 同一個瀏覽器（裝置 ID）每天最多幾次
-const DAILY_LIMIT_GLOBAL = 40; // 全站每天最多幾次（OpenRouter 免費額度約 50 次／天，保留 10 次給站長）
+const DAILY_LIMIT_GLOBAL = 500; // 全站每天最多幾次（預設值）。OpenRouter 帳號累計儲值 ≥ 10 美元時，免費模型上限為每天 1000 次；
+//   一次解盤若有模型失敗會多試幾個，所以只開放約一半，其餘當緩衝。可在 Cloudflare 變數 DAILY_LIMIT_GLOBAL 覆寫。
 const RESULT_CACHE_DAYS = 30; // 同一張盤＋同一主題的結果保留幾天
 const MAX_USER_CHARS = 6000;
 const ALLOWED_ORIGINS = ["https://simonsynapse.net", "https://www.simonsynapse.net"];
@@ -253,7 +255,8 @@ export async function onRequestPost(context) {
   const day = taipeiDay();
   const kIp = `cnt:${day}:ip:${ip}`, kDev = `cnt:${day}:dev:${device}`, kAll = `cnt:${day}:all`;
   const [nIp, nDev, nAll] = await Promise.all([getCount(env, kIp), getCount(env, kDev), getCount(env, kAll)]);
-  if (nAll >= DAILY_LIMIT_GLOBAL) return json(429, "本站今天的免費解盤額度已全部用完。", { type: "global" });
+  const globalLimit = Number(env.DAILY_LIMIT_GLOBAL) > 0 ? Number(env.DAILY_LIMIT_GLOBAL) : DAILY_LIMIT_GLOBAL;
+  if (nAll >= globalLimit) return json(429, "本站今天的免費解盤額度已全部用完。", { type: "global" });
   if (nIp >= DAILY_LIMIT_PER_IP || (device !== "none" && nDev >= DAILY_LIMIT_PER_DEVICE)) {
     return json(429, "今天的免費解盤次數已用完。", { type: "daily" });
   }
