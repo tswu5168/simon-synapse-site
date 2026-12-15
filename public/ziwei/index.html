@@ -217,6 +217,28 @@ details pre{white-space:pre-wrap;font:13px/1.5 var(--sans);background:var(--zi3)
   </aside>
 </main>
 
+<style>
+dialog.quota{border:0;border-radius:14px;padding:0;width:min(420px,calc(100vw - 32px));color:var(--ink);box-shadow:0 20px 60px rgba(30,10,50,.35)}
+dialog.quota::backdrop{background:rgba(28,24,38,.45)}
+.qBody{padding:22px 22px 8px;display:grid;gap:10px}
+.qBody h2{font-family:var(--kai);font-size:24px;margin:0;color:var(--ji);line-height:1.2}
+.qBody p{margin:0;font-size:16px}
+.qBody .qs{font-size:14px;color:var(--soft)}
+.qActs{display:flex;gap:8px;flex-wrap:wrap;padding:14px 22px 22px}
+.qActs button{flex:1 1 140px}
+</style>
+<dialog class="quota" id="quota" aria-labelledby="qT" aria-describedby="qD">
+  <div class="qBody">
+    <h2 id="qT">免費次數已用完</h2>
+    <p id="qD">暫時無法使用進階功能（AI 解盤）。排盤、運限查詢仍可正常使用。</p>
+    <p class="qs" id="qS">免費額度重置後即可再次使用，請稍後或明天再試。也可以先複製提示詞，貼到其他 AI 對話框。</p>
+  </div>
+  <div class="qActs">
+    <button type="button" class="go" id="qCopy">複製提示詞</button>
+    <button type="button" id="qOk">知道了</button>
+  </div>
+</dialog>
+
 <script src="https://cdn.jsdelivr.net/npm/iztro@2.7.1/dist/iztro.min.js"></script>
 <script>
 {
@@ -399,7 +421,7 @@ async function run(){
     const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',signal:ctrl.signal,
       headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json','HTTP-Referer':location.origin,'X-Title':'Tianji Ziwei'},
       body:JSON.stringify({model:models[0],models,temperature:0.55,stream:true,messages:[{role:'system',content:SYSTEM},{role:'user',content:user}]})});
-    if(!r.ok){const e=await r.text();throw new Error(`OpenRouter 回應 ${r.status}：${e.slice(0,200)}`)}
+    if(!r.ok){const e=await r.text();const er=new Error(`OpenRouter 回應 ${r.status}：${e.slice(0,200)}`);er.status=r.status;throw er}
     const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
     $('#stat').textContent='解讀中…';
     for(;;){
@@ -410,7 +432,7 @@ async function run(){
         if(!line.startsWith('data:'))continue;
         const d=line.slice(5).trim();if(d==='[DONE]')continue;
         let j;try{j=JSON.parse(d)}catch(e){continue}
-        if(j.error)throw new Error(j.error.message||'模型回傳錯誤');
+        if(j.error){const er=new Error(j.error.message||'模型回傳錯誤');er.status=+j.error.code||0;throw er}
         used=j.model||used;const c=j.choices?.[0]?.delta?.content;
         if(c){txt+=c;$('#out').innerHTML=md(txt)}
       }
@@ -418,6 +440,7 @@ async function run(){
     $('#stat').textContent=`解盤完成，模型：${used||models[0]}`;
   }catch(e){
     if(e.name==='AbortError'){$('#stat').textContent='已停止解盤。'}
+    else if(isQuota(e)){$('#stat').textContent='免費次數已用完，暫時無法使用 AI 解盤。';$('#out').innerHTML=(txt?md(txt):'')+'<p class="ph">免費次數已用完。排盤與運限仍可使用；也可以按「複製提示詞」貼到其他 AI。</p>';showQuota(e)}
     else{$('#stat').textContent='';$('#out').innerHTML=(txt?md(txt):'')+`<p style="color:var(--ji)">解盤沒有完成：${esc(e.message)}</p><p class="ph">出現 Failed to fetch 時，代表這個頁面不能連到 OpenRouter（例如在預覽環境）。放到自己的網域即可使用；現在可以先按「複製提示詞」。</p>`}
   }finally{$('#run').disabled=false;$('#stop').hidden=true;ctrl=null}
 }
@@ -499,6 +522,28 @@ $('#dp').addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dp').hidden)dpClose(true)});
 document.addEventListener('pointerdown',e=>{if(!$('#dp').hidden&&!e.target.closest('#dp,#pickBtn'))dpClose(false)});
 document.querySelectorAll('[name=cal]').forEach(r=>r.addEventListener('change',()=>{if(!$('#dp').hidden)dpDraw()}));
+
+// ---------- quota popup ----------
+function isQuota(e){
+  if(e.status===429||e.status===402)return true;
+  return /rate.?limit|quota|free-models-per-day|insufficient|credit|key limit|exceeded/i.test(e.message||'');
+}
+function showQuota(e){
+  const d=$('#quota');
+  $('#qS').textContent=e.status===402||/credit|insufficient|key limit/i.test(e.message||'')
+    ?'這把 API Key 的額度上限已用完。請到 OpenRouter 提高額度，或稍後再試。也可以先複製提示詞，貼到其他 AI 對話框。'
+    :'免費額度重置後即可再次使用，請稍後或明天再試。也可以先複製提示詞，貼到其他 AI 對話框。';
+  try{d.showModal()}catch(x){d.setAttribute('open','')}
+  $('#qOk').focus();
+}
+$('#qOk').addEventListener('click',()=>$('#quota').close());
+$('#quota').addEventListener('click',e=>{if(e.target.id==='quota')$('#quota').close()});
+$('#qCopy').addEventListener('click',async()=>{
+  prompt();
+  try{await navigator.clipboard.writeText($('#pv').textContent);$('#qCopy').textContent='已複製提示詞'}
+  catch(x){$('#quota').close();$('#stat').textContent='瀏覽器擋下自動複製，請從下方「送給 AI 的完整提示詞」手動複製。';document.querySelector('#p-ai details').open=true}
+});
+$('#quota').addEventListener('close',()=>{$('#qCopy').textContent='複製提示詞'});
 
 function init(){
   if(!window.iztro){$('#boardWrap').innerHTML='<p class="err">排盤引擎沒有載入，請確認網路連線後重新整理頁面。</p>';return}
