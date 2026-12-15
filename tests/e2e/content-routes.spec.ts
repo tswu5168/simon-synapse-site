@@ -145,8 +145,9 @@ test("graph engineering insight is listed and preserves its source trail", async
 test("self-correcting workflow insight presents its interactive teaching layout", async ({
   page,
 }) => {
-  await page.goto("/");
-  const featured = page.locator('section[aria-labelledby="featured-heading"]');
+  // 首頁焦點區只顯示最新 2 篇焦點文章，較新的焦點文章發布後，這篇改從文章列表進入。
+  await page.goto("/insights");
+  const featured = page.locator("main");
   await expect(
     featured.getByRole("heading", {
       name: "AI 做得快，為什麼交付還是卡在你？",
