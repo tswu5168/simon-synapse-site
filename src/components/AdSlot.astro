@@ -35,8 +35,12 @@ const allowed = isAdEligible(pathname) && Boolean(slot);
 
 <style>
   .ad-region {
-    min-height: 5rem;
-    margin-block: 2.5rem;
+    margin-block: 1.5rem;
     overflow: hidden;
+  }
+
+  /* 沒有廣告可投放時整塊收起，不留空白 */
+  .ad-region:has(ins[data-ad-status="unfilled"]) {
+    display: none;
   }
 </style>

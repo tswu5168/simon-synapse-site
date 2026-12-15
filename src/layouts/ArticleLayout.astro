@@ -57,66 +57,119 @@ const jsonLd = projectData
   jsonLd={jsonLd}
   loadAds={adsEligible}
 >
-  <article class="article-shell container">
-    <nav class="breadcrumbs" aria-label="麵包屑">
-      <ol>
-        <li><a href="/">首頁</a></li>
-        <li><a href={parentPath}>{parentLabel}</a></li>
-        <li aria-current="page">{entry.data.title}</li>
-      </ol>
-    </nav>
+  <article class="article-shell">
+    <header class="a-head">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="麵包屑">
+          <ol>
+            <li><a href="/">首頁</a></li>
+            <li><a href={parentPath}>{parentLabel}</a></li>
+            <li aria-current="page">{entry.data.title}</li>
+          </ol>
+        </nav>
 
-    <header class="article-header reading-column">
-      <p class="eyebrow">{entry.data.category}</p>
-      <h1>{entry.data.title}</h1>
-      <p class="lead">{entry.data.description}</p>
-      <ul class="tag-list" aria-label="內容標籤">
-        {entry.data.tags.map((tag) => <li>{tag}</li>)}
-      </ul>
-      {projectData && <p class="project-status">狀態：{projectData.status}</p>}
-      {
-        projectData && (
-          <p>
-            <ExternalLink class="button" href={projectData.projectUrl}>
-              開啟實際作品
-            </ExternalLink>
-          </p>
-        )
-      }
-      <ArticleMeta
-        author={entry.data.author}
-        publishedAt={entry.data.publishedAt}
-        updatedAt={entry.data.updatedAt}
-        aiAssisted={entry.data.aiAssisted}
-      />
+        <div class="a-head-grid">
+          <div class="a-title">
+            <p class="eyebrow">{entry.data.category}</p>
+            <h1>{entry.data.title}</h1>
+            <p class="lead">{entry.data.description}</p>
+            <ul class="tag-list" aria-label="內容標籤">
+              {entry.data.tags.map((tag) => <li>{tag}</li>)}
+            </ul>
+          </div>
+
+          <div class="a-card">
+            {
+              projectData && (
+                <div class="a-project">
+                  <p class="project-status">狀態：{projectData.status}</p>
+                  <ExternalLink class="button primary" href={projectData.projectUrl}>
+                    開啟實際作品
+                  </ExternalLink>
+                </div>
+              )
+            }
+            <ArticleMeta
+              author={entry.data.author}
+              publishedAt={entry.data.publishedAt}
+              updatedAt={entry.data.updatedAt}
+              aiAssisted={entry.data.aiAssisted}
+            />
+          </div>
+        </div>
+      </div>
     </header>
 
-    <AdSlot slot={inlineSlot} pathname={pathname} />
+    <div class="container a-grid">
+      <div class="a-main">
+        <AdSlot slot={inlineSlot} pathname={pathname} />
 
-    <div class="article-body reading-column">
-      <slot />
+        <div class="article-body">
+          <slot />
+        </div>
+
+        <SourceList sources={entry.data.sources} />
+        <AdSlot slot={endSlot} pathname={pathname} />
+
+        <aside class="disclaimer" aria-label="固定聲明">
+          <strong>內容聲明</strong>
+          <p>{SITE.disclaimer}</p>
+        </aside>
+      </div>
+
+      <aside class="a-side" aria-label="本頁導覽">
+        <div class="a-side-inner">
+          <nav class="a-toc" aria-labelledby="toc-heading" hidden>
+            <p class="a-side-title" id="toc-heading">本頁目錄</p>
+            <ol id="toc-list"></ol>
+          </nav>
+          <div class="a-side-block">
+            <p class="a-side-title">繼續閱讀</p>
+            <a href={parentPath}>所有{parentLabel}</a>
+            <a href={kind === "insight" ? "/projects" : "/insights"}>{kind === "insight" ? "作品案例" : "觀點與教學"}</a>
+          </div>
+        </div>
+      </aside>
     </div>
-
-    <SourceList sources={entry.data.sources} />
-    <AdSlot slot={endSlot} pathname={pathname} />
-
-    <aside class="disclaimer reading-column" aria-label="固定聲明">
-      <strong>內容聲明</strong>
-      <p>{SITE.disclaimer}</p>
-    </aside>
   </article>
+
+  <script is:inline>
+    {
+      const list = document.getElementById("toc-list");
+      const toc = list && list.closest(".a-toc");
+      const heads = [...document.querySelectorAll(".article-body h2[id]")];
+      if (list && toc && heads.length > 1) {
+        for (const h of heads) {
+          const li = document.createElement("li");
+          const a = document.createElement("a");
+          a.href = "#" + h.id;
+          a.textContent = h.textContent;
+          li.appendChild(a);
+          list.appendChild(li);
+        }
+        toc.hidden = false;
+      }
+    }
+  </script>
 </BaseLayout>
 
 <style>
   .article-shell {
-    padding-block: 1.5rem clamp(2.5rem, 6vw, 4.5rem);
+    padding-block-end: clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  /* ----- 頁首帶：標題＋資訊卡，填滿第一屏寬度 ----- */
+  .a-head {
+    border-bottom: 1px solid var(--border);
+    background: var(--band);
   }
 
   .breadcrumbs ol {
     display: flex;
     flex-wrap: wrap;
     gap: 0.35rem 0.75rem;
-    padding: 0;
+    margin: 0;
+    padding: 1rem 0 0;
     list-style: none;
     color: var(--text-muted);
     font-size: 0.85em;
@@ -124,23 +177,39 @@ const jsonLd = projectData
 
   .breadcrumbs li:not(:last-child)::after {
     margin-inline-start: 0.75rem;
-    color: var(--border);
+    color: var(--text-muted);
     content: "/";
   }
 
-  .article-header {
-    padding-block: clamp(1.5rem, 5vw, 3.5rem) 0.5rem;
+  .a-head-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: clamp(1.25rem, 3vw, 3rem);
+    align-items: stretch;
+    padding-block: clamp(1.5rem, 4vw, 3rem);
+  }
+
+  .a-title {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .a-title h1 {
+    font-size: clamp(2rem, 1.2rem + 3.2vw, 3.75rem);
   }
 
   .lead {
+    max-width: 40em;
     color: var(--text-muted);
-    font-size: 1.08em;
+    font-size: clamp(1.02rem, 0.95rem + 0.35vw, 1.2rem);
   }
 
   .tag-list {
     display: flex;
     flex-wrap: wrap;
     gap: 0.45rem;
+    margin: 0;
     padding: 0;
     list-style: none;
   }
@@ -149,28 +218,90 @@ const jsonLd = projectData
     border-radius: 6px;
     padding: 0.1rem 0.6rem;
     color: var(--text);
-    background: rgb(35 53 201 / 9%);
+    background: #fff;
     font-size: 0.85em;
   }
 
+  .a-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1rem;
+    border-radius: var(--radius-lg);
+    padding: clamp(1rem, 2.5vw, 1.5rem);
+    background: #fff;
+    container-type: inline-size;
+  }
+
+  .a-project {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-block-end: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
   .project-status {
-    margin-block: var(--space-3);
-    color: var(--cyan-strong);
+    margin: 0;
+    color: var(--cyan);
     font-weight: 800;
+  }
+
+  .a-card :global(.article-meta) {
+    margin: 0;
+    border: 0;
+    padding: 0;
+  }
+
+  /* ----- 內文＋側欄 ----- */
+  .a-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 46rem) minmax(14rem, 1fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    padding-block-start: clamp(1.5rem, 4vw, 3rem);
+  }
+
+  /* 內含全寬資訊圖的文章改為單欄，避免與側欄重疊 */
+  .a-grid:has(.inline-infographic) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .a-grid:has(.inline-infographic) .a-main {
+    width: min(100%, var(--reading-width));
+    margin-inline: auto;
+  }
+
+  .a-grid:has(.inline-infographic) .a-side {
+    display: none;
+  }
+
+  .a-main {
+    min-width: 0;
+  }
+
+  .a-main :global(.reading-column) {
+    width: 100%;
   }
 
   .article-body {
     font-size: 1.02em;
   }
 
+  .article-body > :global(:first-child) {
+    margin-block-start: 0;
+  }
+
   :global(.article-body h2) {
     margin-block-start: 2.5rem;
-    font-size: calc(1.75rem * var(--font-scale));
+    font-size: clamp(1.4rem, 1.1rem + 1.2vw, 1.85rem);
+    scroll-margin-top: 1rem;
   }
 
   :global(.article-body h3) {
     margin-block-start: 2rem;
-    font-size: calc(1.35rem * var(--font-scale));
+    font-size: clamp(1.15rem, 1rem + 0.6vw, 1.35rem);
   }
 
   :global(.article-body pre) {
@@ -184,6 +315,55 @@ const jsonLd = projectData
 
   :global(.article-body code) {
     font-size: 0.88em;
+  }
+
+  .a-side-inner {
+    position: sticky;
+    top: 1.5rem;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .a-side-title {
+    margin: 0 0 0.5rem;
+    font-weight: 900;
+  }
+
+  .a-toc :global(ol) {
+    display: grid;
+    gap: 0.15rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-inline-start: 2px solid var(--border);
+  }
+
+  .a-toc :global(a) {
+    display: block;
+    padding: 0.35rem 0 0.35rem 0.85rem;
+    color: var(--text-muted);
+    font-size: 0.92em;
+    line-height: 1.45;
+    text-decoration: none;
+  }
+
+  .a-toc :global(a:hover) {
+    color: var(--cyan);
+  }
+
+  .a-side-block {
+    display: grid;
+    gap: 0.25rem;
+    border-radius: var(--radius-md);
+    padding: 1rem;
+    background: var(--band);
+  }
+
+  .a-side-block a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 700;
   }
 
   .disclaimer {
@@ -200,5 +380,16 @@ const jsonLd = projectData
 
   .disclaimer p {
     margin-block-end: 0;
+  }
+
+  @media (max-width: 60rem) {
+    .a-head-grid,
+    .a-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .a-side-inner {
+      position: static;
+    }
   }
 </style>
