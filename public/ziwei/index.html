@@ -193,9 +193,9 @@ details pre{white-space:pre-wrap;font:13px/1.5 var(--sans);background:var(--zi3)
       <div class="topics" id="topics" role="group" aria-label="解盤主題"></div>
       <div class="set">
         <label>OpenRouter API Key（只存在這台裝置）<input id="key" type="password" autocomplete="off" placeholder="sk-or-..."></label>
-        <label>模型<input id="model" list="models" value="qwen/qwen-2.5-7b-instruct"></label>
-        <label>備援模型<input id="fb" list="models" value="qwen/qwen-2.5-72b-instruct"></label>
-        <datalist id="models"><option value="qwen/qwen-2.5-7b-instruct"><option value="qwen/qwen-2.5-72b-instruct"><option value="qwen/qwen3-235b-a22b"><option value="openrouter/auto"></datalist>
+        <label>模型（:free 結尾為免費）<input id="model" list="models" value="z-ai/glm-5.3:free"></label>
+        <label>備援模型<input id="fb" list="models" value="openrouter/free"></label>
+        <datalist id="models"><option value="z-ai/glm-5.3:free" label="免費・中文佳"><option value="google/gemma-4-31b-it:free" label="免費"><option value="openrouter/free" label="免費・自動挑選"><option value="qwen/qwen4-35b-a3b" label="付費・極低價"><option value="qwen/qwen-2.5-72b-instruct" label="付費"></datalist>
       </div>
       <div class="acts">
         <button class="go" type="button" id="run">開始解盤</button>
@@ -380,8 +380,10 @@ function md(t){
 }
 
 $('#key').value=store.get('zw_key')||'';
-$('#model').value=store.get('zw_model')||$('#model').value;
-$('#fb').value=store.get('zw_fb')??$('#fb').value;
+{const old=['qwen/qwen-2.5-7b-instruct','qwen/qwen-2.5-72b-instruct'];
+const sm=store.get('zw_model'),sf=store.get('zw_fb');
+if(sm&&!old.includes(sm))$('#model').value=sm;
+if(sf!==null&&!old.includes(sf))$('#fb').value=sf;}
 ['key','model','fb'].forEach(k=>$('#'+k).addEventListener('change',e=>store.set('zw_'+k,e.target.value.trim())));
 
 async function run(){
