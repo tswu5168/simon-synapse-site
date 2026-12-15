@@ -1,27 +1,29 @@
 :root {
-  color-scheme: dark;
-  --bg: #050816;
-  --surface: #0b1020;
-  --surface-raised: #111936;
-  --surface-glass: rgb(11 16 32 / 88%);
-  --border: rgb(143 172 255 / 26%);
-  --border-strong: rgb(88 230 255 / 54%);
-  --text: #f4f7ff;
-  --text-muted: #c4cee7;
-  --cyan: #58e6ff;
-  --cyan-strong: #95efff;
-  --violet: #9b7bff;
-  --magenta: #ff5fd2;
-  --focus: #ffe66d;
+  /* 全站設計：白底墨字，深鈷藍單一重點色。舊變數名稱保留，值改為新色票 */
+  color-scheme: light;
+  --bg: #ffffff;
+  --band: #f2f2f5;
+  --surface: #f2f2f5;
+  --surface-raised: #ffffff;
+  --surface-glass: #f2f2f5;
+  --border: #dcdce3;
+  --border-strong: #15151c;
+  --text: #15151c;
+  --text-muted: #55566a;
+  --cyan: #2335c9;
+  --cyan-strong: #18248f;
+  --violet: #2335c9;
+  --magenta: #b3261e;
+  --focus: #f2b705;
   --font-scale: 1;
-  --content-width: 76rem;
-  --reading-width: 47.5rem;
-  --header-height: 5rem;
-  --radius-sm: 0.65rem;
-  --radius-md: 1rem;
-  --radius-lg: 1.5rem;
-  --shadow-glow: 0 0 2.5rem rgb(88 230 255 / 12%);
-  font-family: system-ui, "Segoe UI", "Microsoft JhengHei", sans-serif;
+  --content-width: 80rem;
+  --reading-width: 46rem;
+  --header-height: 4.5rem;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-glow: none;
+  font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
   background: var(--bg);
   color: var(--text);
 }
@@ -42,33 +44,11 @@ body {
   margin: 0;
   overflow-x: hidden;
   overflow-wrap: anywhere;
-  font-size: calc(1.125rem * var(--font-scale));
-  line-height: 1.8;
-  background:
-    radial-gradient(circle at 10% 0%, rgb(88 230 255 / 14%), transparent 34rem),
-    radial-gradient(circle at 90% 10%, rgb(155 123 255 / 16%), transparent 38rem),
-    radial-gradient(circle at 50% 80%, rgb(255 95 210 / 8%), transparent 34rem),
-    var(--bg);
+  font-size: clamp(calc(1rem * var(--font-scale)), calc((0.94rem + 0.3vw) * var(--font-scale)), calc(1.125rem * var(--font-scale)));
+  line-height: 1.75;
+  background: var(--bg);
 }
 
-body::before {
-  position: fixed;
-  z-index: -1;
-  inset: 0;
-  background-image:
-    linear-gradient(rgb(88 230 255 / 3%) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(88 230 255 / 3%) 1px, transparent 1px);
-  background-size: 3.5rem 3.5rem;
-  content: "";
-  mask-image: linear-gradient(to bottom, black, transparent 88%);
-  pointer-events: none;
-}
-
-@media (min-width: 64rem) {
-  body {
-    font-size: calc(1.25rem * var(--font-scale));
-  }
-}
 
 main {
   min-height: calc(100dvh - var(--header-height));
@@ -106,42 +86,54 @@ button,
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border: 1px solid var(--border-strong);
-  border-radius: 999px;
-  padding: 0.55rem 1rem;
+  border: 2px solid var(--text);
+  border-radius: 8px;
+  padding: 0.5rem 1.2rem;
   color: var(--text);
-  background: rgb(11 16 32 / 88%);
+  background: var(--bg);
+  font-weight: 700;
   cursor: pointer;
   text-decoration: none;
-  transition:
-    border-color 180ms ease-out,
-    background-color 180ms ease-out,
-    box-shadow 180ms ease-out;
+  transition: background-color 150ms ease-out;
 }
 
 button:hover,
 .button:hover {
-  border-color: var(--cyan);
   color: var(--text);
-  background: rgb(24 36 71 / 94%);
-  box-shadow: 0 0 1.25rem rgb(88 230 255 / 16%);
+  background: var(--band);
+}
+
+.button.primary {
+  border-color: var(--cyan);
+  color: #fff;
+  background: var(--cyan);
+}
+
+.button.primary:hover {
+  border-color: var(--cyan-strong);
+  color: #fff;
+  background: var(--cyan-strong);
 }
 
 h1,
 h2,
 h3 {
   margin-block: 0 0.65em;
-  line-height: 1.25;
+  color: var(--text);
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
 h1 {
   font-size: clamp(
     calc(2.25rem * var(--font-scale)),
-    calc(8vw * var(--font-scale)),
-    calc(5.75rem * var(--font-scale))
+    calc((1.2rem + 4.4vw) * var(--font-scale)),
+    calc(4.5rem * var(--font-scale))
   );
-  letter-spacing: -0.045em;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
 }
 
 h2 {
@@ -169,10 +161,9 @@ svg {
   height: 128rem;
   margin: 2.5rem 50% 3rem;
   transform: translateX(-50%);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: #fbf9f4;
-  box-shadow: var(--shadow-glow);
+  background: #ffffff;
 }
 
 @media (max-width: 62rem) {
@@ -210,7 +201,7 @@ svg {
 }
 
 .content-section {
-  padding-block: clamp(2.5rem, 7vw, 5rem);
+  padding-block: clamp(2rem, 5vw, 4rem);
 }
 
 .section-heading {
@@ -232,21 +223,34 @@ svg {
   gap: 1rem;
 }
 
+/* 卡片依自身寬度縮放字級（容器查詢） */
+.content-card {
+  container-type: inline-size;
+}
+
+/* 文章內的程式碼區塊 */
+pre {
+  color: #eef0f7;
+  background: #15151c;
+}
+
+::selection {
+  color: #fff;
+  background: var(--cyan);
+}
+
 .empty-state {
-  border: 1px dashed var(--border-strong);
   border-radius: var(--radius-md);
-  padding: 1.5rem;
+  padding: 1.25rem;
   color: var(--text-muted);
-  background: rgb(11 16 32 / 62%);
+  background: var(--band);
 }
 
 .eyebrow {
   margin-block-end: 0.75rem;
-  color: var(--cyan-strong);
-  font-size: 0.85em;
+  color: var(--cyan);
+  font-size: 0.9em;
   font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
 }
 
 .skip-link {
@@ -274,7 +278,7 @@ svg {
 
 @media (min-width: 48rem) {
   .container {
-    width: min(calc(100% - 4rem), var(--content-width));
+    width: min(calc(100% - clamp(2rem, 5vw, 5rem)), var(--content-width));
   }
 
   .card-grid {

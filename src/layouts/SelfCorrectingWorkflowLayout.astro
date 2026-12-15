@@ -49,7 +49,7 @@ const starterPrompt = [
     <section class="workflow-hero">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <p class="signal-label">WORKFLOW NOTE · 01</p>
+          <p class="signal-label">工作流程筆記</p>
           <h1>AI 做得快，<br />為什麼交付還是卡在你？</h1>
           <p class="hero-lead">
             問題通常不在生成速度，而在最後那段反覆確認。把「再檢查一次」變成一套看得見的流程，才能讓 AI 幫上忙，而不是多了一位需要管理的實習生。
@@ -72,7 +72,7 @@ const starterPrompt = [
 
         <figure class="hero-console" aria-labelledby="hero-console-caption">
           <div class="console-topline">
-            <span>QUALITY SIGNAL</span>
+            <span>品質訊號</span>
             <span class="live-dot">LIVE</span>
           </div>
           <div class="orbit-diagram" aria-hidden="true">
@@ -391,76 +391,34 @@ const starterPrompt = [
 
 <style>
   :global(body.workflow-light) {
-    --bg: #f4f7fb;
+    /* 與全站一致：白底墨字、深鈷藍重點色 */
+    --bg: #ffffff;
     --surface: #ffffff;
     --surface-raised: #ffffff;
-    --surface-glass: rgb(255 255 255 / 84%);
-    --border: rgb(15 32 66 / 14%);
-    --border-strong: rgb(65 88 162 / 42%);
-    --text: #10213e;
-    --text-muted: #52627c;
-    --cyan: #1368a8;
-    --cyan-strong: #0b4d88;
-    --violet: #5d3ec7;
-    --magenta: #bd367f;
-    --focus: #d77400;
-    --shadow-glow: 0 1.25rem 3.5rem rgb(33 60 113 / 9%);
+    --surface-glass: #f2f2f5;
+    --border: #dcdce3;
+    --border-strong: #15151c;
+    --text: #15151c;
+    --text-muted: #55566a;
+    --cyan: #2335c9;
+    --cyan-strong: #18248f;
+    --violet: #2335c9;
+    --magenta: #b3261e;
+    --focus: #f2b705;
+    --shadow-glow: none;
     color-scheme: light;
-    background: #f4f7fb;
+    background: #ffffff;
     color: var(--text);
-  }
-
-  :global(body.workflow-light::before) {
-    z-index: 0;
-    background-image:
-      linear-gradient(rgb(22 68 129 / 4%) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(22 68 129 / 4%) 1px, transparent 1px);
-    background-size: 3.5rem 3.5rem;
-    mask-image: linear-gradient(to bottom, black 10%, transparent 72%);
-  }
-
-  :global(body.workflow-light .site-header) {
-    border-bottom-color: rgb(21 48 93 / 10%);
-    background: rgb(248 250 254 / 88%);
-    box-shadow: 0 0.6rem 1.5rem rgb(26 51 94 / 6%);
-  }
-
-  :global(body.workflow-light .site-header .brand),
-  :global(body.workflow-light .site-header summary),
-  :global(body.workflow-light .site-header nav a) {
-    color: #142544;
-  }
-
-  :global(body.workflow-light .site-header nav) {
-    background: rgb(255 255 255 / 98%);
-    box-shadow: 0 1rem 2rem rgb(28 50 88 / 14%);
-  }
-
-  :global(body.workflow-light .site-header .brand svg) {
-    filter: drop-shadow(0 0 0.6rem rgb(77 110 198 / 24%));
-  }
-
-  :global(body.workflow-light .site-footer) {
-    border-top-color: rgb(21 48 93 / 12%);
-    background: #edf2fa;
-  }
-
-  :global(body.workflow-light .site-footer),
-  :global(body.workflow-light .site-footer a) {
-    color: #43526b;
   }
 
   .workflow-page {
     overflow: hidden;
-    color: #10213e;
-    background:
-      radial-gradient(circle at 72% 7%, rgb(113 87 222 / 13%), transparent 27rem),
-      radial-gradient(circle at 8% 22%, rgb(0 166 153 / 10%), transparent 26rem),
-      #f4f7fb;
+    color: #15151c;
+    background: #ffffff;
   }
 
   .workflow-page :focus-visible {
-    outline: 0.2rem solid #d77400;
+    outline: 0.2rem solid #f2b705;
     outline-offset: 0.22rem;
   }
 
@@ -470,6 +428,7 @@ const starterPrompt = [
   }
 
   .workflow-hero::after {
+    display: none;
     position: absolute;
     z-index: 0;
     right: -16rem;
@@ -512,13 +471,13 @@ const starterPrompt = [
   h1 {
     max-width: 12ch;
     margin-block-end: 1.2rem;
-    color: #10213e;
+    color: #15151c;
     font-size: clamp(3rem, 6.4vw, 6.5rem);
     letter-spacing: -0.065em;
   }
 
   h2 {
-    color: #10213e;
+    color: #15151c;
     letter-spacing: -0.045em;
   }
 
@@ -560,8 +519,7 @@ const starterPrompt = [
 
   .workflow-button.primary {
     color: #fff;
-    background: linear-gradient(115deg, #5d3ec7, #176ea9);
-    box-shadow: 0 0.85rem 1.5rem rgb(57 68 153 / 22%);
+    background: #2335c9;
   }
 
   .workflow-button.primary:hover {
@@ -611,10 +569,7 @@ const starterPrompt = [
     border: 1px solid rgb(42 73 132 / 20%);
     border-radius: 1.9rem;
     padding: 1rem;
-    background:
-      linear-gradient(135deg, rgb(255 255 255 / 86%), rgb(237 242 252 / 72%)),
-      #fff;
-    box-shadow: 0 2.1rem 4.5rem rgb(35 55 102 / 14%);
+    background: #f2f2f5;
   }
 
   .hero-console::before {
@@ -622,11 +577,7 @@ const starterPrompt = [
     inset: 3.5rem 1rem 1rem;
     border: 1px solid rgb(75 95 158 / 9%);
     border-radius: 1.25rem;
-    background-image:
-      linear-gradient(rgb(71 98 157 / 5%) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(71 98 157 / 5%) 1px, transparent 1px);
-    background-size: 1.7rem 1.7rem;
-    content: "";
+    content: none;
   }
 
   .console-topline {
@@ -635,8 +586,8 @@ const starterPrompt = [
     display: flex;
     align-items: center;
     justify-content: space-between;
-    color: #63728c;
-    font-size: 0.72rem;
+    color: #4a4b5c;
+    font-size: 0.75rem;
     font-weight: 800;
     letter-spacing: 0.12em;
   }
@@ -645,7 +596,7 @@ const starterPrompt = [
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    color: #0d7e70;
+    color: #0a6457;
   }
 
   .live-dot::before {
@@ -812,9 +763,7 @@ const starterPrompt = [
   }
 
   .control-section {
-    background:
-      radial-gradient(circle at 94% 15%, rgb(76 174 177 / 15%), transparent 23rem),
-      #f4f7fb;
+    background: #ffffff;
   }
 
   .section-heading {
@@ -1085,9 +1034,7 @@ const starterPrompt = [
   }
 
   .risk-section {
-    background:
-      linear-gradient(130deg, rgb(238 244 252 / 88%), rgb(249 250 255 / 92%)),
-      #eef4fc;
+    background: #f2f2f5;
   }
 
   .risk-board {
@@ -1244,11 +1191,7 @@ const starterPrompt = [
     border: 1px solid rgb(35 65 119 / 14%);
     border-radius: 1.5rem;
     padding: clamp(2rem, 6vw, 5rem);
-    background:
-      radial-gradient(circle at 92% 18%, rgb(93 62 199 / 17%), transparent 17rem),
-      radial-gradient(circle at 75% 105%, rgb(10 166 142 / 14%), transparent 19rem),
-      #f9fbff;
-    box-shadow: 0 1.5rem 3rem rgb(32 51 91 / 8%);
+    background: #f2f2f5;
   }
 
   .closing-card h2 {

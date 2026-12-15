@@ -1,7 +1,8 @@
 :root {
-  --kakeya-panel: rgb(8 13 31 / 88%);
-  --kakeya-panel-strong: rgb(13 21 48 / 96%);
-  --kakeya-line: rgb(128 213 255 / 34%);
+  --kakeya-panel: #ffffff;
+  --kakeya-panel-strong: #f2f2f5;
+  --kakeya-line: #2c2f45;
+  --kakeya-stage: #101220;
 }
 
 .kakeya-mode-nav {
@@ -9,8 +10,7 @@
   z-index: 15;
   top: 0;
   border-bottom: 1px solid var(--border);
-  background: rgb(5 8 22 / 88%);
-  backdrop-filter: blur(1rem);
+  background: var(--bg);
 }
 
 .kakeya-mode-nav__inner,
@@ -27,11 +27,9 @@
 
 .kakeya-mode-nav__label {
   flex: 0 0 auto;
-  color: var(--cyan-strong);
-  font-size: 0.78em;
+  color: var(--cyan);
+  font-size: 0.9em;
   font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .kakeya-mode-nav__links {
@@ -43,8 +41,8 @@
   align-items: center;
   justify-content: center;
   min-height: 3rem;
-  border: 1px solid transparent;
-  border-radius: 999px;
+  border: 2px solid transparent;
+  border-radius: 8px;
   padding: 0.45rem 0.9rem;
   color: var(--text-muted);
   font-size: 0.9em;
@@ -56,14 +54,13 @@
 .kakeya-mode-nav a:hover {
   border-color: var(--border);
   color: var(--text);
-  background: rgb(88 230 255 / 7%);
+  background: var(--band);
 }
 
 .kakeya-mode-nav a[aria-current="page"] {
-  border-color: var(--border-strong);
-  color: var(--text);
-  background: linear-gradient(135deg, rgb(88 230 255 / 15%), rgb(155 123 255 / 17%));
-  box-shadow: inset 0 0 1.25rem rgb(88 230 255 / 7%);
+  border-color: var(--cyan);
+  color: #fff;
+  background: var(--cyan);
 }
 
 .kakeya-page {
@@ -88,23 +85,17 @@
 
 .kakeya-kicker {
   margin-block-end: 0.75rem;
-  color: var(--cyan-strong);
-  font-size: 0.78em;
+  color: var(--cyan);
+  font-size: 0.95em;
   font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
 }
 
 .kakeya-stage {
   position: relative;
   min-height: clamp(24rem, 62vw, 43rem);
   overflow: hidden;
-  border: 1px solid var(--kakeya-line);
-  border-radius: clamp(1rem, 3vw, 2rem);
-  background:
-    radial-gradient(circle at 50% 46%, rgb(88 230 255 / 14%), transparent 35%),
-    linear-gradient(145deg, #070b1c, #03040b 70%);
-  box-shadow: var(--shadow-glow), 0 2rem 5rem rgb(0 0 0 / 32%);
+  border-radius: 14px;
+  background: var(--kakeya-stage);
 }
 
 .kakeya-scene,
@@ -141,7 +132,6 @@
   background:
     repeating-conic-gradient(from 7deg, transparent 0deg 6deg, rgb(88 230 255 / 45%) 7deg 7.7deg, transparent 8deg 13deg),
     radial-gradient(circle, rgb(155 123 255 / 25%), transparent 62%);
-  filter: drop-shadow(0 0 2rem rgb(88 230 255 / 28%));
   opacity: 0.88;
   transform: translate(-50%, -50%) rotate(12deg) scaleY(0.42);
   transition: opacity 300ms ease-out;
@@ -171,15 +161,14 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   padding: 0.75rem 1rem;
-  color: var(--text-muted);
-  background: rgb(5 8 22 / 88%);
-  backdrop-filter: blur(0.75rem);
+  color: #d6d9ea;
+  background: rgb(16 18 32 / 92%);
 }
 
 .kakeya-error {
   display: grid;
   gap: 0.35rem;
-  color: var(--text);
+  color: #fff;
 }
 
 .kakeya-error[hidden] {
@@ -187,12 +176,10 @@
 }
 
 .kakeya-panel {
-  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: clamp(1.25rem, 3vw, 2rem);
-  background: var(--kakeya-panel);
-  box-shadow: 0 1.25rem 3rem rgb(0 0 0 / 20%);
-  backdrop-filter: blur(1rem);
+  padding: clamp(1.1rem, 2.5vw, 1.75rem);
+  background: var(--band);
+  container-type: inline-size;
 }
 
 .kakeya-panel > :last-child {
@@ -216,7 +203,8 @@
 }
 
 .kakeya-control output {
-  color: var(--cyan-strong);
+  color: var(--cyan);
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
@@ -233,10 +221,10 @@
 }
 
 .kakeya-disclaimer {
-  border-inline-start: 0.2rem solid var(--magenta);
+  border-inline-start: 0.25rem solid var(--text);
   padding: 0.8rem 1rem;
   color: var(--text-muted);
-  background: rgb(255 95 210 / 7%);
+  background: var(--band);
 }
 
 @media (max-width: 43.99rem) {

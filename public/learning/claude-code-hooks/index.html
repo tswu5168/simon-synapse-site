@@ -9,19 +9,19 @@
   <style>
     :root {
       color-scheme: light;
-      --paper: #f5f8fb;
+      --paper: #ffffff;
       --surface: #ffffff;
-      --ink: #12243a;
-      --muted: #5b6f84;
-      --line: #cbd7e3;
-      --teal: #087f78;
-      --teal-soft: #dff4ef;
-      --violet: #6142bd;
-      --violet-soft: #efeaff;
+      --ink: #15151c;
+      --muted: #55566a;
+      --line: #dcdce3;
+      --teal: #2335c9;
+      --teal-soft: #eceeff;
+      --violet: #15151c;
+      --violet-soft: #f2f2f5;
       --red: #9b3440;
       --red-soft: #fff6f7;
-      --focus: #184b9d;
-      --code: #10233c;
+      --focus: #2335c9;
+      --code: #15151c;
     }
 
     * { box-sizing: border-box; }
@@ -94,9 +94,9 @@
 
     .manual-layout { display: grid; grid-template-columns: 210px minmax(0, 1fr); align-items: stretch; }
     .step-rail { padding: 30px 18px; border-right: 1px solid var(--line); }
-    .rail-caption { margin: 0 0 16px; color: #73869a; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 10px; font-weight: 800; letter-spacing: 0.14em; }
+    .rail-caption { margin: 0 0 16px; color: #55566a; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 10px; font-weight: 800; letter-spacing: 0.14em; }
     .step-list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
-    .step-link { display: flex; width: 100%; min-height: 48px; align-items: center; gap: 10px; padding: 8px 0; border: 0; background: transparent; color: #61758a; text-align: left; }
+    .step-link { display: flex; width: 100%; min-height: 48px; align-items: center; gap: 10px; padding: 8px 0; border: 0; background: transparent; color: #55566a; text-align: left; }
     .step-link[aria-current="step"] { color: var(--ink); }
     .step-number { display: grid; width: 24px; height: 24px; flex: 0 0 24px; place-items: center; border: 1px solid #9bafc2; border-radius: 50%; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 10px; font-weight: 800; }
     .step-link[aria-current="step"] .step-number { border-color: var(--teal); background: var(--teal); color: #fff; }
@@ -118,7 +118,7 @@
     .scope-button[aria-pressed="true"], .template-button[aria-pressed="true"] { border-color: var(--teal); background: var(--teal-soft); box-shadow: inset 3px 0 0 var(--teal); }
     .path { display: block; margin-bottom: 9px; color: var(--violet); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; font-weight: 800; overflow-wrap: anywhere; }
     .scope-readout { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; margin-top: 14px; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-    .scope-readout-label { color: #65798e; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; }
+    .scope-readout-label { color: #55566a; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11px; font-weight: 800; letter-spacing: 0.06em; }
     .scope-readout-value { color: var(--ink); font-size: 14px; overflow-wrap: anywhere; }
 
     .builder-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 22px; }
@@ -413,7 +413,7 @@
 
             <div class="output-shell diagram-target" id="result-control" data-config-target>
               <div class="output-head"><h3>目前產生的設定 JSON</h3><button class="copy-button" id="copy-config" type="button" aria-label="複製目前設定 JSON">複製 JSON</button></div>
-              <pre class="config-box"><code id="config-output"></code></pre>
+              <pre tabindex="0" class="config-box"><code id="config-output"></code></pre>
               <p class="sr-only" id="config-status" aria-live="polite"></p>
               <p class="config-error" id="config-error" role="alert"></p>
               <p class="plain-note">這段 JSON 只定義「何時呼叫哪一種 handler」。它不會替你建立指令碼、不會檢查秘密，也不會在這台電腦上安裝任何規則。Handler 是教學上的名稱；正式 JSON 會將它寫入內層 `hooks` 陣列，並以 `type` 表示。</p>

@@ -109,7 +109,7 @@ const jsonLd = projectData
 
 <style>
   .article-shell {
-    padding-block: 2rem 5rem;
+    padding-block: 1.5rem clamp(2.5rem, 6vw, 4.5rem);
   }
 
   .breadcrumbs ol {
@@ -124,12 +124,12 @@ const jsonLd = projectData
 
   .breadcrumbs li:not(:last-child)::after {
     margin-inline-start: 0.75rem;
-    color: var(--violet);
+    color: var(--border);
     content: "/";
   }
 
   .article-header {
-    padding-block: clamp(2rem, 7vw, 5rem) 1rem;
+    padding-block: clamp(1.5rem, 5vw, 3.5rem) 0.5rem;
   }
 
   .lead {
@@ -146,11 +146,11 @@ const jsonLd = projectData
   }
 
   .tag-list li {
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 0.15rem 0.7rem;
-    color: var(--text-muted);
-    font-size: 0.8em;
+    border-radius: 6px;
+    padding: 0.1rem 0.6rem;
+    color: var(--text);
+    background: rgb(35 53 201 / 9%);
+    font-size: 0.85em;
   }
 
   .project-status {
@@ -176,10 +176,10 @@ const jsonLd = projectData
   :global(.article-body pre) {
     max-width: 100%;
     overflow-x: auto;
-    border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     padding: 1rem;
-    background: #02040c;
+    color: #eef0f7;
+    background: #15151c;
   }
 
   :global(.article-body code) {
@@ -188,11 +188,10 @@ const jsonLd = projectData
 
   .disclaimer {
     margin-block-start: 3rem;
-    border: 1px solid var(--border);
     border-radius: var(--radius-md);
     padding: 1.25rem;
     color: var(--text-muted);
-    background: var(--surface-glass);
+    background: var(--band);
   }
 
   .disclaimer strong {

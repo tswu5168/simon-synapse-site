@@ -18,7 +18,7 @@ import KakeyaLayout from "../../layouts/KakeyaLayout.astro";
 
       <div class="kakeya-immersive__veil" aria-hidden="true"></div>
       <header class="kakeya-immersive__copy">
-        <p class="kakeya-kicker">Immersive Art</p>
+        <p class="kakeya-kicker">沉浸藝術</p>
         <h1 id="immersive-title">把無數方向收進一道光</h1>
         <p>
           每一道光代表一個方向。它們穿越同一小片空間，在稀薄與密集之間形成一件持續變化的數學光雕。
@@ -41,7 +41,7 @@ import KakeyaLayout from "../../layouts/KakeyaLayout.astro";
 
     <section class="container kakeya-immersive__afterword" aria-labelledby="immersive-afterword-title">
       <div>
-        <p class="kakeya-kicker">Space of directions</p>
+        <p class="kakeya-kicker">方向的空間</p>
         <h2 id="immersive-afterword-title">看見方向的密度</h2>
       </div>
       <div class="kakeya-panel">
@@ -146,7 +146,25 @@ import KakeyaLayout from "../../layouts/KakeyaLayout.astro";
     min-height: max(38rem, calc(100svh - var(--header-height) - 4rem));
     overflow: hidden;
     border-bottom: 1px solid var(--border);
+    /* 光雕本身需要暗場：舞台內改用淺色文字 */
+    --text: #f4f5fb;
+    --text-muted: #c9ccdd;
+    --cyan: #aab4ff;
+    --cyan-strong: #c6ccff;
+    --border: rgb(255 255 255 / 28%);
+    color: var(--text);
     background: #02030b;
+  }
+
+  .kakeya-immersive-stage :global(button) {
+    border-color: #fff;
+    color: #fff;
+    background: transparent;
+  }
+
+  .kakeya-immersive-stage :global(button:hover) {
+    color: #15151c;
+    background: #fff;
   }
 
   .kakeya-immersive-stage::after {
@@ -204,11 +222,10 @@ import KakeyaLayout from "../../layouts/KakeyaLayout.astro";
     align-items: center;
     min-height: 3rem;
     border: 1px solid var(--border);
-    border-radius: 999px;
+    border-radius: 8px;
     padding: 0.45rem 0.9rem;
     color: var(--cyan-strong);
     background: rgb(5 8 22 / 80%);
-    backdrop-filter: blur(0.8rem);
   }
 
   .kakeya-immersive__hint {

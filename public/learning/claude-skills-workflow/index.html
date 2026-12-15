@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="用九個可調整的工作步驟，將雜亂想法整理為可直接使用的 Claude 提示詞。">
-    <meta name="theme-color" content="#fffdf8">
+    <meta name="theme-color" content="#ffffff">
     <link rel="canonical" href="https://simonsynapse.net/learning/claude-skills-workflow/">
     <title>9 個 Claude Skills 工作流程｜Simon Synapse</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,13 +12,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Noto+Sans+TC:wght@500;700;900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #fbf9f4;
+            --bg: #ffffff;
             --card-bg: #ffffff;
-            --text-dark: #111827;
-            --text-muted: #4b5563;
-            --orange: #d96338;
-            --line-color: #111827;
-            --border-card: #e5e0d8;
+            --text-dark: #15151c;
+            --text-muted: #55566a;
+            --orange: #2335c9;
+            --line-color: #15151c;
+            --border-card: #dcdce3;
         }
 
         * {
@@ -28,7 +28,7 @@
         }
 
         body {
-            background-color: #e5dec9;
+            background-color: #dcdce3;
             font-family: 'Plus Jakarta Sans', 'Noto Sans TC', sans-serif;
             color: var(--text-dark);
             display: flex;
@@ -66,7 +66,7 @@
         }
 
         .header h1 {
-            font-family: 'Instrument Serif', 'Noto Sans TC', serif;
+            font-family: 'Plus Jakarta Sans', 'Noto Sans TC', sans-serif; font-weight: 900; letter-spacing: -0.02em;
             font-size: 52px;
             font-weight: 900;
             line-height: 1.08;
@@ -133,7 +133,7 @@
         .start-title {
             font-size: 15px;
             font-weight: 800;
-            color: #1f2937;
+            color: #15151c;
             margin-top: 2px;
         }
 
@@ -144,8 +144,8 @@
 
         /* Skill Card */
         .skill-card {
-            background: #faf8f5;
-            border: 1.5px solid #dfd8ce;
+            background: #f2f2f5;
+            border: 1.5px solid #dcdce3;
             border-radius: 16px;
             padding: 16px 14px;
             display: flex;
@@ -160,7 +160,7 @@
         .skill-card:hover {
             transform: translateY(-2px);
             box-shadow: 0 6px 14px rgba(0,0,0,0.06);
-            border-color: #c9bfb1;
+            border-color: #c4c5cf;
         }
 
         .robot-icon {
@@ -172,7 +172,7 @@
         .card-title {
             font-size: 14.5px;
             font-weight: 800;
-            color: #111827;
+            color: #15151c;
             margin-bottom: 2px;
         }
 
@@ -210,7 +210,7 @@
         .finish-title {
             font-size: 15px;
             font-weight: 800;
-            color: #111827;
+            color: #15151c;
             margin: 3px 0 6px 0;
         }
 
@@ -256,14 +256,14 @@
 
         /* Readable workflow redesign: two larger type-scale steps */
         :root {
-            --bg: #fffdf8;
+            --bg: #ffffff;
             --card-bg: #ffffff;
-            --surface-soft: #faf6ee;
+            --surface-soft: #f2f2f5;
             --text-dark: #151c2a;
             --text-muted: #435064;
-            --orange: #ae4628;
+            --orange: #18248f;
             --line-color: #1d2939;
-            --border-card: #d9d1c4;
+            --border-card: #dcdce3;
             --space-1: 8px;
             --space-2: 16px;
             --space-3: 24px;
@@ -271,10 +271,7 @@
         }
 
         body {
-            background:
-                radial-gradient(circle at 8% 8%, #f3d9c7 0, transparent 30%),
-                radial-gradient(circle at 92% 92%, #d9e8df 0, transparent 30%),
-                #e9e1d2;
+            background: #f2f2f5;
             font-size: 18px;
             line-height: 1.6;
             padding: 48px 24px;
@@ -367,9 +364,9 @@
             gap: 20px;
             align-items: center;
             padding: 24px 28px;
-            border: 2px solid #efd4c2;
+            border: 2px solid #c9cdf2;
             border-radius: 22px;
-            background: #fff5ed;
+            background: #eceeff;
         }
 
         .start-label {
@@ -409,7 +406,7 @@
 
         .skill-card:hover {
             transform: translateY(-4px);
-            border-color: #c4b09d;
+            border-color: #c4c5cf;
             box-shadow: 0 16px 30px rgba(47, 40, 28, 0.12);
         }
 
@@ -430,7 +427,7 @@
             margin-bottom: 12px;
             padding: 3px 9px;
             border-radius: 999px;
-            background: #fff0e8;
+            background: #eceeff;
             color: var(--orange);
             font-size: 15px;
             line-height: 1.45;
@@ -604,39 +601,39 @@
         <svg class="connections-svg" viewBox="0 0 800 680" preserveAspectRatio="none" aria-hidden="true" focusable="false">
             <defs>
                 <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                    <path d="M 0 1 L 8 5 L 0 9 z" fill="#111827" />
+                    <path d="M 0 1 L 8 5 L 0 9 z" fill="#15151c" />
                 </marker>
             </defs>
 
             <!-- Line: Start -> 01 -->
-            <path d="M 235 60 L 390 60" fill="none" stroke="#111827" stroke-width="2.2" marker-end="url(#arrow)"/>
+            <path d="M 235 60 L 390 60" fill="none" stroke="#15151c" stroke-width="2.2" marker-end="url(#arrow)"/>
 
             <!-- Line: 01 -> 02 (Snake down and left) -->
-            <path d="M 665 60 L 730 60 Q 745 60 745 75 L 745 110 Q 745 125 730 125 L 140 125 Q 125 125 125 140 L 125 180" fill="none" stroke="#111827" stroke-width="2.2"/>
+            <path d="M 665 60 L 730 60 Q 745 60 745 75 L 745 110 Q 745 125 730 125 L 140 125 Q 125 125 125 140 L 125 180" fill="none" stroke="#15151c" stroke-width="2.2"/>
 
             <!-- Line: 02 -> 03 -->
-            <path d="M 255 255 L 275 255" fill="none" stroke="#111827" stroke-width="2.2"/>
+            <path d="M 255 255 L 275 255" fill="none" stroke="#15151c" stroke-width="2.2"/>
 
             <!-- Line: 03 -> 04 -->
-            <path d="M 525 255 L 545 255" fill="none" stroke="#111827" stroke-width="2.2"/>
+            <path d="M 525 255 L 545 255" fill="none" stroke="#15151c" stroke-width="2.2"/>
 
             <!-- Line: 04 -> 05 (Snake down) -->
-            <path d="M 675 330 L 675 350 Q 675 365 690 365 L 760 365 Q 770 365 770 380 L 770 410 Q 770 425 760 425 L 740 425 Q 725 425 725 435 L 725 450" fill="none" stroke="#111827" stroke-width="2.2"/>
+            <path d="M 675 330 L 675 350 Q 675 365 690 365 L 760 365 Q 770 365 770 380 L 770 410 Q 770 425 760 425 L 740 425 Q 725 425 725 435 L 725 450" fill="none" stroke="#15151c" stroke-width="2.2"/>
 
             <!-- Line: 05 -> 06 -->
-            <path d="M 545 525 L 525 525" fill="none" stroke="#111827" stroke-width="2.2"/>
+            <path d="M 545 525 L 525 525" fill="none" stroke="#15151c" stroke-width="2.2"/>
 
             <!-- Line: 06 -> 07 -->
-            <path d="M 275 525 L 255 525" fill="none" stroke="#111827" stroke-width="2.2"/>
+            <path d="M 275 525 L 255 525" fill="none" stroke="#15151c" stroke-width="2.2"/>
 
             <!-- Line: 07 -> 08 (Snake down) -->
-            <path d="M 125 600 L 125 625" fill="none" stroke="#111827" stroke-width="2.2"/>
+            <path d="M 125 600 L 125 625" fill="none" stroke="#15151c" stroke-width="2.2"/>
 
             <!-- Line: 08 -> 09 -->
-            <path d="M 255 700 L 275 700" fill="none" stroke="#111827" stroke-width="2.2"/>
+            <path d="M 255 700 L 275 700" fill="none" stroke="#15151c" stroke-width="2.2"/>
 
             <!-- Line: 09 -> Finish -->
-            <path d="M 525 700 L 590 700" fill="none" stroke="#111827" stroke-width="2.2" marker-end="url(#arrow)"/>
+            <path d="M 525 700 L 590 700" fill="none" stroke="#15151c" stroke-width="2.2" marker-end="url(#arrow)"/>
         </svg>
 
         <div class="flow-grid">
@@ -645,10 +642,10 @@
                 <div class="start-block">
                     <div class="start-label">
                         <span class="tag-start">START 起點</span>
-                        <span class="start-title">雜亂想法<br><small style="font-size:11px; color:#6b7280;">Messy Idea</small></span>
+                        <span class="start-title">雜亂想法<br><small style="font-size:11px; color:#55566a;">Messy Idea</small></span>
                     </div>
                     <!-- Scribble SVG -->
-                    <svg class="scribble-box" viewBox="0 0 100 100" fill="none" stroke="#111827" stroke-width="1.8" stroke-linecap="round">
+                    <svg class="scribble-box" viewBox="0 0 100 100" fill="none" stroke="#15151c" stroke-width="1.8" stroke-linecap="round">
                         <path d="M25 45 Q35 15 55 30 T75 55 Q85 80 50 85 T15 65 Q10 30 40 25 T80 40 Q85 70 60 75 T30 70 Q20 50 45 40 T70 60 Q60 80 40 60 T55 35 Q70 45 60 65 T35 55"/>
                     </svg>
                 </div>
@@ -657,7 +654,7 @@
                 <div class="skill-card" style="grid-column: 2 / span 1;">
                     <!-- Orange Robot -->
                     <svg class="robot-icon" viewBox="0 0 50 40">
-                        <path d="M22 2 h6 v6 h-6 z M12 8 h26 v20 h-26 z M4 16 h8 v12 h-8 z M38 16 h8 v12 h-8 z M16 28 h6 v8 h-6 z M28 28 h6 v8 h-6 z" fill="#d96338"/>
+                        <path d="M22 2 h6 v6 h-6 z M12 8 h26 v20 h-26 z M4 16 h8 v12 h-8 z M38 16 h8 v12 h-8 z M16 28 h6 v8 h-6 z M28 28 h6 v8 h-6 z" fill="#2335c9"/>
                         <!-- Eyes: >< -->
                         <text x="18" y="21" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">&gt;</text>
                         <text x="32" y="21" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">&lt;</text>
@@ -780,7 +777,7 @@
                 <div class="skill-card">
                     <!-- Black Robot -->
                     <svg class="robot-icon" viewBox="0 0 50 40">
-                        <path d="M22 2 h6 v6 h-6 z M12 8 h26 v20 h-26 z M4 16 h8 v12 h-8 z M38 16 h8 v12 h-8 z M16 28 h6 v8 h-6 z M28 28 h6 v8 h-6 z" fill="#1f2937"/>
+                        <path d="M22 2 h6 v6 h-6 z M12 8 h26 v20 h-26 z M4 16 h8 v12 h-8 z M38 16 h8 v12 h-8 z M16 28 h6 v8 h-6 z M28 28 h6 v8 h-6 z" fill="#15151c"/>
                         <!-- Eyes: ^^ -->
                         <text x="19" y="22" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">^</text>
                         <text x="31" y="22" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">^</text>
@@ -793,7 +790,7 @@
                 <!-- Finish Block -->
                 <div class="finish-block">
                     <span class="tag-finish">FINISH 終點</span>
-                    <div class="finish-title">即刻可用的完美提示詞<br><small style="font-size:11.5px; font-weight:normal; color:#6b7280;">Ready to use prompt</small></div>
+                    <div class="finish-title">即刻可用的完美提示詞<br><small style="font-size:11.5px; font-weight:normal; color:#55566a;">Ready to use prompt</small></div>
                     <ul class="finish-list">
                         <li><strong>明確的目標</strong> (clear goal)</li>
                         <li><strong>完整的上下文</strong> (full context)</li>

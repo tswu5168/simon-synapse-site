@@ -30,9 +30,18 @@ const { consentEnabled = false } = Astro.props;
 
 <style>
   .site-footer {
-    margin-block-start: 5rem;
-    border-top: 1px solid var(--border);
-    background: rgb(5 8 22 / 88%);
+    color: #d9dbea;
+    background: #15151c;
+  }
+
+  .site-footer a,
+  .site-footer :global(button) {
+    color: #fff;
+  }
+
+  .site-footer :global(button) {
+    border-color: #fff;
+    background: transparent;
   }
 
   .footer-grid {
@@ -43,13 +52,13 @@ const { consentEnabled = false } = Astro.props;
 
   .footer-brand {
     margin-block-end: 0.25rem;
-    color: var(--text);
+    color: #fff;
     font-weight: 800;
   }
 
   .footer-copy {
     margin-block-end: 0.35rem;
-    color: var(--text-muted);
+    color: #c3c5d6;
   }
 
   nav {
