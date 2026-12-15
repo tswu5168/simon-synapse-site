@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const publishedProjectSlugs = [
+  "tianji-ziwei",
   "xiaosai-ai-lottery",
   "fifa-ai-prediction",
   "ssa-compressor",
@@ -49,13 +50,14 @@ test("header omits the removed font-size switch", async ({ page }) => {
   );
 });
 
-test("home displays the five approved core projects in order", async ({
+test("home displays the six approved core projects in order", async ({
   page,
 }) => {
   await page.goto("/");
   const section = page.locator('section[aria-labelledby="projects-heading"]');
-  await expect(section.locator(".content-card")).toHaveCount(5);
+  await expect(section.locator(".content-card")).toHaveCount(6);
   await expect(section.locator("h3")).toHaveText([
+    "天紀紫微斗數：開源排盤與免費模型 AI 解盤",
     "小賽 AI 樂透預測：把預測變成可驗證研究",
     "Matt Pocock Skills 繁體中文互動速查手冊",
     "2026 世界盃 AI 預測：模型、賠率與結果追蹤",
@@ -63,6 +65,12 @@ test("home displays the five approved core projects in order", async ({
     "掛谷猜想 3D 實驗室：互動、沉浸與數學教學",
   ]);
 
+  await expect(
+    section.getByRole("link", {
+      name: "開啟作品：天紀紫微斗數：開源排盤與免費模型 AI 解盤 （另開新視窗）",
+      exact: true,
+    }),
+  ).toHaveAttribute("href", "https://simonsynapse.net/ziwei/");
   await expect(
     section.getByRole("link", {
       name: "開啟作品：小賽 AI 樂透預測：把預測變成可驗證研究 （另開新視窗）",
@@ -301,7 +309,7 @@ test("project detail exposes status and the separately labeled live work", async
   ).toHaveAttribute("href", "https://lotto.simonsynapse.net/");
 });
 
-test("project routes expose five published production entries and all preview drafts", async ({
+test("project routes expose six published production entries and all preview drafts", async ({
   page,
 }) => {
   const visibleProjectSlugs = showDrafts
