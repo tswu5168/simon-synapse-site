@@ -10,14 +10,18 @@ interface Props {
   jsonLd?: Record<string, unknown>;
 }
 
-const {
-  title,
-  description,
-  canonicalPath,
-  eyebrow,
-  updatedAt,
-  jsonLd,
-} = Astro.props;
+const { title, description, canonicalPath, eyebrow, updatedAt, jsonLd } =
+  Astro.props;
+
+const INFO_LINKS = [
+  { href: "/about", label: "關於本站" },
+  { href: "/editorial-policy", label: "編輯政策" },
+  { href: "/privacy", label: "隱私權政策" },
+  { href: "/terms", label: "服務條款" },
+  { href: "/disclaimer", label: "免責聲明" },
+  { href: "/contact", label: "聯絡方式" },
+];
+const current = canonicalPath.replace(/\/$/, "") || "/";
 ---
 
 <BaseLayout
@@ -27,55 +31,149 @@ const {
   jsonLd={jsonLd}
   loadAds={false}
 >
-  <article class="trust-page container">
-    <header class="page-hero reading-column">
-      <p class="eyebrow">{eyebrow}</p>
-      <h1>{title}</h1>
-      <p class="lead">{description}</p>
-      {updatedAt && <p class="updated">最後更新：{updatedAt}</p>}
+  <article class="trust-page">
+    <header class="t-head">
+      <div class="container t-head-grid">
+        <div class="t-title">
+          <p class="eyebrow">{eyebrow}</p>
+          <h1>{title}</h1>
+          <p class="lead">{description}</p>
+        </div>
+        {
+          updatedAt && (
+            <p class="t-updated">
+              <span>最後更新</span>
+              <strong>{updatedAt}</strong>
+            </p>
+          )
+        }
+      </div>
     </header>
 
-    <div class="trust-content reading-column">
-      <slot />
+    <div class="container t-grid">
+      <div class="trust-content">
+        <slot />
+      </div>
+
+      <aside class="t-side" aria-label="本頁導覽">
+        <div class="t-side-inner">
+          <nav class="t-toc" aria-labelledby="t-toc-heading" hidden>
+            <p class="t-side-title" id="t-toc-heading">本頁目錄</p>
+            <ol id="t-toc-list"></ol>
+          </nav>
+          <nav class="t-side-block" aria-labelledby="t-info-heading">
+            <p class="t-side-title" id="t-info-heading">網站資訊</p>
+            {
+              INFO_LINKS.map((l) => (
+                <a href={l.href} aria-current={l.href === current ? "page" : undefined}>
+                  {l.label}
+                </a>
+              ))
+            }
+          </nav>
+        </div>
+      </aside>
     </div>
   </article>
+
+  <script is:inline>
+    {
+      const list = document.getElementById("t-toc-list");
+      const toc = list && list.closest(".t-toc");
+      const heads = [...document.querySelectorAll(".trust-content h2")];
+      if (list && toc && heads.length > 1) {
+        heads.forEach((h, i) => {
+          if (!h.id) h.id = "s-" + (i + 1);
+          const li = document.createElement("li");
+          const a = document.createElement("a");
+          a.href = "#" + h.id;
+          a.textContent = h.textContent;
+          li.appendChild(a);
+          list.appendChild(li);
+        });
+        toc.hidden = false;
+      }
+    }
+  </script>
 </BaseLayout>
 
 <style>
   .trust-page {
-    padding-block-end: 4rem;
+    padding-block-end: clamp(2.5rem, 6vw, 4.5rem);
   }
 
-  .lead,
-  .updated {
+  .t-head {
+    border-bottom: 1px solid var(--border);
+    background: var(--band);
+  }
+
+  .t-head-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: clamp(1.25rem, 3vw, 3rem);
+    align-items: end;
+    padding-block: clamp(1.75rem, 4.5vw, 3.25rem);
+  }
+
+  .t-title h1 {
+    margin-block: 0.25rem 0.75rem;
+    font-size: clamp(2rem, 1.2rem + 3.2vw, 3.75rem);
+  }
+
+  .lead {
+    max-width: 40em;
+    margin-block: 0;
     color: var(--text-muted);
+    font-size: clamp(1.02rem, 0.95rem + 0.35vw, 1.2rem);
   }
 
-  .updated {
+  .t-updated {
+    display: grid;
+    gap: 0.2rem;
+    margin: 0;
+    border-radius: var(--radius-md);
+    padding: 0.9rem 1.2rem;
+    background: #fff;
+    color: var(--text-muted);
     font-size: 0.88em;
   }
 
+  .t-updated strong {
+    color: var(--text);
+    font-size: 1.15em;
+  }
+
+  .t-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 46rem) minmax(14rem, 1fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    padding-block-start: clamp(1.5rem, 4vw, 3rem);
+  }
+
   .trust-content {
-    padding-block: 1rem 3rem;
+    min-width: 0;
   }
 
   :global(.trust-content section) {
-    margin-block: 0 3rem;
+    margin-block: 0 2.5rem;
     border-block-start: 1px solid var(--border);
-    padding-block-start: 2rem;
+    padding-block-start: 1.75rem;
+  }
+
+  :global(.trust-content section:first-child) {
+    border-block-start: 0;
+    padding-block-start: 0;
   }
 
   :global(.trust-content h2) {
-    font-size: clamp(
-      calc(1.55rem * var(--font-scale)),
-      calc(3vw * var(--font-scale)),
-      calc(2.25rem * var(--font-scale))
-    );
+    margin-block-start: 0;
+    font-size: clamp(1.4rem, 1.1rem + 1.2vw, 1.85rem);
+    scroll-margin-top: 1rem;
   }
 
   :global(.trust-content h3) {
     margin-block-start: 2rem;
-    font-size: calc(1.25rem * var(--font-scale));
+    font-size: clamp(1.15rem, 1rem + 0.6vw, 1.35rem);
   }
 
   :global(.trust-content li) {
@@ -87,5 +185,80 @@ const {
     padding: 1.25rem;
     color: var(--text-muted);
     background: var(--band);
+  }
+
+  .t-side-inner {
+    position: sticky;
+    top: 1.5rem;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .t-side-title {
+    margin: 0 0 0.5rem;
+    font-weight: 900;
+  }
+
+  .t-toc :global(ol) {
+    display: grid;
+    gap: 0.15rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-inline-start: 2px solid var(--border);
+  }
+
+  .t-toc :global(a) {
+    display: block;
+    padding: 0.35rem 0 0.35rem 0.85rem;
+    color: var(--text-muted);
+    font-size: 0.92em;
+    line-height: 1.45;
+    text-decoration: none;
+  }
+
+  .t-toc :global(a:hover) {
+    color: var(--cyan);
+  }
+
+  .t-side-block {
+    display: grid;
+    gap: 0.1rem;
+    border-radius: var(--radius-md);
+    padding: 1rem;
+    background: var(--band);
+  }
+
+  .t-side-block a {
+    display: flex;
+    align-items: center;
+    min-height: 2.5rem;
+    font-weight: 700;
+  }
+
+  .t-side-block a[aria-current="page"] {
+    color: var(--text);
+    text-decoration: none;
+    box-shadow: inset 3px 0 0 var(--cyan);
+    padding-inline-start: 0.6rem;
+  }
+
+  @media (max-width: 60rem) {
+    .t-head-grid,
+    .t-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .t-head-grid {
+      align-items: start;
+    }
+
+    .t-updated {
+      justify-self: start;
+    }
+
+    .t-side-inner {
+      position: static;
+    }
   }
 </style>
