@@ -9,6 +9,10 @@ author: 賽腦耶
 sources:
   - title: 同名影片（Tiger Wu，2026-12-15 公開）
     url: https://youtu.be/i_fPF6nFajY
+  - title: Lean Enterprise Institute｜Kanban - What Is it?
+    url: https://www.lean.org/lexicon-terms/kanban/
+  - title: Toyota Motor Corporation｜Toyota Production System
+    url: https://global.toyota/en/company/vision-and-philosophy/production-system/
 aiAssisted: true
 draft: false
 featured: true
