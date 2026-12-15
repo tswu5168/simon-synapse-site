@@ -40,6 +40,22 @@ form.birth{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 10px;padding
 .seg label:has(input:focus-visible){outline:3px solid var(--zi);outline-offset:-3px}
 .chk{display:flex;align-items:center;gap:6px;min-height:44px;font-size:14px;flex:0 0 auto}
 .chk input{width:20px;height:20px;accent-color:var(--zi)}
+.pickBtn{flex:0 0 auto;background:#fff;color:var(--zi);border-color:var(--zi);font-weight:700}
+.bar{position:relative}
+.dp{position:absolute;z-index:20;top:calc(100% - 4px);left:clamp(10px,2vw,24px);width:min(460px,calc(100vw - 20px));background:#fff;border:1px solid var(--zi);border-radius:12px;box-shadow:0 12px 32px rgba(40,20,70,.18);padding:12px;display:grid;gap:10px}
+.dpHead{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.crumb{display:flex;gap:4px;flex:1;flex-wrap:wrap;align-items:center}
+.crumb button{min-height:36px;padding:0 10px;font-family:var(--kai);font-size:17px}
+.crumb button[disabled]{color:var(--ink);border-color:transparent;background:var(--zi2);cursor:default}
+.dpNav{display:flex;gap:4px}.dpNav button{min-width:44px;padding:0}
+.dpGrid{display:grid;grid-template-columns:repeat(var(--c,4),minmax(0,1fr));gap:4px}
+.dpGrid button{padding:0 2px;font-size:15px;min-height:44px;white-space:nowrap}
+.dpGrid button.on{background:var(--zi);border-color:var(--zi);color:#fff}
+.dpGrid button.now{border-color:var(--zi);box-shadow:inset 0 0 0 1px var(--zi)}
+.dpGrid .wk{font-size:12px;color:var(--soft);text-align:center;padding:2px 0}
+.dpGrid small{display:block;font-size:11px;color:inherit;opacity:.75;line-height:1}
+.dpTip{margin:0;font-size:13px;color:var(--soft)}
+@media(max-width:640px){.dp{left:10px;right:10px;width:auto}.pickBtn{grid-column:1/-1}}
 .go{background:var(--zi);border-color:var(--zi);color:#fff;font-weight:700;flex:0 0 auto;padding:0 22px}
 .go:hover{background:#3a1f61}
 .err{flex-basis:100%;margin:0;color:var(--ji);font-size:14px}
@@ -59,12 +75,18 @@ form.birth{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 10px;padding
     <label class="f sm">年<input id="y" type="number" inputmode="numeric" min="1900" max="2100" value="1990"></label>
     <label class="f sm">月<input id="m" type="number" inputmode="numeric" min="1" max="12" value="6"></label>
     <label class="f sm">日<input id="d" type="number" inputmode="numeric" min="1" max="31" value="15"></label>
+    <button type="button" class="pickBtn" id="pickBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="dp">快速選日期</button>
     <label class="chk" id="leapWrap" hidden><input type="checkbox" id="leap">閏月</label>
     <label class="f w2">時辰（23 點後選晚子）<select id="t"></select></label>
     <div class="f"><span id="gL">性別</span><div class="seg" role="radiogroup" aria-labelledby="gL"><label><input type="radio" name="g" value="男" checked>男</label><label><input type="radio" name="g" value="女">女</label></div></div>
     <button class="go" type="submit">排盤</button>
     <p class="err" id="err" role="alert"></p>
   </form>
+  <div class="dp" id="dp" role="dialog" aria-label="快速選擇出生日期" hidden>
+    <div class="dpHead"><div class="crumb" id="dpCrumb"></div><div class="dpNav" id="dpNav"></div><button type="button" id="dpClose">關閉</button></div>
+    <div class="dpGrid" id="dpGrid"></div>
+    <p class="dpTip" id="dpTip"></p>
+  </div>
 </header>
 
 <style>
@@ -414,6 +436,67 @@ function chart(save){
   luck();
 }
 $('#f').addEventListener('submit',e=>{e.preventDefault();chart(true)});
+
+// ---------- quick date picker ----------
+const LD=['初一','初二','初三','初四','初五','初六','初七','初八','初九','初十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十','廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'];
+const LM=['正月','二月','三月','四月','五月','六月','七月','八月','九月','十月','冬月','臘月'];
+const dp={step:'dec',dec:1980,y:1990,m:6};
+function dpOpen(){
+  const y=+$('#y').value||1990;dp.y=y;dp.dec=Math.floor(y/10)*10;dp.m=+$('#m').value||1;dp.step='dec';
+  $('#dp').hidden=false;$('#pickBtn').setAttribute('aria-expanded','true');dpDraw();
+  const f=document.querySelector('#dpGrid button.on')||document.querySelector('#dpGrid button');f&&f.focus();
+}
+function dpClose(back){$('#dp').hidden=true;$('#pickBtn').setAttribute('aria-expanded','false');if(back)$('#pickBtn').focus()}
+function dpDraw(){
+  const lunar=readForm().cal==='lunar',cy=+$('#y').value,cm=+$('#m').value,cd=+$('#d').value,thisY=new Date().getFullYear();
+  const crumbs=[[`${dp.dec} 年代`,'dec']];
+  if(dp.step!=='dec')crumbs.push([`${dp.y} 年`,'year']);
+  if(dp.step==='day')crumbs.push([lunar?LM[dp.m-1]:`${dp.m} 月`,'month']);
+  $('#dpCrumb').innerHTML=crumbs.map(([t,k],i)=>`<button type="button" data-go="${k}" ${i===crumbs.length-1&&dp.step!=='day'?'disabled':''}>${esc(t)}</button>`).join('<span aria-hidden="true">›</span>');
+  let html='',cols=4,tip='',nav='';
+  if(dp.step==='dec'){
+    cols=3;tip='先選年代，再選年、月、日。';
+    for(let d=1900;d<=2090;d+=10)html+=`<button type="button" data-dec="${d}" class="${d===Math.floor(cy/10)*10?'on':''} ${d===Math.floor(thisY/10)*10?'now':''}">${d}–${String(d+9).slice(2)}</button>`;
+  }else if(dp.step==='year'){
+    cols=5;tip=lunar?'目前是農曆模式，選的是農曆年。':'';
+    nav=`<button type="button" data-nd="-10" aria-label="前十年">‹</button><button type="button" data-nd="10" aria-label="後十年">›</button>`;
+    for(let y=dp.dec;y<dp.dec+10;y++)if(y>=1900&&y<=2100)html+=`<button type="button" data-y="${y}" class="${y===cy?'on':''} ${y===thisY?'now':''}">${y}</button>`;
+  }else if(dp.step==='month'){
+    cols=4;tip=lunar?'閏月請選完日期後，勾選工具列上的「閏月」。':'';
+    nav=`<button type="button" data-ny="-1" aria-label="前一年">‹</button><button type="button" data-ny="1" aria-label="後一年">›</button>`;
+    for(let m=1;m<=12;m++)html+=`<button type="button" data-m="${m}" class="${m===cm&&dp.y===cy?'on':''}">${lunar?LM[m-1]:m+' 月'}</button>`;
+  }else{
+    cols=7;
+    nav=`<button type="button" data-nm="-1" aria-label="前一個月">‹</button><button type="button" data-nm="1" aria-label="後一個月">›</button>`;
+    const same=dp.y===cy&&dp.m===cm;
+    if(lunar){for(let d=1;d<=30;d++)html+=`<button type="button" data-d="${d}" class="${same&&d===cd?'on':''}">${LD[d-1]}</button>`;tip='小月只有廿九日；選到不存在的日期時會提示。'}
+    else{
+      html=['日','一','二','三','四','五','六'].map(w=>`<div class="wk" aria-hidden="true">${w}</div>`).join('');
+      const first=new Date(dp.y,dp.m-1,1).getDay(),n=new Date(dp.y,dp.m,0).getDate();
+      for(let i=0;i<first;i++)html+='<span></span>';
+      for(let d=1;d<=n;d++)html+=`<button type="button" data-d="${d}" class="${same&&d===cd?'on':''}" aria-label="${dp.y} 年 ${dp.m} 月 ${d} 日">${d}</button>`;
+    }
+  }
+  $('#dpNav').innerHTML=nav;$('#dpTip').textContent=tip;
+  $('#dpGrid').style.setProperty('--c',cols);$('#dpGrid').innerHTML=html;
+}
+$('#pickBtn').addEventListener('click',()=>$('#dp').hidden?dpOpen():dpClose(true));
+$('#dpClose').addEventListener('click',()=>dpClose(true));
+$('#dp').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.id==='dpClose')return;const t=b.dataset;
+  if(t.go){dp.step=t.go}
+  else if(t.dec){dp.dec=+t.dec;dp.step='year'}
+  else if(t.nd){dp.dec=Math.min(2100,Math.max(1900,dp.dec+ +t.nd))}
+  else if(t.y){dp.y=+t.y;dp.step='month'}
+  else if(t.ny){dp.y=Math.min(2100,Math.max(1900,dp.y+ +t.ny));dp.dec=Math.floor(dp.y/10)*10}
+  else if(t.m){dp.m=+t.m;dp.step='day'}
+  else if(t.nm){dp.m+= +t.nm;if(dp.m<1){dp.m=12;dp.y--}if(dp.m>12){dp.m=1;dp.y++}dp.dec=Math.floor(dp.y/10)*10}
+  else if(t.d){$('#y').value=dp.y;$('#m').value=dp.m;$('#d').value=t.d;dpClose(true);chart(true);return}
+  dpDraw();const f=document.querySelector('#dpGrid button.on')||document.querySelector('#dpGrid button');f&&f.focus();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dp').hidden)dpClose(true)});
+document.addEventListener('pointerdown',e=>{if(!$('#dp').hidden&&!e.target.closest('#dp,#pickBtn'))dpClose(false)});
+document.querySelectorAll('[name=cal]').forEach(r=>r.addEventListener('change',()=>{if(!$('#dp').hidden)dpDraw()}));
 
 function init(){
   if(!window.iztro){$('#boardWrap').innerHTML='<p class="err">排盤引擎沒有載入，請確認網路連線後重新整理頁面。</p>';return}
