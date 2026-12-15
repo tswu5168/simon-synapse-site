@@ -43,5 +43,5 @@ export function isAdEligible(pathname: string, enabled = ADS.enabled): boolean {
   const normalized = pathname !== "/" ? pathname.replace(/\/$/, "") : pathname;
   if (ROUTES_WITHOUT_ADS.has(normalized)) return false;
   if (ROUTES_EXCLUDED_FROM_ADS.has(normalized)) return false;
-  return /^\/(insights|projects)\/[^/]+$/.test(normalized);
+  return /^\/(insights|projects)\/[^/]+$/.test(normalized) || /^\/ziwei\/guide\/[^/]+$/.test(normalized);
 }

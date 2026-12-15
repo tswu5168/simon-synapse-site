@@ -12,6 +12,9 @@ const auditedRoutes = [
   "/about",
   "/privacy",
   "/404",
+  "/ziwei/guide",
+  "/ziwei/guide/main-star",
+  "/ziwei/guide/birth-time",
 ];
 
 async function expectNoHorizontalOverflow(

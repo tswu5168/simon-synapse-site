@@ -17,6 +17,10 @@ const REQUIRED_OUTPUTS = [
   "learning/deepseek-harness/index.html",
   "projects/kakeya-3d-lab/index.html",
   "ziwei/index.html",
+  "ziwei/guide/index.html",
+  "ziwei/guide/2027-liunian/index.html",
+  "ziwei/guide/main-star/index.html",
+  "ziwei/guide/birth-time/index.html",
 ];
 const ROUTES_WITHOUT_ADS = new Set([
   "/",

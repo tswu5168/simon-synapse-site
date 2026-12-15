@@ -1,0 +1,374 @@
+---
+import AdSlot from "../components/AdSlot.astro";
+import { isAdEligible } from "../config/site";
+import { ZIWEI_GUIDES } from "../config/ziwei-guides";
+import { articleJsonLd } from "../lib/seo";
+import BaseLayout from "./BaseLayout.astro";
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+const guide = ZIWEI_GUIDES.find((g) => g.slug === slug)!;
+const pathname = `/ziwei/guide/${slug}`;
+const adsEligible = isAdEligible(pathname);
+const inlineSlot = import.meta.env.PUBLIC_AD_SLOT_INLINE ?? "";
+const endSlot = import.meta.env.PUBLIC_AD_SLOT_END ?? "";
+const others = ZIWEI_GUIDES.filter((g) => g.slug !== slug);
+const fmt = (d: string) => {
+  const [y, m, day] = d.split("-").map(Number);
+  return `${y} 年 ${m} 月 ${day} 日`;
+};
+const jsonLd = {
+  ...articleJsonLd({
+    title: guide.title,
+    description: guide.description,
+    pathname,
+    publishedAt: new Date(`${guide.publishedAt}T00:00:00+08:00`),
+    updatedAt: new Date(`${guide.updatedAt}T00:00:00+08:00`),
+    image: "/images/og/simon-synapse-default.png",
+  }),
+};
+---
+
+<BaseLayout
+  title={`${guide.title}｜天紀紫微斗數`}
+  description={guide.description}
+  canonicalPath={pathname}
+  jsonLd={jsonLd}
+  loadAds={adsEligible}
+>
+  <article class="g-shell">
+    <header class="g-head">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="麵包屑">
+          <ol>
+            <li><a href="/">首頁</a></li>
+            <li><a href="/ziwei/guide">紫微斗數教學</a></li>
+            <li aria-current="page">{guide.short}</li>
+          </ol>
+        </nav>
+        <div class="g-head-grid">
+          <div>
+            <p class="eyebrow">紫微斗數教學</p>
+            <h1>{guide.title}</h1>
+            <p class="lead">{guide.description}</p>
+          </div>
+          <dl class="g-meta">
+            <div><dt>作者</dt><dd>賽腦耶</dd></div>
+            <div><dt>更新</dt><dd><time datetime={guide.updatedAt}>{fmt(guide.updatedAt)}</time></dd></div>
+            <div><dt>排盤引擎</dt><dd>iztro（開源）</dd></div>
+          </dl>
+        </div>
+      </div>
+    </header>
+
+    <div class="container g-grid">
+      <div class="g-main">
+        <slot name="tool" />
+        <AdSlot slot={inlineSlot} pathname={pathname} />
+        <div class="g-body">
+          <slot />
+        </div>
+        <AdSlot slot={endSlot} pathname={pathname} />
+        <aside class="g-cta" aria-label="免費排盤">
+          <h2>排出你的完整命盤</h2>
+          <p>十二宮、主星亮度、四化、格局判定、大限到流日，全部免費，也可以用 AI 解盤。</p>
+          <a class="button primary" href="/ziwei/">開始免費排盤</a>
+        </aside>
+        <aside class="g-disclaimer" aria-label="內容聲明">
+          <strong>內容聲明</strong>
+          <p>紫微斗數是傳統文化與自我覺察的參考工具，本頁內容僅供參考，不構成醫療、法律或投資建議。本站與倪海厦先生、漢唐中醫及其相關單位無任何關係。</p>
+        </aside>
+      </div>
+
+      <aside class="g-side" aria-label="本頁導覽">
+        <div class="g-side-inner">
+          <nav class="g-toc" aria-labelledby="g-toc-h" hidden>
+            <p class="g-side-title" id="g-toc-h">本頁目錄</p>
+            <ol id="g-toc-list"></ol>
+          </nav>
+          <div class="g-side-block">
+            <p class="g-side-title">免費排盤</p>
+            <a href="/ziwei/">天紀紫微斗數排盤工具</a>
+            <a href="/ziwei/guide">所有紫微斗數教學</a>
+          </div>
+          {
+            others.length > 0 && (
+              <nav class="g-side-block" aria-label="其他教學">
+                <p class="g-side-title">其他教學</p>
+                {others.map((g) => (
+                  <a href={`/ziwei/guide/${g.slug}`}>{g.short}</a>
+                ))}
+              </nav>
+            )
+          }
+        </div>
+      </aside>
+    </div>
+  </article>
+
+  <script is:inline>
+    {
+      const list = document.getElementById("g-toc-list");
+      const toc = list && list.closest(".g-toc");
+      const heads = [...document.querySelectorAll(".g-body h2")];
+      if (list && toc && heads.length > 1) {
+        heads.forEach((h, i) => {
+          if (!h.id) h.id = "s" + (i + 1);
+          const li = document.createElement("li");
+          const a = document.createElement("a");
+          a.href = "#" + h.id;
+          a.textContent = h.textContent;
+          li.appendChild(a);
+          list.appendChild(li);
+        });
+        toc.hidden = false;
+      }
+    }
+  </script>
+</BaseLayout>
+
+<style>
+  .g-shell {
+    padding-block-end: clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  .g-head {
+    border-bottom: 1px solid var(--border);
+    background: var(--band);
+  }
+
+  .breadcrumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.75rem;
+    margin: 0;
+    padding: 1rem 0 0;
+    list-style: none;
+    color: var(--text-muted);
+    font-size: 0.85em;
+  }
+
+  .breadcrumbs li:not(:last-child)::after {
+    margin-inline-start: 0.75rem;
+    content: "/";
+  }
+
+  .g-head-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: clamp(1.25rem, 3vw, 3rem);
+    align-items: end;
+    padding-block: clamp(1.5rem, 4vw, 3rem);
+  }
+
+  .g-head h1 {
+    margin-block: 0.25rem 0.75rem;
+    font-size: clamp(1.9rem, 1.1rem + 3vw, 3.4rem);
+  }
+
+  .lead {
+    max-width: 40em;
+    margin: 0;
+    color: var(--text-muted);
+    font-size: clamp(1.02rem, 0.95rem + 0.35vw, 1.2rem);
+  }
+
+  .g-meta {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    border-radius: var(--radius-lg);
+    padding: clamp(1rem, 2.5vw, 1.5rem);
+    background: #fff;
+  }
+
+  .g-meta div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .g-meta dt {
+    color: var(--text-muted);
+  }
+
+  .g-meta dd {
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .g-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 46rem) minmax(14rem, 1fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    padding-block-start: clamp(1.5rem, 4vw, 3rem);
+  }
+
+  .g-main {
+    min-width: 0;
+  }
+
+  .g-body {
+    font-size: 1.02em;
+  }
+
+  .g-body :global(h2) {
+    margin-block-start: 2.5rem;
+    font-size: clamp(1.4rem, 1.1rem + 1.2vw, 1.85rem);
+    scroll-margin-top: 1rem;
+  }
+
+  .g-body > :global(:first-child) {
+    margin-block-start: 0;
+  }
+
+  .g-body :global(h3) {
+    margin-block-start: 1.75rem;
+    font-size: clamp(1.15rem, 1rem + 0.6vw, 1.35rem);
+  }
+
+  .g-body :global(.tbl) {
+    overflow-x: auto;
+    margin-block: 1rem 1.5rem;
+  }
+
+  .g-body :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95em;
+  }
+
+  .g-body :global(th),
+  .g-body :global(td) {
+    border-bottom: 1px solid var(--border);
+    padding: 0.55rem 0.6rem;
+    text-align: start;
+    vertical-align: top;
+  }
+
+  .g-body :global(thead th) {
+    border-bottom: 2px solid var(--text);
+    white-space: nowrap;
+  }
+
+  .g-body :global(th[scope="row"]) {
+    white-space: nowrap;
+  }
+
+  .g-body :global(.tip) {
+    border-inline-start: 4px solid var(--cyan);
+    border-radius: 4px;
+    padding: 0.9rem 1.1rem;
+    background: var(--band);
+  }
+
+  .g-body :global(.tip p:last-child) {
+    margin-block-end: 0;
+  }
+
+  .g-cta {
+    display: grid;
+    gap: 0.6rem;
+    margin-block-start: 3rem;
+    border-radius: var(--radius-lg);
+    padding: clamp(1.25rem, 3vw, 2rem);
+    color: #fff;
+    background: var(--cyan);
+  }
+
+  .g-cta h2 {
+    margin: 0;
+    color: #fff;
+    font-size: clamp(1.35rem, 1.1rem + 1vw, 1.75rem);
+  }
+
+  .g-cta p {
+    margin: 0;
+  }
+
+  .g-cta .button {
+    justify-self: start;
+    border-color: #fff;
+    color: var(--cyan);
+    background: #fff;
+  }
+
+  .g-disclaimer {
+    margin-block-start: 1.5rem;
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+    color: var(--text-muted);
+    background: var(--band);
+  }
+
+  .g-disclaimer strong {
+    color: var(--text);
+  }
+
+  .g-disclaimer p {
+    margin-block-end: 0;
+  }
+
+  .g-side-inner {
+    position: sticky;
+    top: 1.5rem;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .g-side-title {
+    margin: 0 0 0.5rem;
+    font-weight: 900;
+  }
+
+  .g-toc :global(ol) {
+    display: grid;
+    gap: 0.15rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-inline-start: 2px solid var(--border);
+  }
+
+  .g-toc :global(a) {
+    display: block;
+    padding: 0.35rem 0 0.35rem 0.85rem;
+    color: var(--text-muted);
+    font-size: 0.92em;
+    line-height: 1.45;
+    text-decoration: none;
+  }
+
+  .g-toc :global(a:hover) {
+    color: var(--cyan);
+  }
+
+  .g-side-block {
+    display: grid;
+    gap: 0.1rem;
+    border-radius: var(--radius-md);
+    padding: 1rem;
+    background: var(--band);
+  }
+
+  .g-side-block a {
+    display: flex;
+    align-items: center;
+    min-height: 2.5rem;
+    font-weight: 700;
+  }
+
+  @media (max-width: 60rem) {
+    .g-head-grid,
+    .g-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .g-side-inner {
+      position: static;
+    }
+  }
+</style>

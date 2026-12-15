@@ -1,0 +1,199 @@
+---
+interface Props {
+  mode: "star" | "2027" | "time";
+  title: string;
+  button: string;
+}
+const { mode, title, button } = Astro.props;
+const id = `zq-${mode}`;
+---
+
+<section class="zq" data-mode={mode} aria-labelledby={`${id}-h`}>
+  <h2 id={`${id}-h`} class="zq-h">{title}</h2>
+  <form class="zq-form" novalidate>
+    <label>年<input name="y" type="number" inputmode="numeric" min="1900" max="2100" value="1990" required /></label>
+    <label>月<input name="m" type="number" inputmode="numeric" min="1" max="12" value="6" required /></label>
+    <label>日<input name="d" type="number" inputmode="numeric" min="1" max="31" value="15" required /></label>
+    <label class="w2">出生時間<input name="tm" type="time" value="12:00" required /></label>
+    <label class="w2">出生地<select name="pl"></select></label>
+    <fieldset class="w2">
+      <legend>性別</legend>
+      <label class="rb"><input type="radio" name="g" value="男" checked />男</label>
+      <label class="rb"><input type="radio" name="g" value="女" />女</label>
+    </fieldset>
+    <button class="button primary" type="submit">{button}</button>
+  </form>
+  <p class="zq-note">日期請填國曆。出生證明上的時間直接填，夏令時間會自動扣除。資料只在你的瀏覽器計算。</p>
+  <div class="zq-out" tabindex="-1" aria-live="polite"></div>
+</section>
+
+<script is:inline src="/ziwei/quick.js" defer></script>
+
+<style>
+  .zq {
+    container-type: inline-size;
+    display: grid;
+    gap: 0.75rem;
+    margin-block: 0 2.5rem;
+    border-radius: var(--radius-lg);
+    padding: clamp(1rem, 3cqi, 1.75rem);
+    background: var(--band);
+  }
+
+  .zq-h {
+    margin: 0;
+    font-size: clamp(1.25rem, 1rem + 2cqi, 1.6rem);
+  }
+
+  .zq-form {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.6rem;
+    align-items: end;
+  }
+
+  .zq-form label,
+  .zq-form fieldset {
+    display: grid;
+    gap: 0.2rem;
+    grid-column: span 2;
+    margin: 0;
+    border: 0;
+    padding: 0;
+    color: var(--text-muted);
+    font-size: 0.85em;
+  }
+
+  .zq-form fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1rem;
+    min-height: 2.75rem;
+  }
+
+  .zq-form legend {
+    float: left;
+    margin-inline-end: 0.5rem;
+  }
+
+  .zq-form .rb {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+    color: var(--text);
+    font-size: 1rem;
+  }
+
+  .zq-form .rb input {
+    width: 1.15rem;
+    height: 1.15rem;
+    accent-color: var(--cyan);
+  }
+
+  .zq-form input:not([type="radio"]),
+  .zq-form select {
+    min-height: 2.75rem;
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0 0.6rem;
+    background: #fff;
+    color: var(--text);
+    font: inherit;
+    font-size: 1rem;
+  }
+
+  .zq-form button {
+    grid-column: span 6;
+    justify-self: start;
+    min-height: 2.75rem;
+  }
+
+  .zq-note {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.85em;
+  }
+
+  .zq-out:empty {
+    display: none;
+  }
+
+  .zq-out {
+    display: grid;
+    gap: 0.6rem;
+    border-radius: var(--radius-md);
+    padding: clamp(0.85rem, 2.5cqi, 1.25rem);
+    background: #fff;
+  }
+
+  .zq-out :global(p) {
+    margin: 0;
+  }
+
+  .zq-out :global(.zq-big) {
+    font-size: 1.12em;
+  }
+
+  .zq-out :global(.zq-big b) {
+    color: var(--cyan);
+  }
+
+  .zq-out :global(.zq-err),
+  .zq-out :global(.zq-warn) {
+    color: #a3241c;
+    font-weight: 700;
+  }
+
+  .zq-out :global(.zq-sub) {
+    color: var(--text-muted);
+  }
+
+  .zq-out :global(.zq-traits) {
+    margin: 0;
+    padding-inline-start: 1.1em;
+  }
+
+  .zq-out :global(.zq-table) {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95em;
+  }
+
+  .zq-out :global(.zq-table th),
+  .zq-out :global(.zq-table td) {
+    border-bottom: 1px solid var(--border);
+    padding: 0.45rem 0.5rem;
+    text-align: start;
+  }
+
+  .zq-out :global(.zq-total td) {
+    font-weight: 900;
+  }
+
+  .zq-out :global(.zq-go) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-block-start: 0.25rem;
+  }
+
+  @container (max-width: 34rem) {
+    .zq-form label,
+    .zq-form fieldset {
+      grid-column: span 3;
+    }
+
+    .zq-form label:nth-child(-n + 3) {
+      grid-column: span 2;
+    }
+
+    .zq-form fieldset,
+    .zq-form button {
+      grid-column: span 6;
+    }
+  }
+</style>

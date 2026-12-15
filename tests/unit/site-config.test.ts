@@ -16,6 +16,9 @@ describe("site configuration", () => {
   it("allows ads only on detail pages when enabled", () => {
     expect(isAdEligible("/insights/example", true)).toBe(true);
     expect(isAdEligible("/projects/example/", true)).toBe(true);
+    expect(isAdEligible("/ziwei/guide/main-star", true)).toBe(true);
+    expect(isAdEligible("/ziwei/guide", true)).toBe(false);
+    expect(isAdEligible("/ziwei", true)).toBe(false);
     expect(isAdEligible("/", true)).toBe(false);
     expect(isAdEligible("/privacy", true)).toBe(false);
     expect(isAdEligible("/insights/example", false)).toBe(false);

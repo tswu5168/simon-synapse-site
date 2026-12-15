@@ -1,0 +1,120 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { ZIWEI_GUIDES } from "../../../config/ziwei-guides";
+---
+
+<BaseLayout
+  title="紫微斗數教學：主星、流年、出生時間校正｜天紀紫微斗數"
+  description="白話的紫微斗數教學。每一篇回答一個問題，並內建免費小工具，輸入生日就能算出自己的答案，再連到完整排盤。"
+  canonicalPath="/ziwei/guide"
+  loadAds={false}
+>
+  <header class="h-head">
+    <div class="container h-grid">
+      <div>
+        <p class="eyebrow">天紀紫微斗數</p>
+        <h1>紫微斗數教學</h1>
+        <p class="lead">每一篇只回答一個問題，而且都內建小工具：輸入生日，就能算出你自己的答案。</p>
+      </div>
+      <a class="h-tool" href="/ziwei/">
+        <span class="h-tool-k">免費排盤工具</span>
+        <span class="h-tool-t">十二宮、格局判定、大限到流日、AI 解盤</span>
+      </a>
+    </div>
+  </header>
+  <div class="container h-list">
+    {
+      ZIWEI_GUIDES.map((g) => (
+        <a class="h-card" href={`/ziwei/guide/${g.slug}`}>
+          <h2>{g.title}</h2>
+          <p>{g.description}</p>
+        </a>
+      ))
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .h-head {
+    border-bottom: 1px solid var(--border);
+    background: var(--band);
+  }
+
+  .h-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: clamp(1.25rem, 3vw, 3rem);
+    align-items: end;
+    padding-block: clamp(1.75rem, 4.5vw, 3.25rem);
+  }
+
+  .h-head h1 {
+    margin-block: 0.25rem 0.75rem;
+    font-size: clamp(2rem, 1.2rem + 3.2vw, 3.75rem);
+  }
+
+  .lead {
+    max-width: 40em;
+    margin: 0;
+    color: var(--text-muted);
+    font-size: clamp(1.02rem, 0.95rem + 0.35vw, 1.2rem);
+  }
+
+  .h-tool {
+    display: grid;
+    gap: 0.35rem;
+    border-radius: var(--radius-lg);
+    padding: clamp(1.1rem, 2.5vw, 1.6rem);
+    color: #fff;
+    background: var(--cyan);
+    text-decoration: none;
+  }
+
+  .h-tool:hover {
+    background: var(--cyan-deep, #18248f);
+  }
+
+  .h-tool-k {
+    font-size: clamp(1.3rem, 1.1rem + 1vw, 1.7rem);
+    font-weight: 900;
+  }
+
+  .h-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: clamp(0.75rem, 2vw, 1.25rem);
+    padding-block: clamp(1.5rem, 4vw, 3rem) clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  .h-card {
+    container-type: inline-size;
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+    border-radius: var(--radius-lg);
+    padding: clamp(1.1rem, 4cqi, 1.6rem);
+    color: var(--text);
+    background: var(--band);
+    text-decoration: none;
+  }
+
+  .h-card:hover h2 {
+    color: var(--cyan);
+  }
+
+  .h-card h2 {
+    margin: 0;
+    font-size: clamp(1.15rem, 0.9rem + 4cqi, 1.5rem);
+  }
+
+  .h-card p {
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 60rem) {
+    .h-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

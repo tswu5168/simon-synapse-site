@@ -248,6 +248,7 @@ details pre{white-space:pre-wrap;font:13px/1.5 var(--sans);background:var(--zi3)
     </div>
 
     <div class="pane about" id="p-about" role="tabpanel" aria-labelledby="tb-about" hidden>
+      <div><h3>紫微斗數教學</h3><p>想先弄懂基本概念？<a href="/ziwei/guide">紫微斗數教學</a>有主星對照、2027 流年四化、出生時間校正等白話說明。</p></div>
       <div><h3>怎麼看命盤</h3><p>點任一宮位，該宮與它的對宮、兩個三合宮會一起標成淡紫，這就是三方四正。宮位裡的色塊是生年四化：綠為祿、橙為權、藍為科、紅為忌；白底黑框的「年忌」等是所選年份的流年四化。</p></div>
       <div><h3>排盤引擎</h3><p>曆法轉換、安星、四化與大限流年都由開源的 <a href="https://github.com/SylarLong/iztro">iztro</a>（MIT 授權）計算，與 Python 版 py-iztro 同源。</p></div>
       <div><h3>出生時間怎麼校正</h3><p>先依出生日期判斷台灣當年是否實施夏令時間（1946–1961、1974–1975、1979 年的部分月份），或 1937–1945 年的日本時間；是的話，出生證明上的時間要扣 1 小時。再依出生地經度與「均時差」換成真太陽時，最後才決定時辰。只知道時辰時，勾選「只知道時辰」即可，不做校正。</p></div>
@@ -798,6 +799,15 @@ function init(){
   initAds();
   tickCool();loadTurnstile();
   if(!window.iztro){$('#boardWrap').innerHTML='<p class="err">排盤引擎沒有載入，請確認網路連線後重新整理頁面。</p>';return}
+  // 從教學頁帶入的生辰（網址參數）
+  const qs=new URLSearchParams(location.search);
+  if(qs.get('y')&&qs.get('tm')){
+    const v={name:'',cal:'solar',y:+qs.get('y'),m:+qs.get('m'),d:+qs.get('d'),leap:false,t:6,tm:qs.get('tm'),pl:+(qs.get('pl')||2),noMin:false,dst:true,g:qs.get('g')==='女'?'女':'男'};
+    if(!validate(v)&&/^\d{2}:\d{2}$/.test(v.tm)&&PLACES[v.pl])store.set('zw_birth',JSON.stringify(v));
+    if(/^\d{4}-\d{2}-\d{2}$/.test(qs.get('ld')||''))store.set('zw_ld',qs.get('ld'));
+    if(['y','m','d'].includes(qs.get('lv')))store.set('zw_lv',qs.get('lv'));
+    if(qs.get('ld'))store.set('zw_tab','tb-luck');
+  }
   const saved=store.get('zw_birth');
   if(saved){try{const v=JSON.parse(saved);$('#nm').value=v.name||'';$('#y').value=v.y;$('#m').value=v.m;$('#d').value=v.d;$('#t').value=v.t;$('#leap').checked=!!v.leap;
     if(v.tm){$('#tm').value=v.tm;$('#noMin').checked=!!v.noMin;$('#dst').checked=v.dst!==false;if(v.pl!=null)$('#pl').value=v.pl}else{$('#noMin').checked=true}
