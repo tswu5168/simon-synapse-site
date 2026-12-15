@@ -164,6 +164,7 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr
 .out h3{font-size:18px;margin:14px 0 4px;color:var(--zi)}.out h3:first-child{margin-top:0}
 .out p{margin:0 0 8px}.out ul{margin:0 0 8px;padding-left:1.2em}
 .ph{color:var(--soft)}
+.ts:empty{display:none}.ts{min-height:0}
 .busy{display:flex;align-items:center;gap:10px;font-size:18px;color:var(--zi);font-family:var(--kai);margin-bottom:6px}
 .spin{width:20px;height:20px;border:3px solid var(--zi2);border-top-color:var(--zi);border-radius:50%;animation:sp 0.9s linear infinite;flex:none}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -194,13 +195,14 @@ details pre{white-space:pre-wrap;font:13px/1.5 var(--sans);background:var(--zi3)
 
     <div class="pane" id="p-ai" role="tabpanel" aria-labelledby="tb-ai" hidden>
       <div class="topics" id="topics" role="group" aria-label="解盤主題"></div>
+      <div id="ts" class="ts"></div>
       <div class="acts">
         <button class="go" type="button" id="run">開始解盤</button>
         <button type="button" id="stop" hidden>停止</button>
         <button type="button" id="copy">複製提示詞</button>
       </div>
       <p class="stat" id="stat" aria-live="polite"></p>
-      <article class="out" id="out"><p class="ph">選一個主題，按「開始解盤」。使用 OpenRouter 免費模型，每人每天 5 次，不需要 API Key。</p></article>
+      <article class="out" id="out"><p class="ph">選一個主題，按「開始解盤」。使用 OpenRouter 免費模型，不需要 API Key。每次查詢間隔 60 秒，每人每天 5 次。</p></article>
       <details><summary>送給 AI 的完整提示詞</summary><pre id="pv"></pre></details>
     </div>
 
@@ -400,12 +402,50 @@ function md(t){
 
 try{['zw_key','zw_model','zw_fb'].forEach(k=>localStorage.removeItem(k))}catch(e){}
 
-const IDLE_MS=45000; // 45 秒完全沒有任何回應就自動停止，避免畫面卡住
+const COOL=60; // 同一台裝置 60 秒內只能查 1 次（伺服器端也會依 IP 再擋一次）
+let coolT=null;
+function coolLeft(){let t=0;try{t=+localStorage.getItem('zw_next')||0}catch(e){}return Math.max(0,Math.ceil((t-Date.now())/1000))}
+function startCool(sec){try{localStorage.setItem('zw_next',String(Date.now()+sec*1000))}catch(e){}tickCool()}
+function tickCool(){
+  clearTimeout(coolT);
+  if(ctrl)return;
+  const left=coolLeft(),b=$('#run');
+  if(left>0){b.disabled=true;b.textContent=`請稍候 ${left} 秒`;coolT=setTimeout(tickCool,1000)}
+  else{b.disabled=false;b.textContent='開始解盤'}
+}
+const IDLE_MS=45000;
+// ---------- 裝置 ID 與 Turnstile 機器人驗證 ----------
+const TURNSTILE_SITEKEY=''; // Cloudflare Turnstile 的 Site Key（公開值）；留空代表不啟用
+function deviceId(){let d='';try{d=localStorage.getItem('zw_dev')||''}catch(e){}
+  if(!/^[a-z0-9-]{8,64}$/i.test(d)){d=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());try{localStorage.setItem('zw_dev',d)}catch(e){}}return d}
+let tsWidget=null,tsWait=null;
+function loadTurnstile(){
+  if(!TURNSTILE_SITEKEY||window.turnstile||document.getElementById('tsjs'))return;
+  const sc=document.createElement('script');sc.id='tsjs';sc.async=true;sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';document.head.appendChild(sc);
+}
+function turnstileToken(){
+  if(!TURNSTILE_SITEKEY)return Promise.resolve('');
+  return new Promise(res=>{
+    const t0=Date.now();
+    const go=()=>{
+      if(!window.turnstile){if(Date.now()-t0>10000)return res('');return setTimeout(go,200)}
+      const timer=setTimeout(()=>res(''),20000);
+      tsWait=tok=>{clearTimeout(timer);res(tok||'')};
+      try{
+        if(tsWidget===null){tsWidget=turnstile.render('#ts',{sitekey:TURNSTILE_SITEKEY,execution:'execute',appearance:'interaction-only',language:'zh-tw',
+          callback:t=>tsWait&&tsWait(t),'error-callback':()=>tsWait&&tsWait(''),'expired-callback':()=>{}})}
+        else turnstile.reset(tsWidget);
+        turnstile.execute(tsWidget);
+      }catch(e){clearTimeout(timer);res('')}
+    };go();
+  });
+} // 45 秒完全沒有任何回應就自動停止，避免畫面卡住
 function busy(note){
   $('#out').innerHTML=`<div class="busy" role="status"><span class="spin" aria-hidden="true"></span><b>AI查詢中...</b></div><p class="ph" id="busyNote">${esc(note)}</p>`;
 }
 async function run(){
   if(!A||ctrl)return;
+  if(coolLeft()>0){tickCool();return}
   const user=prompt();
   ctrl=new AbortController();
   const myCtrl=ctrl;let idle=null,timedOut=false;
@@ -413,11 +453,14 @@ async function run(){
   $('#run').disabled=true;$('#run').textContent='AI查詢中...';$('#stop').hidden=false;
   $('#stat').textContent='AI查詢中...';
   busy('正在連線…');
-  let txt='',used='',allFailed=0,cut=false;
+  let txt='',used='',allFailed=0,cut=false,fromCache=false;
   try{
     kick();
-    const r=await fetch('/api/ziwei-ai',{method:'POST',signal:myCtrl.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({user})});
-    if(!r.ok){let m='';try{m=(await r.json()).error?.message||''}catch(e){}const er=new Error(m||`伺服器回應 ${r.status}`);er.status=r.status;throw er}
+    const n0=$('#busyNote');if(n0&&TURNSTILE_SITEKEY)n0.textContent='正在確認不是機器人…';
+    const turnstile=await turnstileToken();
+    kick();
+    const r=await fetch('/api/ziwei-ai',{method:'POST',signal:myCtrl.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({user,device:deviceId(),turnstile})});
+    if(!r.ok){let je={};try{je=(await r.json()).error||{}}catch(e){}const er=new Error(je.message||`伺服器回應 ${r.status}`);er.status=r.status;er.type=je.type;er.retry=+je.retry_after||+r.headers.get('retry-after')||COOL;throw er}
     const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
     for(;;){
       const {done,value}=await rd.read();if(done)break;
@@ -430,9 +473,11 @@ async function run(){
         let j;try{j=JSON.parse(d)}catch(e){continue}
         const z=j.ziwei;
         if(z){
+          if(z.status==='trying'&&z.i===1)startCool(COOL); // 真的送出 AI 查詢才開始冷卻；讀快取不算
           if(z.status==='trying'&&!txt){const n=$('#busyNote');if(n)n.textContent=`正在使用第 ${z.i} / ${z.n} 個免費模型（${z.model}）`}
           else if(z.status==='all_failed')allFailed=z.n||1;
           else if(z.status==='interrupted')cut=true;
+          else if(z.status==='cached')fromCache=true;
           continue;
         }
         used=j.model||used;const c=j.choices?.[0]?.delta?.content;
@@ -441,15 +486,18 @@ async function run(){
     }
     if(allFailed&&!txt){allFailedUI(allFailed)}
     else if(!txt.trim()){$('#stat').textContent='';$('#out').innerHTML='<p style="color:var(--ji)">AI 沒有回傳內容。</p><p class="ph">請稍後再按一次「開始解盤」。</p>'}
-    else{$('#stat').textContent=`解盤完成，模型：${used}`;if(cut)$('#out').insertAdjacentHTML('beforeend','<p class="ph">（模型連線中斷，內容可能不完整。可以再按一次「開始解盤」。）</p>')}
+    else{$('#stat').textContent=fromCache?`解盤完成（同一張盤、同一主題的先前結果，不扣次數），模型：${used}`:`解盤完成，模型：${used}`;if(cut)$('#out').insertAdjacentHTML('beforeend','<p class="ph">（模型連線中斷，內容可能不完整。可以再按一次「開始解盤」。）</p>')}
   }catch(e){
     if(e.name==='AbortError'){
       if(timedOut){$('#stat').textContent='';$('#out').innerHTML=(txt?md(txt):'')+'<p style="color:var(--ji)">AI 太久沒有回應，已自動停止。</p><p class="ph">請稍後再試，或按「複製提示詞」貼到其他 AI。</p>'}
       else{$('#stat').textContent='已停止解盤。';if(!txt)$('#out').innerHTML='<p class="ph">已停止。按「開始解盤」可以重新開始。</p>'}
     }
+    else if(e.status===429&&e.type==='cooldown'){startCool(e.retry);$('#stat').textContent='';$('#out').innerHTML=`<p style="color:var(--ji)">查詢太頻繁了。</p><p class="ph">同一個來源 60 秒內只能查詢 1 次，請等 ${esc(e.retry)} 秒後再按「開始解盤」。</p>`}
+    else if(e.status===403&&e.type==='bot'){$('#stat').textContent='';$('#out').innerHTML='<p style="color:var(--ji)">沒有通過機器人驗證。</p><p class="ph">請重新整理頁面後再試一次。</p>'}
+    else if(e.status===429&&e.type==='global'){$('#stat').textContent='本站今天的免費額度已全部用完。';$('#out').innerHTML='<p style="color:var(--ji);font-weight:700">本站今天的免費 AI 解盤額度已全部用完。</p><p class="ph">明天即可恢復。排盤與運限仍可使用；也可以按「複製提示詞」貼到其他 AI。</p>';showQuota('global')}
     else if(e.status===429){$('#stat').textContent='今天的免費次數已用完。';$('#out').innerHTML='<p class="ph">今天的免費解盤次數已用完。排盤與運限仍可使用；也可以按「複製提示詞」貼到其他 AI。</p>';showQuota('ip')}
     else{$('#stat').textContent='';$('#out').innerHTML=(txt?md(txt):'')+`<p style="color:var(--ji)">解盤沒有完成：${esc(e.message)}</p><p class="ph">請稍後再試，或按「複製提示詞」貼到其他 AI。</p>`}
-  }finally{clearTimeout(idle);$('#run').disabled=false;$('#run').textContent='開始解盤';$('#stop').hidden=true;ctrl=null}
+  }finally{clearTimeout(idle);$('#stop').hidden=true;ctrl=null;tickCool()}
 }
 function allFailedUI(n){
   $('#stat').textContent='所有 model 額度用罄，暫時無法使用。';
@@ -538,7 +586,11 @@ document.querySelectorAll('[name=cal]').forEach(r=>r.addEventListener('change',(
 // ---------- quota popup ----------
 function showQuota(kind,n){
   const d=$('#quota');
-  if(kind==='all'){
+  if(kind==='global'){
+    $('#qT').textContent='本站今日免費額度已用完';
+    $('#qD').textContent='今天全站的免費 AI 解盤額度已全部用完，暫時無法使用進階功能。排盤、運限查詢仍可正常使用。';
+    $('#qS').textContent='明天即可恢復。也可以先複製提示詞，貼到其他 AI 對話框。';
+  }else if(kind==='all'){
     $('#qT').textContent='所有 model 額度用罄，暫時無法使用。';
     $('#qD').textContent=`已輪流嘗試 ${n||''} 個免費模型，目前都無法回應，AI 解盤暫時停用。排盤、運限查詢仍可正常使用。`;
     $('#qS').textContent='免費額度重置後即可恢復，請稍後或明天再試。也可以先複製提示詞，貼到其他 AI 對話框。';
@@ -560,6 +612,7 @@ $('#qCopy').addEventListener('click',async()=>{
 $('#quota').addEventListener('close',()=>{$('#qCopy').textContent='複製提示詞'});
 
 function init(){
+  tickCool();loadTurnstile();
   if(!window.iztro){$('#boardWrap').innerHTML='<p class="err">排盤引擎沒有載入，請確認網路連線後重新整理頁面。</p>';return}
   const saved=store.get('zw_birth');
   if(saved){try{const v=JSON.parse(saved);$('#nm').value=v.name||'';$('#y').value=v.y;$('#m').value=v.m;$('#d').value=v.d;$('#t').value=v.t;$('#leap').checked=!!v.leap;
