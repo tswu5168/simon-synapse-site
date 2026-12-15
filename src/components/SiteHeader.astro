@@ -140,6 +140,12 @@ import { SITE } from "../config/site";
   }
 
   @media (min-width: 64rem) {
+    /* 桌機版選單一律展開：關閉狀態的 <details> 會隱藏內容，這裡讓導覽列保持可見 */
+    .nav-menu::details-content {
+      content-visibility: visible;
+      block-size: auto;
+    }
+
     .nav-menu summary {
       position: absolute;
       width: 1px;

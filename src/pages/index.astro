@@ -1,6 +1,5 @@
 ---
 import { getCollection } from "astro:content";
-import HeroSignal from "../components/HeroSignal.astro";
 import InsightCard from "../components/InsightCard.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import { SITE } from "../config/site";
@@ -33,6 +32,10 @@ const latestInsights = insights
   .filter((entry) => !featuredInsights.some((featured) => featured.id === entry.id))
   .slice(0, 3);
 const coreProjects = selectEntriesInOrder(projects, CORE_PROJECT_IDS);
+
+const slugOf = (id: string) => id.replace(/\.(md|mdx)$/, "");
+const dateLabel = (date: Date) =>
+  new Intl.DateTimeFormat("zh-TW", { month: "numeric", day: "numeric" }).format(date);
 ---
 
 <BaseLayout
@@ -40,124 +43,687 @@ const coreProjects = selectEntriesInOrder(projects, CORE_PROJECT_IDS);
   description={SITE.description}
   canonicalPath="/"
   jsonLd={profileJsonLd()}
+  bodyClass="home"
 >
-  <HeroSignal />
-
-  <section class="content-section container" aria-labelledby="featured-heading">
-    <div class="section-heading">
-      <h2 id="featured-heading">焦點觀點</h2>
-      <a href="/insights">瀏覽全部文章</a>
-    </div>
-    {
-      featuredInsights.length > 0 ? (
-        <div class="card-grid">
-          {featuredInsights.map((entry) => <InsightCard entry={entry} />)}
+  <section class="h-hero" aria-labelledby="hero-title">
+    <div class="h-wrap h-hero-grid">
+      <div class="h-hero-copy">
+        <p class="h-kicker">賽腦耶的 AI 實作工作室</p>
+        <h1 id="hero-title">{SITE.tagline}</h1>
+        <p class="h-lead">
+          把個人發想做成真的能用的工具，再把過程寫成可以查證的文章。每一件作品都標明狀態、來源與限制。
+        </p>
+        <div class="h-actions" aria-label="內容入口">
+          <a class="h-btn h-btn-solid" href="/insights">探索文章</a>
+          <a class="h-btn" href="/projects">查看作品</a>
         </div>
-      ) : (
-        <p class="empty-state">焦點文章正在進行人工編輯審查，通過後會在這裡發布。</p>
-      )
-    }
+        <dl class="h-stats">
+          <div><dt>上線作品</dt><dd>{projects.length}</dd></div>
+          <div><dt>公開文章</dt><dd>{insights.length}</dd></div>
+          <div><dt>內容作者</dt><dd>{SITE.author}</dd></div>
+        </dl>
+      </div>
+
+      <nav class="h-index" aria-label="作品索引">
+        <p class="h-index-title">作品索引</p>
+        <ul>
+          {
+            coreProjects.map((entry) => (
+              <li>
+                <a href={`/projects/${slugOf(entry.id)}`}>
+                  <span class="h-index-name">{entry.data.title.split("：")[0]}</span>
+                  <span class="h-index-meta">
+                    {entry.data.category}，{entry.data.status}
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <a class="h-index-all" href="/projects">全部作品</a>
+      </nav>
+    </div>
   </section>
 
-  <section class="content-section container" aria-labelledby="latest-heading">
-    <div class="section-heading">
-      <h2 id="latest-heading">最新訊號</h2>
-    </div>
-    {
-      latestInsights.length > 0 ? (
-        <div class="card-grid">
-          {latestInsights.map((entry) => <InsightCard entry={entry} />)}
+  <div class="h-band">
+    <div class="h-wrap h-reading">
+      <section class="h-featured" aria-labelledby="featured-heading">
+        <div class="h-head">
+          <h2 id="featured-heading">焦點觀點</h2>
+          <a href="/insights">瀏覽全部文章</a>
         </div>
-      ) : (
-        <p class="empty-state">最新文章尚在整理證據與來源，本站不以空泛內容填補版面。</p>
-      )
-    }
-  </section>
+        {
+          featuredInsights.length > 0 ? (
+            <div class="h-featured-grid">
+              {featuredInsights.map((entry) => <InsightCard entry={entry} />)}
+            </div>
+          ) : (
+            <p class="h-empty">焦點文章正在進行人工編輯審查，通過後會在這裡發布。</p>
+          )
+        }
+      </section>
 
-  <section class="content-section container" aria-labelledby="projects-heading">
-    <div class="section-heading">
+      <section class="h-latest" aria-labelledby="latest-heading">
+        <div class="h-head">
+          <h2 id="latest-heading">最新訊號</h2>
+        </div>
+        {
+          latestInsights.length > 0 ? (
+            <ol class="h-latest-list">
+              {latestInsights.map((entry) => (
+                <li>
+                  <a href={`/insights/${slugOf(entry.id)}`}>
+                    <span class="h-latest-meta">
+                      <time datetime={entry.data.publishedAt.toISOString()}>
+                        {dateLabel(entry.data.publishedAt)}
+                      </time>
+                      {" "}{entry.data.category}
+                    </span>
+                    <h3>{entry.data.title}</h3>
+                    <span class="h-latest-desc">{entry.data.description}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p class="h-empty">最新文章尚在整理證據與來源，本站不以空泛內容填補版面。</p>
+          )
+        }
+      </section>
+    </div>
+  </div>
+
+  <section class="h-wrap h-projects" aria-labelledby="projects-heading">
+    <div class="h-head">
       <h2 id="projects-heading">作品實證</h2>
       <a href="/projects">瀏覽全部作品</a>
     </div>
     {
       coreProjects.length > 0 ? (
-        <div class="card-grid">
+        <div class="h-project-grid">
           {coreProjects.map((entry) => <ProjectCard entry={entry} />)}
         </div>
       ) : (
-        <p class="empty-state">作品案例正在補齊方法、限制與可查證來源後再公開。</p>
+        <p class="h-empty">作品案例正在補齊方法、限制與可查證來源後再公開。</p>
       )
     }
   </section>
 
-  <section class="content-section container split-panel" aria-labelledby="author-heading">
-    <div>
-      <p class="eyebrow">Human review required</p>
-      <h2 id="author-heading">關於賽腦耶</h2>
-    </div>
-    <div>
-      <p>
-        賽腦耶以個人觀點提出問題，運用 AI 協助研究與實作，最後由本人查核、修訂與決定是否發布。
-      </p>
-      <a class="button" href="/about">了解創作方法</a>
-    </div>
-  </section>
+  <div class="h-close">
+    <div class="h-wrap h-close-grid">
+      <section aria-labelledby="author-heading">
+        <h2 id="author-heading">關於賽腦耶</h2>
+        <p>
+          賽腦耶以個人觀點提出問題，運用 AI 協助研究與實作，最後由本人查核、修訂與決定是否發布。
+        </p>
+        <a class="h-btn h-btn-light" href="/about">了解創作方法</a>
+      </section>
 
-  <section class="content-section container" aria-labelledby="topics-heading">
-    <div class="section-heading">
-      <h2 id="topics-heading">探索主題</h2>
+      <section aria-labelledby="topics-heading">
+        <h2 id="topics-heading">探索主題</h2>
+        <nav class="h-topics" aria-label="主題入口">
+          <a href="/insights">AI 工具</a>
+          <a href="/insights">資料研究</a>
+          <a href="/insights">實作教學</a>
+          <a href="/insights">數位資產</a>
+          <a href="/projects">作品紀錄</a>
+        </nav>
+        <p class="h-disclaimer">{SITE.disclaimer}</p>
+      </section>
     </div>
-    <nav class="topic-links" aria-label="主題入口">
-      <a href="/insights">AI 工具</a>
-      <a href="/insights">資料研究</a>
-      <a href="/insights">實作教學</a>
-      <a href="/insights">數位資產</a>
-      <a href="/projects">作品紀錄</a>
-    </nav>
-    <p class="site-disclaimer">{SITE.disclaimer}</p>
-  </section>
+  </div>
 </BaseLayout>
 
-<style>
-  .split-panel {
+<style is:global>
+  /* ===== 首頁專用：白底墨字、深鈷藍單一重點色。只作用在 body.home ===== */
+  body.home {
+    --ink: #15151c;
+    --ink-soft: #55566a;
+    --paper: #ffffff;
+    --band: #f2f2f5;
+    --rule: #dcdce3;
+    --cobalt: #2335c9;
+    --cobalt-deep: #18248f;
+    --text: var(--ink);
+    --text-muted: var(--ink-soft);
+    --focus: #f2b705;
+
+    color-scheme: light;
+    color: var(--ink);
+    background: var(--paper);
+    font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+    font-size: clamp(1rem, 0.94rem + 0.3vw, 1.125rem);
+    line-height: 1.7;
+  }
+
+  body.home::before {
+    display: none;
+  }
+
+  body.home main {
+    min-height: 0;
+  }
+
+  body.home a {
+    color: var(--cobalt);
+  }
+
+  body.home a:hover {
+    color: var(--cobalt-deep);
+  }
+
+  body.home a:focus-visible,
+  body.home button:focus-visible,
+  body.home summary:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  body.home h1,
+  body.home h2,
+  body.home h3 {
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+
+  body.home h2 {
+    margin: 0;
+    font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
+    font-weight: 900;
+    line-height: 1.15;
+  }
+
+  .h-wrap {
+    width: min(100% - clamp(2rem, 5vw, 5rem), 80rem);
+    margin-inline: auto;
+  }
+
+  .h-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-block-end: clamp(1rem, 2vw, 1.5rem);
+  }
+
+  .h-head a {
+    font-weight: 700;
+  }
+
+  .h-empty {
+    margin: 0;
+    padding: 1.25rem;
+    border-radius: 10px;
+    color: var(--ink-soft);
+    background: var(--band);
+  }
+
+  .h-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding: 0.5rem 1.4rem;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    color: var(--ink) !important;
+    background: var(--paper);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .h-btn:hover {
+    background: var(--band);
+  }
+
+  .h-btn-solid {
+    border-color: var(--cobalt);
+    color: #fff !important;
+    background: var(--cobalt);
+  }
+
+  .h-btn-solid:hover {
+    border-color: var(--cobalt-deep);
+    background: var(--cobalt-deep);
+  }
+
+  .h-btn-light {
+    border-color: #fff;
+    color: var(--cobalt-deep) !important;
+    background: #fff;
+  }
+
+  .h-btn-light:hover {
+    background: #e6e8ff;
+  }
+
+  /* ----- 頁首、頁尾（首頁版） ----- */
+  body.home .site-header {
+    border-bottom: 1px solid var(--rule);
+    background: var(--paper);
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  body.home .site-header .brand {
+    color: var(--ink);
+  }
+
+  body.home .site-header .brand svg {
+    filter: none;
+  }
+
+  body.home .site-header .brand svg circle:not([fill="none"]) {
+    fill: var(--cobalt);
+  }
+
+  body.home .site-header .brand svg circle[fill="none"] {
+    stroke: var(--ink);
+  }
+
+  body.home .site-header .brand svg path {
+    stroke: var(--ink);
+  }
+
+  body.home .site-header summary {
+    border-color: var(--ink);
+    color: var(--ink);
+    background: var(--paper);
+  }
+
+  body.home .site-header nav {
+    border-color: var(--rule);
+    background: var(--paper);
+    box-shadow: 0 0.75rem 1.5rem rgb(21 21 28 / 12%);
+  }
+
+  body.home .site-header nav a {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  body.home .site-header nav a:hover {
+    color: var(--cobalt);
+    background: var(--band);
+  }
+
+  body.home .site-footer {
+    margin-block-start: 0;
+    border-top: 0;
+    color: #d9dbea;
+    background: var(--ink);
+  }
+
+  body.home .site-footer a,
+  body.home .site-footer button {
+    color: #fff;
+  }
+
+  body.home .site-footer p {
+    color: #c3c5d6;
+  }
+
+  body.home .site-footer .footer-brand {
+    color: #fff;
+  }
+
+  /* ----- 第一屏 ----- */
+  .h-hero {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .h-hero-grid {
     display: grid;
-    gap: 1.5rem;
-    border-block: 1px solid var(--border);
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: stretch;
+    min-height: min(46rem, calc(100dvh - var(--header-height)));
+    padding-block: clamp(2rem, 5vw, 4rem);
   }
 
-  .split-panel p {
-    color: var(--text-muted);
+  .h-hero-copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
 
-  .topic-links {
+  .h-kicker {
+    margin: 0 0 1rem;
+    color: var(--cobalt);
+    font-weight: 700;
+  }
+
+  body.home .h-hero h1 {
+    margin: 0 0 1.25rem;
+    font-size: clamp(2.4rem, 1.2rem + 5.2vw, 5.4rem);
+    font-weight: 900;
+    line-height: 1.04;
+    letter-spacing: -0.04em;
+  }
+
+  .h-lead {
+    max-width: 34em;
+    margin: 0 0 1.75rem;
+    color: var(--ink-soft);
+    font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.25rem);
+  }
+
+  .h-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.75rem;
   }
 
-  .topic-links a {
-    display: inline-flex;
-    min-height: 3rem;
-    align-items: center;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 0.4rem 1rem;
-    color: var(--text);
-    background: var(--surface-glass);
+  .h-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: clamp(1.75rem, 4vw, 3rem) 0 0;
+    border-top: 2px solid var(--ink);
+  }
+
+  .h-stats div {
+    padding: 0.75rem 0.75rem 0 0;
+  }
+
+  .h-stats div + div {
+    padding-inline-start: 0.75rem;
+    border-inline-start: 1px solid var(--rule);
+  }
+
+  .h-stats dt {
+    color: var(--ink-soft);
+    font-size: 0.85rem;
+  }
+
+  .h-stats dd {
+    margin: 0;
+    font-size: clamp(1.4rem, 1rem + 1.6vw, 2.25rem);
+    font-weight: 900;
+    line-height: 1.2;
+  }
+
+  .h-index {
+    display: flex;
+    flex-direction: column;
+    border-radius: 14px;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    color: #fff;
+    background: var(--cobalt);
+  }
+
+  .h-index-title {
+    margin: 0 0 0.5rem;
+    font-size: clamp(1.25rem, 1rem + 1vw, 1.6rem);
+    font-weight: 900;
+  }
+
+  .h-index ul {
+    flex: 1;
+    display: grid;
+    grid-auto-rows: 1fr;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .h-index li {
+    border-top: 1px solid rgb(255 255 255 / 28%);
+  }
+
+  body.home .h-index a {
+    color: #fff;
     text-decoration: none;
   }
 
-  .site-disclaimer {
-    max-width: var(--reading-width);
-    margin-block-start: 2rem;
-    color: var(--text-muted);
-    font-size: 0.9em;
+  .h-index li a {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.15rem 1rem;
+    height: 100%;
+    min-height: 3rem;
+    padding-block: 0.6rem;
   }
 
-  @media (min-width: 56rem) {
-    .split-panel {
-      grid-template-columns: 0.85fr 1.15fr;
-      gap: 3rem;
+  .h-index li a:hover .h-index-name {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .h-index-name {
+    font-size: clamp(1rem, 0.9rem + 0.5vw, 1.2rem);
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .h-index-meta {
+    color: #d5daff;
+    font-size: 0.85rem;
+  }
+
+  body.home .h-index .h-index-all {
+    align-self: flex-start;
+    margin-top: 0.75rem;
+    border-bottom: 2px solid #fff;
+    font-weight: 700;
+  }
+
+  /* ----- 文章帶：焦點＋最新 ----- */
+  .h-band {
+    background: var(--band);
+  }
+
+  .h-reading {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 3vw, 3rem);
+    padding-block: clamp(2rem, 5vw, 4rem);
+  }
+
+  .h-featured-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1rem;
+  }
+
+  .h-latest {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .h-latest-list {
+    flex: 1;
+    display: grid;
+    grid-auto-rows: 1fr;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .h-latest-list a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    height: 100%;
+    padding: 1rem 1.1rem;
+    border-radius: 10px;
+    color: var(--ink);
+    background: var(--paper);
+    text-decoration: none;
+    container-type: inline-size;
+  }
+
+  .h-latest-list a:hover h3 {
+    color: var(--cobalt);
+  }
+
+  .h-latest-meta {
+    color: var(--ink-soft);
+    font-size: 0.85rem;
+  }
+
+  body.home .h-latest-list h3 {
+    margin: 0;
+    font-size: clamp(1rem, 0.85rem + 3cqi, 1.2rem);
+    line-height: 1.4;
+  }
+
+  .h-latest-desc {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--ink-soft);
+    font-size: 0.92rem;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  /* ----- 卡片（文章、作品共用元件，在首頁改為平面樣式） ----- */
+  body.home .content-card {
+    border: 0;
+    border-radius: 12px;
+    padding: clamp(1.1rem, 2.5vw, 1.6rem);
+    background: var(--paper);
+    box-shadow: none;
+    container-type: inline-size;
+  }
+
+  body.home .h-projects .content-card {
+    background: var(--band);
+  }
+
+  body.home .content-card .card-meta {
+    color: var(--cobalt);
+    font-weight: 700;
+  }
+
+  body.home .content-card .status,
+  body.home .content-card time {
+    color: var(--ink-soft);
+    font-weight: 400;
+  }
+
+  body.home .content-card h3 {
+    margin-block: 0.75rem 0.5rem;
+    font-size: clamp(1.1rem, 0.9rem + 4cqi, 1.5rem);
+    font-weight: 900;
+    line-height: 1.3;
+  }
+
+  body.home .content-card p {
+    color: var(--ink-soft);
+    font-size: clamp(0.92rem, 0.85rem + 1cqi, 1rem);
+  }
+
+  body.home .content-card .tag-list li {
+    border: 0;
+    border-radius: 6px;
+    color: var(--ink);
+    background: rgb(35 53 201 / 9%);
+  }
+
+  body.home .content-card .card-actions a,
+  body.home .content-card .card-link {
+    color: var(--cobalt);
+    font-weight: 700;
+  }
+
+  /* ----- 作品 ----- */
+  .h-projects {
+    padding-block: clamp(2rem, 5vw, 4rem);
+  }
+
+  .h-project-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 1rem;
+  }
+
+  @media (min-width: 64rem) {
+    .h-project-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* ----- 收尾帶：關於＋主題 ----- */
+  .h-close {
+    color: #fff;
+    background: var(--cobalt-deep);
+  }
+
+  .h-close-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: clamp(1.5rem, 4vw, 4rem);
+    padding-block: clamp(2rem, 5vw, 3.5rem);
+  }
+
+  body.home .h-close h2 {
+    margin-block-end: 0.75rem;
+    color: #fff;
+  }
+
+  .h-close p {
+    color: #dde0ff;
+  }
+
+  .h-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-block-end: 1rem;
+  }
+
+  body.home .h-topics a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.35rem 1rem;
+    border: 1px solid rgb(255 255 255 / 55%);
+    border-radius: 8px;
+    color: #fff;
+    text-decoration: none;
+  }
+
+  body.home .h-topics a:hover {
+    color: var(--cobalt-deep);
+    background: #fff;
+  }
+
+  .h-disclaimer {
+    margin: 0;
+    font-size: 0.85rem;
+  }
+
+  /* ----- 窄螢幕 ----- */
+  @media (max-width: 56rem) {
+    .h-hero-grid,
+    .h-reading {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .h-hero-grid {
+      min-height: 0;
+    }
+
+    .h-latest-list,
+    .h-index ul {
+      grid-auto-rows: auto;
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .h-stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .h-stats div:last-child {
+      grid-column: 1 / -1;
+      padding-inline-start: 0;
+      border-inline-start: 0;
+      border-top: 1px solid var(--rule);
     }
   }
 </style>
