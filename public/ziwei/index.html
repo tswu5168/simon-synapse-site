@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>天紀紫微斗數</title>
+<meta name="claude:search" content="開源紫微斗數排盤網站：在上方工具列輸入生辰，即時排出十二宮命盤，含主星亮度、生年四化、大限與流年。點宮位可看三方四正；右側分頁可查運限，或依性格、事業財運、感情、流年四個主題用 OpenRouter 的 Qwen 模型做 AI 解盤、複製提示詞。白底墨字、深紫與四化色標的命盤工具介面。">
+<link rel="canonical" href="https://simonsynapse.net/ziwei/">
+<meta name="description" content="開源紫微斗數排盤與 AI 解盤。以《天紀》課程的紫微取向撰寫解盤提示詞，排盤引擎採用 iztro。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#1c1826;--soft:#5d5668;--line:#ddd6e6;--zi:#4b2a7b;--zi2:#efe8f7;--zi3:#f7f4fb;--lu:#17835a;--quan:#b86a00;--ke:#2463b0;--ji:#c8302a;--kai:"LXGW WenKai TC","Kaiti TC","BiauKai","DFKai-SB",serif;--sans:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip;display:flex;flex-direction:column}
+button,input,select{font:inherit;font-size:16px;color:var(--ink)}
+button{cursor:pointer;min-height:44px;border-radius:8px;border:1px solid var(--line);background:#fff;padding:0 14px}
+button:hover{border-color:var(--zi)}
+:focus-visible{outline:3px solid var(--zi);outline-offset:2px}
+html [hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{border-bottom:1px solid var(--line);background:var(--zi3)}
+form.birth{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 10px;padding:10px clamp(10px,2vw,24px)}
+.brand{font-family:var(--kai);font-weight:700;font-size:clamp(22px,2.4vw,28px);color:var(--zi);margin:0 12px 4px 0;line-height:1;white-space:nowrap;flex:0 0 auto}
+.f{display:grid;gap:2px;font-size:13px;color:var(--soft);flex:1 1 90px}
+.f.w2{flex:2 1 150px}.f.sm{flex:1 1 64px}
+.f input,.f select{min-height:44px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:0 8px;width:100%}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;min-height:44px}
+.seg label{flex:1;display:grid;place-items:center;position:relative;cursor:pointer;color:var(--ink);font-size:15px;padding:0 10px;white-space:nowrap}
+.seg label+label{border-left:1px solid var(--line)}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.seg label:has(input:checked){background:var(--zi);color:#fff}
+.seg label:has(input:focus-visible){outline:3px solid var(--zi);outline-offset:-3px}
+.chk{display:flex;align-items:center;gap:6px;min-height:44px;font-size:14px;flex:0 0 auto}
+.chk input{width:20px;height:20px;accent-color:var(--zi)}
+.go{background:var(--zi);border-color:var(--zi);color:#fff;font-weight:700;flex:0 0 auto;padding:0 22px}
+.go:hover{background:#3a1f61}
+.err{flex-basis:100%;margin:0;color:var(--ji);font-size:14px}
+.err:empty{display:none}
+@media(max-width:640px){
+  form.birth{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+  .brand{grid-column:1/-1}
+  .f,.f.w2{grid-column:span 3}.f.sm{grid-column:span 2}
+  .chk,.go{grid-column:span 3}.go{grid-column:1/-1}
+}
+</style>
+<header class="bar">
+  <form class="birth" id="f" novalidate>
+    <h1 class="brand">天紀紫微斗數</h1>
+    <label class="f w2">姓名（選填）<input id="nm" autocomplete="off" placeholder="王小明"></label>
+    <div class="f"><span id="calL">曆別</span><div class="seg" role="radiogroup" aria-labelledby="calL"><label><input type="radio" name="cal" value="solar" checked>國曆</label><label><input type="radio" name="cal" value="lunar">農曆</label></div></div>
+    <label class="f sm">年<input id="y" type="number" inputmode="numeric" min="1900" max="2100" value="1990"></label>
+    <label class="f sm">月<input id="m" type="number" inputmode="numeric" min="1" max="12" value="6"></label>
+    <label class="f sm">日<input id="d" type="number" inputmode="numeric" min="1" max="31" value="15"></label>
+    <label class="chk" id="leapWrap" hidden><input type="checkbox" id="leap">閏月</label>
+    <label class="f w2">時辰（23 點後選晚子）<select id="t"></select></label>
+    <div class="f"><span id="gL">性別</span><div class="seg" role="radiogroup" aria-labelledby="gL"><label><input type="radio" name="g" value="男" checked>男</label><label><input type="radio" name="g" value="女">女</label></div></div>
+    <button class="go" type="submit">排盤</button>
+    <p class="err" id="err" role="alert"></p>
+  </form>
+</header>
+
+<style>
+main{flex:1;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:0;align-items:stretch}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}}
+.chartCol{padding:clamp(8px,1.4vw,18px);container-type:inline-size;display:flex;flex-direction:column;gap:8px;border-right:1px solid var(--line)}
+@media(max-width:1000px){.chartCol{border-right:0;border-bottom:1px solid var(--line)}}
+.board{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(clamp(96px,19cqi,190px),1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.cell{background:#fff;padding:clamp(3px,.9cqi,9px);display:flex;flex-direction:column;gap:clamp(1px,.3cqi,3px);cursor:pointer;font-size:clamp(10px,1.65cqi,14px);line-height:1.3;overflow:hidden}
+.cell:hover{background:var(--zi3)}
+.cell.tri{background:var(--zi2)}
+.cell.sel{background:var(--zi2);box-shadow:inset 0 0 0 2px var(--zi)}
+.cell.fy{box-shadow:inset 0 0 0 2px var(--ji)}
+.cell.fd{box-shadow:inset 0 0 0 2px var(--ke)}
+.mj{display:flex;flex-wrap:wrap;gap:0 .5em}
+.st{font-family:var(--kai);font-weight:700;font-size:clamp(13px,2.5cqi,21px);color:var(--zi);line-height:1.15}
+.st small{font-family:var(--sans);font-weight:400;font-size:.6em;color:var(--soft);margin-left:1px}
+.mn{color:var(--ink)}
+.adj{color:var(--soft);font-size:.88em}
+.mu{display:inline-block;font-family:var(--sans);font-size:clamp(9px,1.3cqi,12px);font-weight:700;color:#fff;border-radius:3px;padding:0 .25em;margin-left:2px;vertical-align:.15em;line-height:1.45}
+.mu.祿{background:var(--lu)}.mu.權{background:var(--quan)}.mu.科{background:var(--ke)}.mu.忌{background:var(--ji)}
+.mu.flow{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.tags{display:flex;gap:3px;flex-wrap:wrap;font-size:clamp(9px,1.25cqi,12px)}
+.tag{border-radius:3px;padding:0 .3em;color:var(--soft);background:var(--zi3)}
+.tag.y{background:var(--ji);color:#fff}.tag.dc{background:var(--ke);color:#fff}.tag.b{background:var(--ink);color:#fff}
+.foot{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:4px}
+.pn{font-family:var(--kai);font-weight:700;font-size:clamp(13px,2.2cqi,18px);line-height:1}
+.pn.me{color:#fff;background:var(--zi);padding:2px 4px;border-radius:3px}
+.gz{color:var(--soft);text-align:right;font-size:.9em;line-height:1.2}
+.center{grid-column:2/4;grid-row:2/4;background:#fff;padding:clamp(8px,2.2cqi,24px);display:flex;flex-direction:column;justify-content:center;gap:clamp(4px,1cqi,10px);font-size:clamp(11px,1.8cqi,15px)}
+.center h2{font-family:var(--kai);font-size:clamp(18px,3.6cqi,32px);margin:0;line-height:1.1;color:var(--zi)}
+.center dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px clamp(6px,1.4cqi,14px);margin:0}
+.center dt{color:var(--soft)}.center dd{margin:0}
+.hint{margin:0;color:var(--soft)}
+.hint b{color:var(--ink)}
+.legend{display:flex;gap:4px 12px;flex-wrap:wrap;color:var(--soft);font-size:.9em}
+.sample{margin:0;font-size:13px;color:var(--soft)}
+</style>
+<main>
+  <section class="chartCol" id="chart" aria-label="命盤"><div id="boardWrap" style="display:contents"></div></section>
+
+<style>
+.side{display:flex;flex-direction:column;container-type:inline-size;min-height:0}
+.tabs{display:flex;border-bottom:1px solid var(--line);background:var(--zi3)}
+.tabs button{flex:1;border:0;border-radius:0;background:transparent;font-family:var(--kai);font-size:18px;color:var(--soft);border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:var(--zi);border-bottom-color:var(--zi);font-weight:700}
+.pane{flex:1;display:flex;flex-direction:column;gap:14px;padding:clamp(12px,2vw,20px);min-height:0}
+.pane h3{font-family:var(--kai);font-size:20px;margin:0 0 6px;line-height:1.2}
+.yr{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px}
+.yr input{min-height:44px;border:1px solid var(--line);border-radius:8px;text-align:center;width:100%;font-family:var(--kai);font-size:20px}
+.lastgrow{flex:1;display:flex;flex-direction:column}.lastgrow .decs{flex:1;grid-auto-rows:minmax(44px,1fr)}
+.decs{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:4px}
+.dec{border:1px solid var(--line);border-radius:6px;padding:4px;text-align:center;font-size:13px;line-height:1.3;color:var(--soft)}
+.dec b{display:block;color:var(--ink);font-family:var(--kai);font-size:15px}
+.dec.on{background:var(--ke);border-color:var(--ke);color:#fff}.dec.on b{color:#fff}
+.mrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
+.mchip{display:flex;justify-content:space-between;gap:6px;border-left:4px solid;padding:6px 8px;background:var(--zi3);font-size:14px}
+.mchip b{font-family:var(--kai);font-size:17px}
+.mchip span{color:var(--soft)}
+.facts{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:15px}
+.facts dt{color:var(--soft)}.facts dd{margin:0}
+.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
+.topics button{text-align:left;padding:8px 10px;line-height:1.3;height:auto}
+.topics button b{font-family:var(--kai);font-size:17px;display:block}
+.topics button small{color:var(--soft);font-size:13px}
+.topics button[aria-pressed=true]{border-color:var(--zi);background:var(--zi2);box-shadow:inset 0 0 0 1px var(--zi)}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.set label{display:grid;gap:2px;font-size:13px;color:var(--soft)}
+.set label:first-child{grid-column:1/-1}
+.set input{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 10px;width:100%}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.acts .go{flex:1 1 140px}
+.acts button{flex:1 1 100px}
+.out{flex:1;min-height:220px;border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow:auto;font-size:16px;line-height:1.75}
+.out h3{font-size:18px;margin:14px 0 4px;color:var(--zi)}.out h3:first-child{margin-top:0}
+.out p{margin:0 0 8px}.out ul{margin:0 0 8px;padding-left:1.2em}
+.ph{color:var(--soft)}
+.stat{font-size:13px;color:var(--soft);margin:0}
+.stat:empty{display:none}
+details summary{cursor:pointer;color:var(--soft);font-size:14px;min-height:32px}
+details pre{white-space:pre-wrap;font:13px/1.5 var(--sans);background:var(--zi3);border-radius:8px;padding:10px;max-height:300px;overflow:auto;margin:6px 0 0}
+.about p{margin:0 0 10px;font-size:15px}
+.about a{color:var(--zi)}
+</style>
+  <aside class="side">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tb-luck" aria-controls="p-luck" aria-selected="true">運限</button>
+      <button role="tab" id="tb-ai" aria-controls="p-ai" aria-selected="false">AI 解盤</button>
+      <button role="tab" id="tb-about" aria-controls="p-about" aria-selected="false">說明</button>
+    </div>
+
+    <div class="pane" id="p-luck" role="tabpanel" aria-labelledby="tb-luck">
+      <div>
+        <h3>查看年份</h3>
+        <div class="yr"><button type="button" id="lyPrev" aria-label="前一年">‹</button><input id="ly" type="number" min="1900" max="2150" aria-label="年份"><button type="button" id="lyNext" aria-label="後一年">›</button></div>
+      </div>
+      <dl class="facts" id="luckFacts"></dl>
+      <div><h3>大限四化</h3><div class="mrow" id="decMu"></div></div>
+      <div><h3>流年四化</h3><div class="mrow" id="yrMu"></div></div>
+      <div class="lastgrow"><h3>十二大限</h3><div class="decs" id="decs"></div></div>
+    </div>
+
+    <div class="pane" id="p-ai" role="tabpanel" aria-labelledby="tb-ai" hidden>
+      <div class="topics" id="topics" role="group" aria-label="解盤主題"></div>
+      <div class="set">
+        <label>OpenRouter API Key（只存在這台裝置）<input id="key" type="password" autocomplete="off" placeholder="sk-or-..."></label>
+        <label>模型<input id="model" list="models" value="qwen/qwen-2.5-7b-instruct"></label>
+        <label>備援模型<input id="fb" list="models" value="qwen/qwen-2.5-72b-instruct"></label>
+        <datalist id="models"><option value="qwen/qwen-2.5-7b-instruct"><option value="qwen/qwen-2.5-72b-instruct"><option value="qwen/qwen3-235b-a22b"><option value="openrouter/auto"></datalist>
+      </div>
+      <div class="acts">
+        <button class="go" type="button" id="run">開始解盤</button>
+        <button type="button" id="stop" hidden>停止</button>
+        <button type="button" id="copy">複製提示詞</button>
+      </div>
+      <p class="stat" id="stat" aria-live="polite"></p>
+      <article class="out" id="out"><p class="ph">選一個主題，按「開始解盤」。沒有 API Key 的話，按「複製提示詞」貼到任何 AI 對話框。</p></article>
+      <details><summary>送給 AI 的完整提示詞</summary><pre id="pv"></pre></details>
+    </div>
+
+    <div class="pane about" id="p-about" role="tabpanel" aria-labelledby="tb-about" hidden>
+      <div><h3>怎麼看命盤</h3><p>點任一宮位，該宮與它的對宮、兩個三合宮會一起標成淡紫，這就是三方四正。宮位裡的色塊是生年四化：綠為祿、橙為權、藍為科、紅為忌；白底黑框的「年忌」等是所選年份的流年四化。</p></div>
+      <div><h3>排盤引擎</h3><p>曆法轉換、安星、四化與大限流年都由開源的 <a href="https://github.com/SylarLong/iztro">iztro</a>（MIT 授權）計算，與 Python 版 py-iztro 同源。</p></div>
+      <div><h3>AI 怎麼解</h3><p>每次只送出與主題相關的 4～6 個宮位，並要求模型依「先定格局、再看強弱、最後論四化」的順序推演，只能引用盤上真的有的星曜。</p></div>
+      <div><h3>隱私</h3><p>生辰與 API Key 只存在你的瀏覽器。按下「開始解盤」時，精簡後的命盤文字才會送到 <a href="https://openrouter.ai">OpenRouter</a>。</p></div>
+      <div><h3>免責</h3><p>本站為個人開源學習專案，解讀取向參考倪海厦《天紀》課程，但與倪海厦先生、漢唐中醫及其相關單位無任何關係。內容僅供參考，不構成醫療、法律或投資建議。</p></div>
+    </div>
+  </aside>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/iztro@2.7.1/dist/iztro.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+const HOURS=['早子 00–01','丑 01–03','寅 03–05','卯 05–07','辰 07–09','巳 09–11','午 11–13','未 13–15','申 15–17','酉 17–19','戌 19–21','亥 21–23','晚子 23–24'];
+$('#t').innerHTML=HOURS.map((h,i)=>`<option value="${i}">${h} 點</option>`).join('');
+$('#t').value=6;
+
+const POS={0:[4,1],1:[3,1],2:[2,1],3:[1,1],4:[1,2],5:[1,3],6:[1,4],7:[2,4],8:[3,4],9:[4,4],10:[4,3],11:[4,2]};
+const MU=['祿','權','科','忌'],MUC=['lu','quan','ke','ji'];
+let A=null,sel=null,H=null,topic='personality',ctrl=null,isSample=true;
+
+// tabs
+const tabs=[...document.querySelectorAll('[role=tab]')];
+function showTab(b){tabs.forEach(x=>{const on=x===b;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;$('#'+x.getAttribute('aria-controls')).hidden=!on});store.set('zw_tab',b.id)}
+tabs.forEach((b,i)=>{b.addEventListener('click',()=>showTab(b));b.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];showTab(n);n.focus()}})});
+
+function readForm(){return {name:$('#nm').value.trim(),cal:document.querySelector('[name=cal]:checked').value,y:+$('#y').value,m:+$('#m').value,d:+$('#d').value,leap:$('#leap').checked,t:+$('#t').value,g:document.querySelector('[name=g]:checked').value}}
+function build(v){const ds=`${v.y}-${v.m}-${v.d}`;return v.cal==='solar'?iztro.astro.bySolar(ds,v.t,v.g,true,'zh-TW'):iztro.astro.byLunar(ds,v.t,v.g,v.leap,true,'zh-TW')}
+function validate(v){
+  if(!(v.y>=1900&&v.y<=2100))return '年份請填 1900～2100。';
+  if(!(v.m>=1&&v.m<=12))return '月份請填 1～12。';
+  if(!(v.d>=1&&v.d<=(v.cal==='lunar'?30:31)))return v.cal==='lunar'?'農曆日請填 1～30。':'日期請填 1～31。';
+  if(v.cal==='solar'){const dt=new Date(v.y,v.m-1,v.d);if(dt.getMonth()!==v.m-1)return `國曆 ${v.y} 年 ${v.m} 月沒有 ${v.d} 日，請檢查日期。`}
+  return '';
+}
+const triOf=i=>[i,(i+4)%12,(i+8)%12,(i+6)%12];
+function flowMu(n){if(!H)return '';const i=H.yearly.mutagen.indexOf(n);return i<0?'':`<span class="mu flow" title="流年化${MU[i]}">年${MU[i]}</span>`}
+function starHtml(s,cls){
+  const b=cls==='st'&&s.brightness?`<small>${esc(s.brightness)}</small>`:'';
+  const m=s.mutagen?`<span class="mu ${esc(s.mutagen)}">${esc(s.mutagen)}</span>`:'';
+  return `<span class="${cls}">${esc(s.name)}${b}${m}${flowMu(s.name)}</span>`;
+}
+
+function render(){
+  if(!A)return;
+  const tri=sel==null?[]:triOf(sel),v=readForm();
+  const cells=A.palaces.map(p=>{
+    const [r,c]=POS[p.index],tags=[];
+    if(p.isBodyPalace)tags.push('<span class="tag b">身宮</span>');
+    if(H&&H.decadal.index===p.index)tags.push('<span class="tag dc">大限命</span>');
+    if(H&&H.yearly.index===p.index)tags.push('<span class="tag y">流年命</span>');
+    if(H)tags.push(`<span class="tag" title="流年宮位">年${esc(H.yearly.palaceNames[p.index])}</span>`);
+    const cls=['cell'];
+    if(sel===p.index)cls.push('sel');else if(tri.includes(p.index))cls.push('tri');
+    if(sel!==p.index&&H){if(H.yearly.index===p.index)cls.push('fy');else if(H.decadal.index===p.index)cls.push('fd')}
+    return `<div class="${cls.join(' ')}" style="grid-row:${r};grid-column:${c}" tabindex="0" role="button" aria-pressed="${sel===p.index}" data-i="${p.index}" aria-label="${esc(p.name)}宮位">
+      <div class="mj">${p.majorStars.map(s=>starHtml(s,'st')).join('')||'<span class="adj">空宮</span>'}</div>
+      <div class="mn">${p.minorStars.map(s=>starHtml(s,'mn')).join(' ')}</div>
+      <div class="adj">${p.adjectiveStars.slice(0,5).map(s=>esc(s.name)).join(' ')}</div>
+      <div class="tags">${tags.join('')}</div>
+      <div class="foot"><span class="pn ${p.name==='命宮'?'me':''}">${esc(p.name)}</span><span class="gz">${esc(p.decadal.range.join('–'))}<br>${esc(p.heavenlyStem+p.earthlyBranch)}</span></div>
+    </div>`;
+  }).join('');
+  const sp=sel!=null?A.palaces[sel]:null;
+  $('#boardWrap').innerHTML=`<div class="board">${cells}
+    <div class="center">
+      <h2>${esc(v.name||'命主')}・${esc(A.gender)}命</h2>
+      <dl>
+        <dt>國曆</dt><dd>${esc(A.solarDate)} ${esc(A.time)}</dd>
+        <dt>農曆</dt><dd>${esc(A.lunarDate)}</dd>
+        <dt>八字</dt><dd>${esc(A.chineseDate)}</dd>
+        <dt>五行局</dt><dd>${esc(A.fiveElementsClass)}</dd>
+        <dt>命主</dt><dd>${esc(A.soul)}（身主 ${esc(A.body)}）</dd>
+        <dt>生肖</dt><dd>${esc(A.zodiac)}・${esc(A.sign)}</dd>
+      </dl>
+      <p class="hint">${sp?`<b>${esc(sp.name)}</b>的三方四正：${triOf(sel).slice(1).map(i=>esc(A.palaces[i].name)).join('、')}`:'點任一宮位，看它的三方四正。'}</p>
+      <div class="legend"><span><span class="mu 祿">祿</span><span class="mu 權">權</span><span class="mu 科">科</span><span class="mu 忌">忌</span> 生年四化</span><span><span class="mu flow">年忌</span> 流年四化</span></div>
+    </div></div>
+    ${isSample?'<p class="sample">這是範例生辰（1990 年 6 月 15 日午時男命）。在上方輸入你的資料後按「排盤」。</p>':''}`;
+}
+$('#chart').addEventListener('click',e=>{const c=e.target.closest('.cell');if(!c)return;const i=+c.dataset.i;sel=sel===i?null:i;render();const n=document.querySelector(`.cell[data-i="${i}"]`);n&&n.focus()});
+$('#chart').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('cell')){e.preventDefault();e.target.click()}});
+
+function where(n){const p=A.palaces.find(p=>p.majorStars.concat(p.minorStars).some(s=>s.name===n));return p?p.name:'不在盤上'}
+function calcH(){const y=+$('#ly').value||new Date().getFullYear();try{H=A.horoscope(`${y}-7-1`,+$('#t').value)}catch(e){H=null}}
+function luck(){
+  if(!A)return;
+  calcH();render();
+  const decs=A.palaces.slice().sort((a,b)=>a.decadal.range[0]-b.decadal.range[0]);
+  $('#decs').innerHTML=decs.map(p=>`<div class="dec ${H&&H.decadal.index===p.index?'on':''}"><b>${esc(p.decadal.range[0])}–${esc(p.decadal.range[1])}</b>${esc(p.name)}</div>`).join('');
+  if(!H){$('#luckFacts').innerHTML='';$('#decMu').innerHTML='';$('#yrMu').innerHTML='';return}
+  $('#luckFacts').innerHTML=`<dt>虛歲</dt><dd>${esc(H.age.nominalAge)} 歲</dd>
+    <dt>大限命宮</dt><dd>本命${esc(A.palaces[H.decadal.index].name)}（${esc(H.decadal.heavenlyStem+H.decadal.earthlyBranch)}），盤上藍框</dd>
+    <dt>流年命宮</dt><dd>本命${esc(A.palaces[H.yearly.index].name)}（${esc(H.yearly.heavenlyStem+H.yearly.earthlyBranch)}），盤上紅框</dd>`;
+  const chips=a=>a.map((n,i)=>`<div class="mchip" style="border-color:var(--${MUC[i]})"><b>${esc(n)}化${MU[i]}</b><span>入${esc(where(n))}</span></div>`).join('');
+  $('#decMu').innerHTML=chips(H.decadal.mutagen);
+  $('#yrMu').innerHTML=chips(H.yearly.mutagen);
+  prompt();
+}
+$('#ly').addEventListener('change',()=>{store.set('zw_ly',$('#ly').value);luck()});
+$('#lyPrev').addEventListener('click',()=>{$('#ly').value=+$('#ly').value-1;store.set('zw_ly',$('#ly').value);luck()});
+$('#lyNext').addEventListener('click',()=>{$('#ly').value=+$('#ly').value+1;store.set('zw_ly',$('#ly').value);luck()});
+
+const TOPICS={
+  personality:{t:'性格天賦',d:'命、身、福德、遷移',p:['命宮','福德','遷移','官祿','財帛'],q:'請解讀命主的先天性格、思考模式與天賦優勢，以及最需要留意的性格盲點。'},
+  career:{t:'事業財運',d:'官祿、財帛、田宅',p:['官祿','財帛','命宮','遷移','田宅'],q:'請解讀命主適合的事業方向與工作型態、求財方式與理財風險。'},
+  love:{t:'感情婚姻',d:'夫妻、福德、子女',p:['夫妻','官祿','福德','遷移','子女'],q:'請解讀命主的感情模式、適合的伴侶特質，以及婚姻中容易出現的課題。'},
+  year:{t:'流年運勢',d:'依「運限」所選年份',p:[],q:'請解讀命主在這一年的整體運勢、重點機會與需要防範的事項，並給出每季可執行的建議。'}
+};
+$('#topics').innerHTML=Object.entries(TOPICS).map(([k,o])=>`<button type="button" data-k="${k}" aria-pressed="${k===topic}"><b>${o.t}</b><small>${o.d}</small></button>`).join('');
+$('#topics').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;topic=b.dataset.k;document.querySelectorAll('#topics button').forEach(x=>x.setAttribute('aria-pressed',x===b));prompt()});
+
+const SYSTEM=`你是一位紫微斗數解盤老師，解讀取向參考倪海厦《天紀》課程所教的紫微斗數：
+- 以十四主星為本，搭配六吉（左輔、右弼、文昌、文曲、天魁、天鉞）、六煞（擎羊、陀羅、火星、鈴星、地空、地劫）與祿存、天馬。
+- 一個宮位必看「三方四正」（本宮、對宮、三合兩宮）。空宮借對宮主星。
+- 四化是動態關鍵，化忌最重要：化忌所在宮位是一生要用功、要防範的地方；化祿是福分與機會。
+- 推演順序固定：一、先定格局；二、再看主星亮度（廟旺得利平不陷）與吉煞輕重；三、最後論四化引動。
+- 命理是「知命而改運」，強調人可以靠行為、修養、選擇改善，不渲染宿命或恐嚇。
+
+嚴格規則：
+1. 只能使用下方【命盤資料】中列出的星曜與四化，資料沒有的星不准提，不准自行安星或改動位置。
+2. 每個論點都要指出依據，例如「官祿宮武曲化權（廟）」。
+3. 不做疾病診斷、死亡、災禍的斷言，不提供醫療、法律、投資建議；遇到負面組合，改用「需要留意」並附具體行動建議。
+4. 一律使用台灣繁體中文與台灣用語，語氣專業、白話、溫和。
+5. 輸出格式：用 ### 小標分成「格局總論」「星曜強弱」「四化引動」「具體建議」四段，每段 2～5 句或條列；全文 600～900 字。`;
+
+const starTxt=s=>s.name+(s.brightness?`(${s.brightness})`:'')+(s.mutagen?`化${s.mutagen}`:'');
+function palTxt(p,label){
+  const mj=p.majorStars.map(starTxt).join('、')||'空宮（借對宮 '+A.palaces[(p.index+6)%12].majorStars.map(starTxt).join('、')+'）';
+  return `■ ${label||p.name}（${p.heavenlyStem}${p.earthlyBranch}${p.isBodyPalace?'，身宮':''}，大限 ${p.decadal.range.join('-')} 歲）\n  主星：${mj}\n  吉煞：${p.minorStars.map(starTxt).join('、')||'無'}`;
+}
+const byName=n=>A.palaces.find(p=>p.name===n);
+function prompt(){
+  if(!A)return '';
+  const v=readForm(),T=TOPICS[topic];
+  const mutList=A.palaces.flatMap(p=>p.majorStars.concat(p.minorStars).filter(s=>s.mutagen).map(s=>`${s.name}化${s.mutagen}→${p.name}`)).join('；');
+  let body=`【基本資料】${v.g}命，${A.solarDate}（農曆 ${A.lunarDate}）${A.time}，八字 ${A.chineseDate}，${A.fiveElementsClass}，命主 ${A.soul}，身主 ${A.body}。\n【生年四化】${mutList}\n\n【命盤資料】\n`;
+  if(topic==='year'){
+    if(!H)calcH();
+    const yi=H.yearly.index,di=H.decadal.index;
+    const flowOf=n=>{const i=A.palaces.findIndex(p=>p.name===where(n));return i<0?'—':H.yearly.palaceNames[i]};
+    body+=`查看年份：${$('#ly').value} 年（虛歲 ${H.age.nominalAge}）\n`;
+    body+=palTxt(A.palaces[di],`大限命宮＝本命${A.palaces[di].name}`)+'\n';
+    body+=`  大限四化：${H.decadal.mutagen.map((n,i)=>`${n}化${MU[i]}→本命${where(n)}`).join('；')}\n`;
+    triOf(yi).forEach(i=>{body+=palTxt(A.palaces[i],`流年${H.yearly.palaceNames[i]}＝本命${A.palaces[i].name}`)+'\n'});
+    body+=`  流年四化：${H.yearly.mutagen.map((n,i)=>`${n}化${MU[i]}→本命${where(n)}（流年${flowOf(n)}）`).join('；')}\n`;
+    body+=palTxt(byName('命宮'),'本命命宮（參考）');
+  }else{
+    const names=[...new Set(T.p)],bp=A.palaces.find(p=>p.isBodyPalace);
+    if(topic==='personality'&&bp&&!names.includes(bp.name))names.push(bp.name);
+    body+=names.map(n=>palTxt(byName(n))).join('\n');
+  }
+  const user=`${body}\n\n【問題】${T.q}`;
+  $('#pv').textContent=`[System]\n${SYSTEM}\n\n[User]\n${user}`;
+  return user;
+}
+
+function md(t){
+  const lines=esc(t).split('\n');let h='',ul=false;
+  for(let l of lines){
+    l=l.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+    if(/^#{1,4}\s/.test(l)){if(ul){h+='</ul>';ul=false}h+=`<h3>${l.replace(/^#+\s/,'')}</h3>`}
+    else if(/^\s*([-*•]|\d+[.、])\s/.test(l)){if(!ul){h+='<ul>';ul=true}h+=`<li>${l.replace(/^\s*([-*•]|\d+[.、])\s/,'')}</li>`}
+    else if(l.trim()){if(ul){h+='</ul>';ul=false}h+=`<p>${l}</p>`}
+  }
+  return h+(ul?'</ul>':'');
+}
+
+$('#key').value=store.get('zw_key')||'';
+$('#model').value=store.get('zw_model')||$('#model').value;
+$('#fb').value=store.get('zw_fb')??$('#fb').value;
+['key','model','fb'].forEach(k=>$('#'+k).addEventListener('change',e=>store.set('zw_'+k,e.target.value.trim())));
+
+async function run(){
+  if(!A)return;
+  const key=$('#key').value.trim();
+  if(!key){$('#stat').textContent='請先填入 OpenRouter API Key，或按「複製提示詞」改貼到其他 AI。';$('#key').focus();return}
+  const user=prompt(),models=[$('#model').value.trim(),$('#fb').value.trim()].filter(Boolean);
+  ctrl=new AbortController();
+  $('#run').disabled=true;$('#stop').hidden=false;$('#stat').textContent='連線中…';
+  $('#out').innerHTML='<p class="ph">正在讀盤…</p>';
+  let txt='',used='';
+  try{
+    const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',signal:ctrl.signal,
+      headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json','HTTP-Referer':location.origin,'X-Title':'Tianji Ziwei'},
+      body:JSON.stringify({model:models[0],models,temperature:0.55,stream:true,messages:[{role:'system',content:SYSTEM},{role:'user',content:user}]})});
+    if(!r.ok){const e=await r.text();throw new Error(`OpenRouter 回應 ${r.status}：${e.slice(0,200)}`)}
+    const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+    $('#stat').textContent='解讀中…';
+    for(;;){
+      const {done,value}=await rd.read();if(done)break;
+      buf+=dec.decode(value,{stream:true});
+      let i;while((i=buf.indexOf('\n'))>=0){
+        const line=buf.slice(0,i).trim();buf=buf.slice(i+1);
+        if(!line.startsWith('data:'))continue;
+        const d=line.slice(5).trim();if(d==='[DONE]')continue;
+        let j;try{j=JSON.parse(d)}catch(e){continue}
+        if(j.error)throw new Error(j.error.message||'模型回傳錯誤');
+        used=j.model||used;const c=j.choices?.[0]?.delta?.content;
+        if(c){txt+=c;$('#out').innerHTML=md(txt)}
+      }
+    }
+    $('#stat').textContent=`解盤完成，模型：${used||models[0]}`;
+  }catch(e){
+    if(e.name==='AbortError'){$('#stat').textContent='已停止解盤。'}
+    else{$('#stat').textContent='';$('#out').innerHTML=(txt?md(txt):'')+`<p style="color:var(--ji)">解盤沒有完成：${esc(e.message)}</p><p class="ph">出現 Failed to fetch 時，代表這個頁面不能連到 OpenRouter（例如在預覽環境）。放到自己的網域即可使用；現在可以先按「複製提示詞」。</p>`}
+  }finally{$('#run').disabled=false;$('#stop').hidden=true;ctrl=null}
+}
+$('#run').addEventListener('click',run);
+$('#stop').addEventListener('click',()=>ctrl&&ctrl.abort());
+$('#copy').addEventListener('click',async()=>{
+  prompt();
+  try{await navigator.clipboard.writeText($('#pv').textContent);$('#stat').textContent='提示詞已複製。'}
+  catch(e){$('#stat').textContent='瀏覽器擋下自動複製，請從下方「送給 AI 的完整提示詞」手動複製。';document.querySelector('#p-ai details').open=true}
+});
+
+document.querySelectorAll('[name=cal]').forEach(r=>r.addEventListener('change',()=>{$('#leapWrap').hidden=readForm().cal!=='lunar'}));
+function chart(save){
+  const v=readForm(),er=validate(v);$('#err').textContent=er;if(er)return;
+  try{A=build(v)}catch(e){$('#err').textContent='排盤失敗：請確認日期；選了閏月時，該年必須真的有這個閏月。';return}
+  sel=null;
+  if(save){isSample=false;store.set('zw_birth',JSON.stringify(v))}
+  luck();
+}
+$('#f').addEventListener('submit',e=>{e.preventDefault();chart(true)});
+
+function init(){
+  if(!window.iztro){$('#boardWrap').innerHTML='<p class="err">排盤引擎沒有載入，請確認網路連線後重新整理頁面。</p>';return}
+  const saved=store.get('zw_birth');
+  if(saved){try{const v=JSON.parse(saved);$('#nm').value=v.name||'';$('#y').value=v.y;$('#m').value=v.m;$('#d').value=v.d;$('#t').value=v.t;$('#leap').checked=!!v.leap;
+    document.querySelector(`[name=cal][value=${v.cal==='lunar'?'lunar':'solar'}]`).checked=true;document.querySelector(`[name=g][value=${v.g==='女'?'女':'男'}]`).checked=true;$('#leapWrap').hidden=v.cal!=='lunar';isSample=false}catch(e){}}
+  $('#ly').value=store.get('zw_ly')||new Date().getFullYear();
+  const tb=document.getElementById(store.get('zw_tab')||'');if(tb)showTab(tb);
+  chart(false);
+}
+init();
+}
+</script>
+</body>
+</html>
