@@ -133,6 +133,7 @@
     html += "<table class=\"zq-table\"><thead><tr><th scope=\"col\">丁年四化</th><th scope=\"col\">落入本命</th><th scope=\"col\">流年宮位</th></tr></thead><tbody>" + rows + "</tbody></table>";
     if (lu && LU[lu.name]) html += "<p><b>化祿在" + esc(lu.name) + "：</b>" + esc(LU[lu.name]) + "</p>";
     if (ji && JI[ji.name]) html += "<p><b>化忌在" + esc(ji.name) + "：</b>" + esc(JI[ji.name]) + "</p>";
+    document.dispatchEvent(new CustomEvent("zq:2027", { detail: { ming: ym.name, lu: lu ? lu.name : "", ji: ji ? ji.name : "" } }));
     return html + link(v, "&ld=2027-07-01&lv=y", "看 2027 完整流年與每月流月");
   }
   function renderTime(a, v, R) {
@@ -150,9 +151,9 @@
     var mode = box.getAttribute("data-mode"), f = box.querySelector("form"), out = box.querySelector(".zq-out");
     var pl = f.querySelector("[name=pl]");
     pl.innerHTML = PLACES.map(function (p, i) { return "<option value=\"" + i + "\"" + (i === 2 ? " selected" : "") + ">" + p[0] + "</option>"; }).join("");
-    try { var s = JSON.parse(localStorage.getItem("zw_birth") || "null"); if (s && s.cal === "solar" && s.tm) { f.y.value = s.y; f.m.value = s.m; f.d.value = s.d; f.tm.value = s.tm; if (s.pl != null) pl.value = s.pl; f.querySelector("[name=g][value=" + (s.g === "女" ? "女" : "男") + "]").checked = true; } } catch (e) { }
-    f.addEventListener("submit", function (e) {
-      e.preventDefault();
+    var mine = false;
+    try { var s = JSON.parse(localStorage.getItem("zw_birth") || "null"); if (s && s.cal === "solar" && s.tm) { f.y.value = s.y; f.m.value = s.m; f.d.value = s.d; f.tm.value = s.tm; if (s.pl != null) pl.value = s.pl; f.querySelector("[name=g][value=" + (s.g === "女" ? "女" : "男") + "]").checked = true; mine = true; } } catch (e) { }
+    function run(auto) {
       var v = { y: +f.y.value, m: +f.m.value, d: +f.d.value, tm: f.tm.value, pl: +pl.value, g: (f.querySelector("[name=g]:checked") || {}).value || "男" };
       var dt = new Date(v.y, v.m - 1, v.d);
       if (!(v.y >= 1900 && v.y <= 2100) || dt.getMonth() !== v.m - 1 || dt.getDate() !== v.d) { out.innerHTML = "<p class=\"zq-err\">日期不存在，請檢查年、月、日。</p>"; return; }
@@ -161,10 +162,14 @@
       loadIztro().then(function () {
         var R = resolve(v);
         var a = window.iztro.astro.bySolar(R.y + "-" + R.m + "-" + R.d, R.ti, v.g, true, "zh-TW");
-        out.innerHTML = mode === "2027" ? render2027(a, v, R) : mode === "time" ? renderTime(a, v, R) : renderStar(a, v, R);
-        out.focus();
+        var who = v.y + "-" + v.m + "-" + v.d + " " + v.tm + "・" + PLACES[v.pl][0] + "・" + v.g;
+        var tag = auto && !mine ? "<p class=\"zq-tag\">範例結果（" + esc(who) + "）：換成你的生日再按一次</p>" : "<p class=\"zq-tag mine\">" + (auto ? "上次輸入的生日" : "你的結果") + "（" + esc(who) + "）</p>";
+        out.innerHTML = tag + (mode === "2027" ? render2027(a, v, R) : mode === "time" ? renderTime(a, v, R) : renderStar(a, v, R));
+        if (!auto) out.focus();
       }).catch(function () { out.innerHTML = "<p class=\"zq-err\">排盤引擎載入失敗，請確認網路連線後再試一次。</p>"; });
-    });
+    }
+    f.addEventListener("submit", function (e) { e.preventDefault(); mine = true; run(false); });
+    run(true);
   }
   document.querySelectorAll(".zq[data-mode]").forEach(init);
 })();

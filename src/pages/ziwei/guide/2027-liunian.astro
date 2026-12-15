@@ -2,91 +2,428 @@
 import ZiweiQuick from "../../../components/ZiweiQuick.astro";
 import ZiweiGuideLayout from "../../../layouts/ZiweiGuideLayout.astro";
 
-const LU: [string, string][] = [
-  ["命宮", "人緣與機會變多，心情比較寬鬆，適合主動爭取。"],
-  ["兄弟", "手足、同事、合夥人互動順，有人願意幫忙。"],
-  ["夫妻", "感情與伴侶關係有進展，適合一起規劃。"],
-  ["子女", "子女、晚輩、學生或合作專案帶來好消息。"],
-  ["財帛", "收入機會增加，適合整理財務、建立存錢習慣。"],
-  ["疾厄", "身心比較有餘裕，適合建立規律作息。"],
-  ["遷移", "外出、出差、在外發展容易遇到助力。"],
-  ["僕役", "朋友、客戶、部屬帶來機會，人脈值得經營。"],
-  ["官祿", "工作有表現機會，適合提案或接新任務。"],
-  ["田宅", "家庭、居住、房屋相關事務比較順。"],
-  ["福德", "心情與興趣生活充實，適合學新東西。"],
-  ["父母", "長輩、主管、文書往來順，適合申請與送件。"],
+const SIHUA = [
+  { k: "祿", c: "lu", star: "太陰", t: "太陰主財、主家庭與細膩的規劃。化祿代表順利、有收穫，落在哪一宮，那一宮的事就比較有機會。" },
+  { k: "權", c: "quan", star: "天同", t: "天同原本溫和被動，化權後多了主導力，適合把一直拖著的事主動做完。" },
+  { k: "科", c: "ke", star: "天機", t: "天機主思考與企劃。化科代表名聲、貴人與好評價，適合學習、考試、發表作品。" },
+  { k: "忌", c: "ji", star: "巨門", t: "巨門主口才與是非。化忌代表卡住、要用功的地方，2027 年大家共同的課題是溝通與誤會。" },
 ];
-const JI: [string, string][] = [
-  ["命宮", "自己說的話容易被誤解，重要的事多確認、少爭辯。"],
-  ["兄弟", "與手足、同事容易溝通不良，金錢往來要寫清楚。"],
-  ["夫妻", "伴侶之間容易口角，先聽完再回應。"],
-  ["子女", "與子女、晚輩溝通要多耐心，合作案細節要對清楚。"],
-  ["財帛", "錢財相關的口頭承諾要落成文字，合約多看一遍。"],
-  ["疾厄", "壓力容易累積，留意作息，身體不適就找醫師。"],
-  ["遷移", "在外、出差容易遇到溝通落差，行程多留彈性。"],
-  ["僕役", "朋友、客戶之間容易有是非，避免背後議論。"],
-  ["官祿", "職場容易有流言或誤會，重要決定用書面確認。"],
-  ["田宅", "家中容易意見不合，房屋相關文件看仔細。"],
-  ["福德", "容易想太多、心煩，安排固定的放鬆時間。"],
-  ["父母", "與長輩、主管意見不同，文件與公文細節要核對。"],
+
+const PALACES: [string, string, string][] = [
+  ["命宮", "人緣與機會變多，心情比較寬鬆，適合主動爭取。", "自己說的話容易被誤解，重要的事多確認、少爭辯。"],
+  ["兄弟", "手足、同事、合夥人互動順，有人願意幫忙。", "與手足、同事容易溝通不良，金錢往來要寫清楚。"],
+  ["夫妻", "感情與伴侶關係有進展，適合一起規劃。", "伴侶之間容易口角，先聽完再回應。"],
+  ["子女", "子女、晚輩、學生或合作專案帶來好消息。", "與子女、晚輩溝通要多耐心，合作案細節要對清楚。"],
+  ["財帛", "收入機會增加，適合整理財務、建立存錢習慣。", "錢財相關的口頭承諾要落成文字，合約多看一遍。"],
+  ["疾厄", "身心比較有餘裕，適合建立規律作息。", "壓力容易累積，留意作息，身體不適就找醫師。"],
+  ["遷移", "外出、出差、在外發展容易遇到助力。", "在外、出差容易遇到溝通落差，行程多留彈性。"],
+  ["僕役", "朋友、客戶、部屬帶來機會，人脈值得經營。", "朋友、客戶之間容易有是非，避免背後議論。"],
+  ["官祿", "工作有表現機會，適合提案或接新任務。", "職場容易有流言或誤會，重要決定用書面確認。"],
+  ["田宅", "家庭、居住、房屋相關事務比較順。", "家中容易意見不合，房屋相關文件看仔細。"],
+  ["福德", "心情與興趣生活充實，適合學新東西。", "容易想太多、心煩，安排固定的放鬆時間。"],
+  ["父母", "長輩、主管、文書往來順，適合申請與送件。", "與長輩、主管意見不同，文件與公文細節要核對。"],
 ];
 ---
 
-<ZiweiGuideLayout slug="2027-liunian">
+<ZiweiGuideLayout slug="2027-liunian" wide>
   <ZiweiQuick slot="tool" mode="2027" title="先算：2027 四化落在你哪一宮" button="算我的 2027 流年" />
 
   <h2>2027 是丁未年</h2>
-  <p>紫微斗數的流年用天干地支來算。2027 年的天干是「丁」、地支是「未」，所以叫丁未年。天干決定這一年的<strong>四化</strong>（哪四顆星化祿、化權、化科、化忌），地支決定每個人的<strong>流年命宮</strong>落在哪裡。</p>
-  <p>流年從哪一天開始算，各派說法不同。本站排盤以<strong>農曆正月初一</strong>換年，2027 年的正月初一是國曆 <strong>2 月 6 日</strong>；也有派別以立春（2 月 4 日）換年。2 月 4 日到 5 日之間出生或要看運的人，兩種算法會差一年，可以兩邊對照。</p>
+  <div class="duo">
+    <div class="prose">
+      <p>紫微斗數的流年用天干地支來算。2027 年天干是「丁」、地支是「未」，所以叫丁未年。天干決定這一年的<strong>四化</strong>，也就是哪四顆星化祿、化權、化科、化忌；地支決定每個人的<strong>流年命宮</strong>落在哪裡。</p>
+      <p>流年從哪一天開始算，各派說法不同。本站以<strong>農曆正月初一</strong>換年；也有派別用立春換年。2 月 4 日到 5 日之間要看運的人，兩種算法會差一年，可以兩邊對照。</p>
+    </div>
+    <dl class="facts">
+      <div><dt>天干</dt><dd>丁</dd></div>
+      <div><dt>地支</dt><dd>未</dd></div>
+      <div><dt>正月初一</dt><dd>2027 年 2 月 6 日</dd></div>
+      <div><dt>立春</dt><dd>2027 年 2 月 4 日</dd></div>
+    </dl>
+  </div>
 
   <h2>丁年四化：太陰祿、天同權、天機科、巨門忌</h2>
-  <div class="tbl">
-    <table>
-      <thead><tr><th scope="col">四化</th><th scope="col">星曜</th><th scope="col">一般讀法</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">化祿</th><td>太陰</td><td>太陰主財、主家庭與細膩的規劃。化祿代表順、多、有收穫，落在哪一宮，那一宮的事比較有機會。</td></tr>
-        <tr><th scope="row">化權</th><td>天同</td><td>天同原本溫和被動，化權後多了主導力，適合把拖延的事主動做完。</td></tr>
-        <tr><th scope="row">化科</th><td>天機</td><td>天機主思考與企劃。化科代表名聲、貴人與好的評價，適合學習、考試、發表。</td></tr>
-        <tr><th scope="row">化忌</th><td>巨門</td><td>巨門主口才與是非。化忌代表卡住、要用功的地方，2027 年的共同課題是<strong>溝通與誤會</strong>。</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p class="tip">化忌不等於壞事。常見的讀法是：化忌落的宮位，是這一年最需要花心力經營的地方；知道在哪裡，就能提早準備。</p>
+  <ul class="sihua" aria-label="2027 丁年四化">
+    {SIHUA.map((s) => (
+      <li class={`sh ${s.c}`}>
+        <span class="sh-k" aria-hidden="true">{s.k}</span>
+        <div class="sh-b">
+          <p class="sh-n"><b>{s.star}</b>化{s.k}</p>
+          <p>{s.t}</p>
+        </div>
+      </li>
+    ))}
+  </ul>
+  <p class="note">化忌不等於壞事。常見的讀法是：化忌落的宮位，是這一年最需要花心力經營的地方；知道在哪裡，就能提早準備。</p>
 
   <h2>流年命宮：每個人都在「未」宮</h2>
-  <p>2027 年的地支是未，所以每個人的流年命宮，都是自己本命盤上<strong>地支為「未」的那一宮</strong>。同樣是流年命宮在未，有人剛好是本命的官祿宮，有人是夫妻宮，這一年最受關注的事情就不一樣。</p>
-  <p>上方的小工具會直接告訴你，2027 流年命宮落在你本命的哪一宮、宮內有哪些主星。想看更細，可以到排盤工具切到「運限」分頁，用流月逐月看。</p>
-
-  <h2>太陰化祿落入十二宮</h2>
-  <div class="tbl">
-    <table>
-      <thead><tr><th scope="col">落入本命</th><th scope="col">2027 簡讀</th></tr></thead>
-      <tbody>{LU.map(([p, t]) => <tr><th scope="row">{p}宮</th><td>{t}</td></tr>)}</tbody>
-    </table>
+  <div class="duo">
+    <div class="prose">
+      <p>2027 年地支是未，所以每個人的流年命宮，都是自己本命盤上<strong>地支為「未」的那一宮</strong>。同樣是流年命宮在未，有人剛好是本命的官祿宮，有人是夫妻宮，這一年最受關注的事情就不一樣。</p>
+      <p>想看更細，可以到排盤工具的「運限」分頁切換流月，逐月看每個月的重點。</p>
+    </div>
+    <div class="mine" aria-live="polite">
+      <p class="mine-h">你的 2027 重點宮位</p>
+      <dl>
+        <div><dt>流年命宮</dt><dd id="m-ming">—</dd></div>
+        <div class="lu"><dt>太陰化祿</dt><dd id="m-lu">—</dd></div>
+        <div class="ji"><dt>巨門化忌</dt><dd id="m-ji">—</dd></div>
+      </dl>
+      <p class="mine-s">依上方小工具的生日計算，下方十二宮也會標出來。</p>
+    </div>
   </div>
 
-  <h2>巨門化忌落入十二宮</h2>
-  <div class="tbl">
-    <table>
-      <thead><tr><th scope="col">落入本命</th><th scope="col">2027 要留意</th></tr></thead>
-      <tbody>{JI.map(([p, t]) => <tr><th scope="row">{p}宮</th><td>{t}</td></tr>)}</tbody>
-    </table>
-  </div>
-  <p>表格只看單一化星落宮，是最粗的讀法。實際判斷還要加上宮內主星的亮度、同宮的吉星煞星，以及你當時走的大限。</p>
-
-  <h2>怎麼看得更準：大限、流年、流月三層一起看</h2>
-  <ol>
-    <li><strong>先看大限</strong>：十年一個大運，決定這十年的大方向。</li>
-    <li><strong>再看流年</strong>：2027 丁未年的四化與流年命宮，是這一年的重點。</li>
-    <li><strong>最後看流月</strong>：每個月的流月命宮與四化，可以抓出哪幾個月要特別注意。</li>
+  <h2>化祿、化忌落入十二宮</h2>
+  <p>每一格是「太陰化祿」或「巨門化忌」落在你本命那一宮時的簡讀。用上方小工具算完，你的化祿、化忌宮位會標上顏色。</p>
+  <ol class="pg" aria-label="十二宮簡讀">
+    {PALACES.map(([p, lu, ji]) => (
+      <li class="pc" data-p={p}>
+        <h3>{p}宮<span class="pc-tag" hidden></span></h3>
+        <p class="pc-lu"><b>化祿</b>{lu}</p>
+        <p class="pc-ji"><b>化忌</b>{ji}</p>
+      </li>
+    ))}
   </ol>
-  <p>這三層在本站排盤工具的「運限」分頁都可以切換，盤上會用藍框標大限、紅框標所選的流年或流月。</p>
+  <p class="note">這裡只看單一化星落宮，是最粗的讀法。實際判斷還要加上宮內主星的亮度、同宮的吉星煞星，以及你當時走的大限。</p>
 
-  <h2>常見問題</h2>
-  <h3>2027 巨門化忌，是不是大家都不好？</h3>
-  <p>不是。四化對每個人都一樣，但落在每個人本命的宮位不同，影響的面向也不同。巨門化忌提醒的是溝通，只要重要的事寫清楚、多確認，就能避開大部分麻煩。</p>
-  <h3>流年要用實歲還是虛歲？</h3>
-  <p>紫微斗數的大限用<strong>虛歲</strong>。本站排盤工具會直接顯示你在所選年份的虛歲，不用自己換算。</p>
-  <h3>不知道出生時間，還能看流年嗎？</h3>
-  <p>流年四化對每個人都一樣，可以先看；但四化落在哪一宮要靠時辰決定。可以參考<a href="/ziwei/guide/birth-time">出生時間校正</a>，先把時辰確認好。</p>
+  <div class="duo top">
+    <section aria-labelledby="h-layer">
+      <h2 id="h-layer">怎麼看得更準：大限、流年、流月</h2>
+      <ol class="steps">
+        <li><b>先看大限</b>十年一個大運，決定這十年的大方向。</li>
+        <li><b>再看流年</b>2027 丁未年的四化與流年命宮，是這一年的重點。</li>
+        <li><b>最後看流月</b>每個月的流月命宮與四化，抓出哪幾個月要特別注意。</li>
+      </ol>
+      <p>這三層在<a href="/ziwei/">排盤工具</a>的「運限」分頁都能切換，盤上藍框是大限、紅框是你選的流年或流月。</p>
+    </section>
+    <section aria-labelledby="h-faq">
+      <h2 id="h-faq">常見問題</h2>
+      <div class="faq">
+        <h3>2027 巨門化忌，是不是大家都不好？</h3>
+        <p>不是。四化對每個人都一樣，但落在每個人本命的宮位不同。巨門化忌提醒的是溝通，重要的事寫清楚、多確認，就能避開大部分麻煩。</p>
+        <h3>流年要用實歲還是虛歲？</h3>
+        <p>紫微斗數的大限用<strong>虛歲</strong>。排盤工具會直接顯示你在所選年份的虛歲，不用自己換算。</p>
+        <h3>不知道出生時間，還能看流年嗎？</h3>
+        <p>四化對每個人都一樣，可以先看；但四化落在哪一宮要靠時辰。可以先看<a href="/ziwei/guide/birth-time">出生時間校正</a>，把時辰確認好。</p>
+      </div>
+    </section>
+  </div>
 </ZiweiGuideLayout>
+
+<script is:inline>
+  document.addEventListener("zq:2027", function (e) {
+    var d = e.detail || {};
+    var set = function (id, v) { var n = document.getElementById(id); if (n) n.textContent = v ? "本命" + v : "—"; };
+    set("m-ming", d.ming); set("m-lu", d.lu); set("m-ji", d.ji);
+    document.querySelectorAll(".pc").forEach(function (c) {
+      var p = c.getAttribute("data-p"), t = c.querySelector(".pc-tag"), lab = [];
+      c.classList.toggle("is-lu", p === d.lu);
+      c.classList.toggle("is-ji", p === d.ji);
+      if (p === d.lu) lab.push("你的化祿");
+      if (p === d.ji) lab.push("你的化忌");
+      if (p === d.ming) lab.push("流年命宮");
+      c.classList.toggle("is-ming", p === d.ming);
+      t.textContent = lab.join("・"); t.hidden = !lab.length;
+    });
+  });
+</script>
+
+<style>
+  :global(.g-body) {
+    --lu: #17835a;
+    --quan: #8f5200;
+    --ke: #2463b0;
+    --ji: #b8281f;
+  }
+
+  .duo {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: clamp(1.25rem, 3vw, 3rem);
+    align-items: start;
+  }
+
+  .duo.top {
+    margin-block-start: 1rem;
+  }
+
+  .prose {
+    max-width: 44em;
+  }
+
+  .prose p:last-child {
+    margin-block-end: 0;
+  }
+
+  .facts,
+  .mine dl {
+    display: grid;
+    margin: 0;
+  }
+
+  .facts {
+    border-radius: var(--radius-lg);
+    padding: 0.5rem 1.25rem;
+    background: var(--band);
+  }
+
+  .facts div,
+  .mine dl div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding-block: 0.7rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .facts div:last-child,
+  .mine dl div:last-child {
+    border-bottom: 0;
+  }
+
+  .facts dt,
+  .mine dt {
+    color: var(--text-muted);
+  }
+
+  .facts dd,
+  .mine dd {
+    margin: 0;
+    font-weight: 900;
+    text-align: end;
+  }
+
+  .facts dd {
+    font-size: 1.1em;
+  }
+
+  /* ---------- 四化：大字是這頁唯一的重點視覺 ---------- */
+  .sihua {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: clamp(0.75rem, 2vw, 1.25rem);
+    margin: 0 0 1.25rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sh {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.6rem 1rem;
+    align-items: center;
+    border-top: 6px solid var(--c);
+    border-radius: 4px 4px var(--radius-md) var(--radius-md);
+    padding: clamp(0.9rem, 5cqi, 1.4rem);
+    background: var(--band);
+  }
+
+  .sh.lu { --c: var(--lu); }
+  .sh.quan { --c: var(--quan); }
+  .sh.ke { --c: var(--ke); }
+  .sh.ji { --c: var(--ji); }
+
+  .sh-k {
+    color: var(--c);
+    font-size: clamp(3.25rem, 2rem + 14cqi, 5rem);
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  .sh-b {
+    display: contents;
+  }
+
+  .sh-b p {
+    grid-column: 1 / -1;
+    margin: 0;
+    line-height: 1.8;
+  }
+
+  .sh-b .sh-n {
+    grid-column: 2;
+    font-size: 1.15em;
+  }
+
+  .sh-n b {
+    color: var(--c);
+    font-size: 1.15em;
+  }
+
+  .note {
+    border-inline-start: 4px solid var(--cyan);
+    border-radius: 4px;
+    padding: 0.9rem 1.1rem;
+    background: var(--band);
+  }
+
+  /* ---------- 你的重點宮位 ---------- */
+  .mine {
+    border: 2px solid var(--text);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+    background: #fff;
+  }
+
+  .mine-h {
+    margin: 0 0 0.25rem;
+    font-size: 1.1em;
+    font-weight: 900;
+  }
+
+  .mine .lu dd { color: var(--lu); }
+  .mine .ji dd { color: var(--ji); }
+
+  .mine dd {
+    font-size: 1.15em;
+  }
+
+  .mine-s {
+    margin: 0.5rem 0 0;
+    color: var(--text-muted);
+    font-size: max(0.92em, 15px);
+    line-height: 1.7;
+  }
+
+  /* ---------- 十二宮 ---------- */
+  .pg {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: clamp(0.6rem, 1.6vw, 1rem);
+    margin: 1.25rem 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pc {
+    container-type: inline-size;
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+    border: 2px solid transparent;
+    border-radius: var(--radius-md);
+    padding: clamp(0.9rem, 5cqi, 1.25rem);
+    background: var(--band);
+  }
+
+  .pc h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.6rem;
+    margin: 0;
+    font-size: clamp(1.15rem, 1rem + 3cqi, 1.35rem);
+  }
+
+  .pc-tag {
+    border-radius: 6px;
+    padding: 0.05rem 0.5rem;
+    color: #fff;
+    background: var(--text);
+    font-size: 0.72em;
+    font-weight: 700;
+  }
+
+  .pc p {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.6rem;
+    margin: 0;
+    line-height: 1.7;
+  }
+
+  .pc p b {
+    border-radius: 4px;
+    padding: 0 0.4rem;
+    color: #fff;
+    font-size: 0.85em;
+    line-height: 1.9;
+    align-self: start;
+  }
+
+  .pc-lu b { background: var(--lu); }
+  .pc-ji b { background: var(--ji); }
+
+  .pc.is-lu {
+    border-color: var(--lu);
+    background: #eaf5ef;
+  }
+
+  .pc.is-ji {
+    border-color: var(--ji);
+    background: #fbeceb;
+  }
+
+  .pc.is-lu.is-ji {
+    border-color: var(--text);
+  }
+
+  .pc.is-ming:not(.is-lu):not(.is-ji) {
+    border-color: var(--text);
+    background: #fff;
+  }
+
+  /* ---------- 三層與常見問題 ---------- */
+  .steps {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+    counter-reset: s;
+  }
+
+  .steps li {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: 0 0.9rem;
+    align-items: start;
+    counter-increment: s;
+    border-radius: var(--radius-md);
+    padding: 0.85rem 1rem;
+    background: var(--band);
+    line-height: 1.7;
+  }
+
+  .steps li::before {
+    grid-row: span 2;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    color: #fff;
+    background: var(--cyan);
+    font-weight: 900;
+    content: counter(s);
+  }
+
+  .steps b {
+    display: block;
+    font-size: 1.08em;
+  }
+
+  .faq h3 {
+    margin-block: 0 0.4rem;
+  }
+
+  .faq p {
+    margin-block-end: 1.4rem;
+  }
+
+  .faq p:last-child {
+    margin-block-end: 0;
+  }
+
+  .duo.top h2 {
+    margin-block-start: 1.5rem;
+  }
+
+  @media (max-width: 60rem) {
+    .duo {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

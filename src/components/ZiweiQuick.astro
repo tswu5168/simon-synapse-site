@@ -9,6 +9,8 @@ const id = `zq-${mode}`;
 ---
 
 <section class="zq" data-mode={mode} aria-labelledby={`${id}-h`}>
+  <div class="zq-grid">
+  <div class="zq-in">
   <h2 id={`${id}-h`} class="zq-h">{title}</h2>
   <form class="zq-form" novalidate>
     <label>年<input name="y" type="number" inputmode="numeric" min="1900" max="2100" value="1990" required /></label>
@@ -24,7 +26,9 @@ const id = `zq-${mode}`;
     <button class="button primary" type="submit">{button}</button>
   </form>
   <p class="zq-note">日期請填國曆。出生證明上的時間直接填，夏令時間會自動扣除。資料只在你的瀏覽器計算。</p>
+  </div>
   <div class="zq-out" tabindex="-1" aria-live="polite"></div>
+  </div>
 </section>
 
 <script is:inline src="/ziwei/quick.js" defer></script>
@@ -32,12 +36,22 @@ const id = `zq-${mode}`;
 <style>
   .zq {
     container-type: inline-size;
-    display: grid;
-    gap: 0.75rem;
     margin-block: 0 2.5rem;
     border-radius: var(--radius-lg);
     padding: clamp(1rem, 3cqi, 1.75rem);
     background: var(--band);
+  }
+
+  .zq-grid {
+    display: grid;
+    gap: 0.75rem clamp(1rem, 3cqi, 2rem);
+    align-items: start;
+  }
+
+  .zq-in {
+    display: grid;
+    gap: 0.75rem;
+    min-width: 0;
   }
 
   .zq-h {
@@ -61,7 +75,7 @@ const id = `zq-${mode}`;
     border: 0;
     padding: 0;
     color: var(--text-muted);
-    font-size: 0.85em;
+    font-size: max(0.9em, 15px);
   }
 
   .zq-form fieldset {
@@ -115,7 +129,23 @@ const id = `zq-${mode}`;
   .zq-note {
     margin: 0;
     color: var(--text-muted);
-    font-size: 0.85em;
+    font-size: max(0.9em, 15px);
+    line-height: 1.7;
+  }
+
+  .zq-out :global(.zq-tag) {
+    justify-self: start;
+    border-radius: 6px;
+    padding: 0.15rem 0.6rem;
+    color: var(--text);
+    background: var(--band);
+    font-size: max(0.88em, 15px);
+    font-weight: 700;
+  }
+
+  .zq-out :global(.zq-tag.mine) {
+    color: #fff;
+    background: var(--cyan);
   }
 
   .zq-out:empty {
@@ -160,7 +190,7 @@ const id = `zq-${mode}`;
   .zq-out :global(.zq-table) {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.95em;
+    font-size: 1em;
   }
 
   .zq-out :global(.zq-table th),
@@ -179,6 +209,22 @@ const id = `zq-${mode}`;
     align-items: center;
     min-height: 2.75rem;
     margin-block-start: 0.25rem;
+  }
+
+  /* 寬容器：表單在左、結果在右，不留空白 */
+  @container (min-width: 52rem) {
+    .zq-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    }
+
+    .zq-form {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .zq-out {
+      align-self: stretch;
+      align-content: start;
+    }
   }
 
   @container (max-width: 34rem) {

@@ -7,9 +7,11 @@ import BaseLayout from "./BaseLayout.astro";
 
 interface Props {
   slug: string;
+  /** 全寬版面：不放側欄，目錄改成標題下方的章節按鈕列 */
+  wide?: boolean;
 }
 
-const { slug } = Astro.props;
+const { slug, wide = false } = Astro.props;
 const guide = ZIWEI_GUIDES.find((g) => g.slug === slug)!;
 const pathname = `/ziwei/guide/${slug}`;
 const adsEligible = isAdEligible(pathname);
@@ -64,7 +66,16 @@ const jsonLd = {
       </div>
     </header>
 
-    <div class="container g-grid">
+    {wide && (
+      <nav class="g-chips" aria-labelledby="g-chips-h">
+        <div class="container g-chips-in">
+          <p class="g-chips-h" id="g-chips-h">本頁章節</p>
+          <ol id="g-chip-list"></ol>
+        </div>
+      </nav>
+    )}
+
+    <div class:list={["container", "g-grid", { "is-wide": wide }]}>
       <div class="g-main">
         <slot name="tool" />
         <AdSlot slot={inlineSlot} pathname={pathname} />
@@ -72,6 +83,7 @@ const jsonLd = {
           <slot />
         </div>
         <AdSlot slot={endSlot} pathname={pathname} />
+        <div class="g-end">
         <aside class="g-cta" aria-label="免費排盤">
           <h2>排出你的完整命盤</h2>
           <p>十二宮、主星亮度、四化、格局判定、大限到流日，全部免費，也可以用 AI 解盤。</p>
@@ -81,9 +93,10 @@ const jsonLd = {
           <strong>內容聲明</strong>
           <p>紫微斗數是傳統文化與自我覺察的參考工具，本頁內容僅供參考，不構成醫療、法律或投資建議。本站與倪海厦先生、漢唐中醫及其相關單位無任何關係。</p>
         </aside>
+        </div>
       </div>
 
-      <aside class="g-side" aria-label="本頁導覽">
+      {!wide && <aside class="g-side" aria-label="本頁導覽">
         <div class="g-side-inner">
           <nav class="g-toc" aria-labelledby="g-toc-h" hidden>
             <p class="g-side-title" id="g-toc-h">本頁目錄</p>
@@ -105,14 +118,15 @@ const jsonLd = {
             )
           }
         </div>
-      </aside>
+      </aside>}
     </div>
   </article>
 
   <script is:inline>
     {
-      const list = document.getElementById("g-toc-list");
-      const toc = list && list.closest(".g-toc");
+      const chips = document.getElementById("g-chip-list");
+      const list = document.getElementById("g-toc-list") || chips;
+      const toc = list && (list.closest(".g-toc") || list.closest(".g-chips"));
       const heads = [...document.querySelectorAll(".g-body h2")];
       if (list && toc && heads.length > 1) {
         heads.forEach((h, i) => {
@@ -148,7 +162,7 @@ const jsonLd = {
     padding: 1rem 0 0;
     list-style: none;
     color: var(--text-muted);
-    font-size: 0.85em;
+    font-size: max(0.88em, 15px);
   }
 
   .breadcrumbs li:not(:last-child)::after {
@@ -211,12 +225,102 @@ const jsonLd = {
     min-width: 0;
   }
 
+  /* ---------- 全寬版面 ---------- */
+  .g-grid.is-wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .g-chips {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    border-bottom: 1px solid var(--border);
+    background: #fff;
+  }
+
+  .g-chips-in {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    padding-block: 0.6rem;
+  }
+
+  .g-chips-h {
+    flex: none;
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.95em;
+    font-weight: 700;
+  }
+
+  .g-chips :global(ol) {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0 0 2px;
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: thin;
+  }
+
+  .g-chips :global(a) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0 1rem;
+    color: var(--text);
+    background: var(--band);
+    font-size: 0.95em;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .g-chips :global(a:hover) {
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  .is-wide .g-body :global(h2) {
+    scroll-margin-top: 5rem;
+  }
+
+  .is-wide .g-end {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: clamp(1rem, 2.5vw, 2rem);
+    align-items: stretch;
+    margin-block-start: 3rem;
+  }
+
+  .is-wide .g-end > * {
+    margin: 0;
+  }
+
+  @media (max-width: 48rem) {
+    .g-chips-h {
+      display: none;
+    }
+
+    .is-wide .g-end {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
   .g-body {
-    font-size: 1.02em;
+    font-size: max(1.02em, 17px);
+    line-height: 1.85;
+  }
+
+  .g-body :global(p) {
+    margin-block: 0 1.15em;
   }
 
   .g-body :global(h2) {
-    margin-block-start: 2.5rem;
+    margin-block: 3rem 1rem;
+    line-height: 1.3;
     font-size: clamp(1.4rem, 1.1rem + 1.2vw, 1.85rem);
     scroll-margin-top: 1rem;
   }
@@ -238,7 +342,7 @@ const jsonLd = {
   .g-body :global(table) {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.95em;
+    font-size: 1em;
   }
 
   .g-body :global(th),
@@ -337,7 +441,7 @@ const jsonLd = {
     display: block;
     padding: 0.35rem 0 0.35rem 0.85rem;
     color: var(--text-muted);
-    font-size: 0.92em;
+    font-size: max(0.92em, 15px);
     line-height: 1.45;
     text-decoration: none;
   }
