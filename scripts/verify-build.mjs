@@ -9,25 +9,25 @@ const REQUIRED_OUTPUTS = [
   "sitemap-index.xml",
   "rss.xml",
   "ads.txt",
-  "kakeya/interactive.html",
-  "kakeya/immersive.html",
-  "kakeya/learn.html",
+  "kakeya/interactive/index.html",
+  "kakeya/immersive/index.html",
+  "kakeya/learn/index.html",
   "learning/claude-code-hooks/index.html",
   "learning/claude-skills-workflow/index.html",
   "learning/deepseek-harness/index.html",
-  "projects/kakeya-3d-lab.html",
+  "projects/kakeya-3d-lab/index.html",
   "ziwei/index.html",
-  "ziwei/guide.html",
-  "ziwei/guide/2027-liunian.html",
-  "ziwei/guide/main-star.html",
-  "ziwei/guide/birth-time.html",
-  "ziwei/guide/hua-ji.html",
-  "ziwei/guide/empty-palace.html",
-  "ziwei/guide/sha-po-lang.html",
-  "ziwei/guide/ji-yue-tong-liang.html",
-  "ziwei/guide/spouse-palace.html",
-  "ziwei/guide/wealth-palace.html",
-  "ziwei/guide/how-to-read.html",
+  "ziwei/guide/index.html",
+  "ziwei/guide/2027-liunian/index.html",
+  "ziwei/guide/main-star/index.html",
+  "ziwei/guide/birth-time/index.html",
+  "ziwei/guide/hua-ji/index.html",
+  "ziwei/guide/empty-palace/index.html",
+  "ziwei/guide/sha-po-lang/index.html",
+  "ziwei/guide/ji-yue-tong-liang/index.html",
+  "ziwei/guide/spouse-palace/index.html",
+  "ziwei/guide/wealth-palace/index.html",
+  "ziwei/guide/how-to-read/index.html",
 ];
 const ROUTES_WITHOUT_ADS = new Set([
   "/",
@@ -94,9 +94,7 @@ async function resolvesToOutput(pathname, redirects) {
   return (
     (await exists(path.join(DIST_DIR, clean))) ||
     (await exists(path.join(DIST_DIR, `${clean}.html`))) ||
-    (await exists(path.join(DIST_DIR, clean, "index.html"))) ||
-    // build.format: "file"：/about/ 由 Cloudflare Pages 308 轉到 /about（about.html）
-    (clean.endsWith("/") && (await exists(path.join(DIST_DIR, `${clean.slice(0, -1)}.html`))))
+    (await exists(path.join(DIST_DIR, clean, "index.html")))
   );
 }
 
