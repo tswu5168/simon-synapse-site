@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const publishedProjectSlugs = [
+  "prompt-optimizer",
   "tianji-ziwei",
   "xiaosai-ai-lottery",
   "fifa-ai-prediction",
@@ -53,13 +54,14 @@ test("header omits the removed font-size switch", async ({ page }) => {
   );
 });
 
-test("home displays the six approved core projects in order", async ({
+test("home displays the seven approved core projects in order", async ({
   page,
 }) => {
   await page.goto("/");
   const section = page.locator('section[aria-labelledby="projects-heading"]');
-  await expect(section.locator(".content-card")).toHaveCount(6);
+  await expect(section.locator(".content-card")).toHaveCount(7);
   await expect(section.locator("h3")).toHaveText([
+    "賽腦爺 提示詞最佳話：免費、不存資料的提示詞改寫工具",
     "天紀紫微斗數：開源排盤與免費模型 AI 解盤",
     "小賽 AI 樂透預測：把預測變成可驗證研究",
     "Matt Pocock Skills 繁體中文互動速查手冊",
