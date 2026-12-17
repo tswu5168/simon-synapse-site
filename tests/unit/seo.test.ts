@@ -8,7 +8,8 @@ import {
 
 describe("SEO helpers", () => {
   it("builds production URLs", () => {
-    expect(absoluteUrl("/about")).toBe("https://simonsynapse.net/about");
+    expect(absoluteUrl("/about")).toBe("https://simonsynapse.net/about/");
+    expect(absoluteUrl("/rss.xml")).toBe("https://simonsynapse.net/rss.xml");
   });
 
   it("describes the approved author profile", () => {
@@ -30,7 +31,7 @@ describe("SEO helpers", () => {
       }),
     ).toMatchObject({
       "@type": "BlogPosting",
-      url: "https://simonsynapse.net/insights/test",
+      url: "https://simonsynapse.net/insights/test/",
       author: { name: "賽腦耶" },
     });
   });
@@ -48,7 +49,7 @@ describe("SEO helpers", () => {
       }),
     ).toMatchObject({
       "@type": "CreativeWork",
-      url: "https://simonsynapse.net/projects/fixture",
+      url: "https://simonsynapse.net/projects/fixture/",
       author: { name: "賽腦耶" },
     });
   });

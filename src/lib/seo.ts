@@ -1,7 +1,18 @@
 import { SITE } from "../config/site";
 
+/**
+ * Cloudflare Pages 把 /about 308 轉到 /about/（輸出是 about/index.html），
+ * 所以對外宣告的正式網址一律用結尾斜線版本，避免 Search Console「頁面會重新導向」。
+ * 有副檔名的路徑（/rss.xml、/images/x.png）維持原樣。
+ */
+export const withTrailingSlash = (path: string): string => {
+  const [base, rest = ""] = path.split(/(?=[?#])/);
+  if (base.endsWith("/") || /\.[a-z0-9]+$/i.test(base)) return path;
+  return `${base}/${rest}`;
+};
+
 export const absoluteUrl = (path: string): string =>
-  new URL(path, SITE.origin).toString();
+  new URL(withTrailingSlash(path), SITE.origin).toString();
 
 export function profileJsonLd() {
   return {

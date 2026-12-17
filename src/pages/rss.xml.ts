@@ -21,7 +21,7 @@ export async function GET(context: APIContext) {
       title: entry.data.title,
       description: entry.data.description,
       pubDate: entry.data.publishedAt,
-      link: `/insights/${entry.id.replace(/\.(md|mdx)$/, "")}`,
+      link: `/insights/${entry.id.replace(/\.(md|mdx)$/, "")}/`,
     })),
   });
 }

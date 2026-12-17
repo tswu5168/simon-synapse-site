@@ -5,7 +5,16 @@ import sitemap from "@astrojs/sitemap";
 export default defineConfig({
   site: "https://simonsynapse.net",
   output: "static",
-  integrations: [sitemap({ customPages: ["https://simonsynapse.net/ziwei/"] })],
+  integrations: [
+    sitemap({
+      customPages: ["https://simonsynapse.net/ziwei/"],
+      // Cloudflare Pages 會把 /about 308 到 /about/，sitemap 直接列最終網址
+      serialize(item) {
+        if (!item.url.endsWith("/")) item.url = `${item.url}/`;
+        return item;
+      },
+    }),
+  ],
   markdown: {
     processor: unified(),
   },
