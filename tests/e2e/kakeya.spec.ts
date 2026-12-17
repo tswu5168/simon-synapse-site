@@ -144,7 +144,7 @@ test("三個掛谷頁面都有獨立 SEO 資訊且不載入廣告", async ({ pag
     );
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",
-      `https://simonsynapse.net${mode.path}`,
+      `https://simonsynapse.net${mode.path}/`,
     );
     await expect(page.locator("main h1")).toHaveCount(1);
     await expect(page.locator(".adsbygoogle")).toHaveCount(0);
