@@ -22,7 +22,7 @@
 const FREE_MODELS = [
   "z-ai/glm-5.3:free",
   "google/gemma-4-31b-it:free",
-  "meta/muse-ember-1.1:free",
+  "prime-intellect/intellect-4:free", // 2026-12-21：meta/muse-ember-1.1:free 已下架，改用這個
   "nvidia/nemotron-3-ultra-550b-a55b:free",
   "nvidia/nemotron-3.5-super-vl:free",
   "google/gemma-4-26b-a4b-it:free",
