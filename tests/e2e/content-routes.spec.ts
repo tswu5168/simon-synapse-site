@@ -11,6 +11,7 @@ const publishedProjectSlugs = [
 ];
 const previewOnlyProjectSlugs = ["exam-roadmap"];
 const publishedInsightSlugs = [
+  "rework-order-who-holds-it",
   "first-article-inspection",
   "vibe-coding-kanban-smt-dip",
   "sovereign-ai-for-small-factories",
