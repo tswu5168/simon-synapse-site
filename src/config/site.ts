@@ -8,6 +8,7 @@ export const SITE = {
   disclaimer:
     "透過實用工具、資料研究與持續創作，建立可累積的數位資產。本站內容不構成投資、投注或收益保證。",
   githubUrl: "https://github.com/tswu5168",
+  contactEmail: "linuxwu@msn.com",
   locale: "zh-Hant-TW",
   defaultSocialImage: "/images/og/simon-synapse-default.png",
 } as const;

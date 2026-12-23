@@ -9,7 +9,7 @@ import { profileJsonLd } from "../lib/seo";
   description="一個以實作、查證與長期累積為核心的個人內容基地。"
   canonicalPath="/about"
   eyebrow="網站資訊"
-  updatedAt="2026 年 7 月 24 日"
+  updatedAt="2026 年 12 月 23 日"
   jsonLd={profileJsonLd()}
 >
   <section>
@@ -24,8 +24,25 @@ import { profileJsonLd } from "../lib/seo";
 
   <section>
     <h2>關於作者</h2>
+    <p class="motto" lang="en">A dreamer taking flight toward the future.</p>
     <p>
-      本站內容作者與最終編輯者為「{SITE.author}」。文章與作品源自個人的問題意識、實務經驗與創作發想，並以可讀、可查證的方式公開。
+      我是{SITE.author}。這個網站上的工具，是我和 AI 一起做出來的：要解決什麼問題、東西長什麼樣子、能不能上線，由我決定；AI 幫我寫程式、查資料、整理草稿。
+    </p>
+    <p>
+      做出來的東西有好有壞，我都照實寫。<a href="/projects/xiaosai-ai-lottery">樂透預測</a>做到最後，結論是「沒有模型證明優於隨機」；<a href="/projects/ssa-compressor">影片壓縮器</a>的實測沒有成功，案例頁也寫明了卡在哪裡。比起只展示漂亮的成果，我更想留下別人可以檢查的過程。
+    </p>
+  </section>
+
+  <section>
+    <h2>我做過什麼</h2>
+    <ul>
+      <li><a href="/projects/tianji-ziwei">天紀紫微斗數</a>：輸入生日就能排命盤，連台灣早年的夏令時間都會校正。</li>
+      <li><a href="/projects/prompt-optimizer">賽腦爺 提示詞最佳話</a>：打開就能改寫提示詞的免費工具，以開源專案改版而成。</li>
+      <li><a href="/projects/kakeya-3d-lab">掛谷猜想 3D 實驗室</a>：把一個數學難題做成可以轉動、可以調整的 3D 網頁。</li>
+      <li><a href="/projects/matt-pocock-skills-guide">Matt Pocock Skills 速查手冊</a>：把英文的 AI 程式技能逐項翻譯，整理成可以搜尋的繁體中文手冊。</li>
+    </ul>
+    <p>
+      其他作品都收在<a href="/projects">作品案例</a>，每一件都寫了做法、限制和目前狀態。想給意見或回報錯誤，請到<a href="/contact">聯絡頁面</a>。
     </p>
   </section>
 
@@ -52,3 +69,13 @@ import { profileJsonLd } from "../lib/seo";
 
   <p class="notice">{SITE.disclaimer}</p>
 </TrustPageLayout>
+
+<style>
+  .motto {
+    color: #2335c9;
+    font-size: clamp(1.35rem, 1.1rem + 1.1vw, 1.9rem);
+    font-weight: 800;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+</style>

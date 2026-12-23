@@ -9,14 +9,17 @@ import TrustPageLayout from "../layouts/TrustPageLayout.astro";
   description="提供網站內容、作品合作與錯誤回報的公開聯絡管道。"
   canonicalPath="/contact"
   eyebrow="網站資訊"
-  updatedAt="2026 年 7 月 24 日"
+  updatedAt="2026 年 12 月 23 日"
 >
   <section>
-    <h2>公開聯絡管道</h2>
+    <h2>聯絡方式</h2>
     <p>
-      目前請透過
+      請寄信到 <a class="contact-mail" href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>。
+    </p>
+    <p>
+      程式問題也可以透過{" "}
       <ExternalLink href={SITE.githubUrl}>GitHub 個人頁面</ExternalLink>
-      的公開專案、Issue 或個人檔案中已公開的管道聯絡。本站不在此刊登未經確認的電子郵件地址。
+      的公開專案或 Issue 回報。
     </p>
   </section>
 
@@ -37,3 +40,11 @@ import TrustPageLayout from "../layouts/TrustPageLayout.astro";
     </p>
   </section>
 </TrustPageLayout>
+
+<style>
+  .contact-mail {
+    font-size: 1.15em;
+    font-weight: 900;
+    overflow-wrap: anywhere;
+  }
+</style>
