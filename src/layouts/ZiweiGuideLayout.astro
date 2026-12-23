@@ -93,6 +93,8 @@ const jsonLd = {
         <aside class="g-disclaimer" aria-label="內容聲明">
           <strong>內容聲明</strong>
           <p>紫微斗數是傳統文化與自我覺察的參考工具，本頁內容僅供參考，不構成醫療、法律或投資建議。本站與倪海厦先生、漢唐中醫及其相關單位無任何關係。</p>
+          <strong>AI 協作揭露</strong>
+          <p>本頁文字與小工具由 AI 協助撰寫與製作；命盤由開源排盤引擎 iztro 計算，不是由 AI 產生。詳見<a href="/editorial-policy">編輯政策</a>。</p>
         </aside>
         </div>
       </div>
@@ -427,6 +429,11 @@ const jsonLd = {
 
   .g-disclaimer p {
     margin-block-end: 0;
+  }
+
+  .g-disclaimer p + strong {
+    display: block;
+    margin-block-start: 1rem;
   }
 
   .g-side-inner {
