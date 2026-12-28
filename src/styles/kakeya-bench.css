@@ -1,4 +1,4 @@
-/* 掛谷猜想互動頁：模型與調整桿放在同一個畫面 */
+/* 掛谷猜想三個頁面共用：模型與操作區放在同一個畫面 */
 .ki {
   --tilt: linear-gradient(90deg, #f0a000, #d8315b 50%, #2335c9);
   padding-block-end: clamp(2.5rem, 6vw, 4.5rem);
@@ -55,6 +55,51 @@
 .ki-tools { position: absolute; z-index: 3; right: 0.75rem; bottom: 0.75rem; display: flex; gap: 0.5rem; }
 .ki-tools button { min-width: 3rem; border: 1px solid #b9bac6; padding: 0 0.85rem; background: #fff; }
 .ki [hidden] { display: none; }
+
+/* 沉浸藝術：暗場 */
+.ki-dark { color: #fff; background: #0a0c1c; }
+.ki-dark .ki-view { min-height: clamp(20rem, 52svh, 34rem); }
+.ki-dark .ki-tools button { border-color: rgb(255 255 255 / 45%); color: #fff; background: rgb(10 12 28 / 80%); }
+.ki-dark .ki-tools button:hover { color: var(--text); background: #fff; }
+.ki .ki-dark .kakeya-static { opacity: 0.35; }
+.ki-dark:fullscreen { border-radius: 0; }
+
+.ki-choice { min-width: 0; margin: 0; border: 0; padding: 0; }
+.ki-choice legend { padding: 0 0 0.5rem; font-weight: 900; }
+.ki-choice > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.ki-choice input { position: absolute; opacity: 0; }
+
+.ki-choice span {
+  display: grid;
+  place-items: center;
+  gap: 0.35rem;
+  min-height: 3rem;
+  border: 2px solid #c9cad6;
+  border-radius: 8px;
+  padding: 0.5rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ki-choice span i { width: 100%; height: 0.7rem; border-radius: 99px; }
+.ki-choice span:hover { border-color: var(--text); }
+.ki-choice input:checked + span { border-color: var(--cyan); box-shadow: inset 0 0 0 1px var(--cyan); color: var(--cyan); }
+.ki-choice input:focus-visible + span { outline: 0.2rem solid var(--focus); outline-offset: 0.15rem; }
+
+/* 數學教學：步驟 */
+.ki-steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+.ki-steps button { width: 100%; min-width: 0; min-height: 2.75rem; border-color: #c9cad6; padding: 0; }
+.ki-steps button[aria-current] { border-color: var(--cyan); color: #fff; background: var(--cyan); }
+.ki .ki-now { margin-block-start: 0.5rem; font-weight: 700; }
+.ki-now span:first-child { color: var(--cyan); }
+.ki-lesson-body h2 { margin-block-end: 0.5rem; font-size: clamp(1.3rem, 1.05rem + 0.8vw, 1.6rem); }
+.ki-lesson-body p + p, .ki-lesson-body .ki-control { margin-block-start: 0.6rem; }
+.ki-actions button:disabled { border-color: #c9cad6; color: var(--text-muted); background: var(--band); cursor: not-allowed; }
+
+.ki-years { display: grid; gap: 0; margin: 0 0 1rem; padding: 0; list-style: none; }
+.ki-years li { display: grid; grid-template-columns: 4rem minmax(0, 1fr); gap: 1rem; border-top: 1px solid var(--border); padding-block: 0.7rem; }
+.ki-years b { color: var(--cyan); font-size: 1.15em; font-variant-numeric: tabular-nums; }
+.ki-limit .ki-links { margin-block-start: 1rem; }
 
 /* 即時數字 */
 .ki-read { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; color: #fff; background: var(--text); }
@@ -156,6 +201,9 @@
 /* 手機：按鈕緊接在模型下方，按了就看得到變化 */
 @media (max-width: 59.99rem) {
   .ki-actions { order: -1; }
+  .ki-lesson .ki-actions { order: 0; }
+  /* 各步驟文字長短不同，留固定高度，按鈕才不會一直跳動 */
+  .ki-lesson-body { min-height: 17rem; }
 }
 
 @media (max-width: 34rem) {

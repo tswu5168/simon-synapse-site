@@ -74,43 +74,43 @@ test("home displays the seven approved core projects in order", async ({
 
   await expect(
     section.getByRole("link", {
-      name: "開啟作品：天紀紫微斗數：開源排盤與免費模型 AI 解盤 （另開新視窗）",
+      name: "開啟作品 天紀紫微斗數：開源排盤與免費模型 AI 解盤 （另開新視窗）",
       exact: true,
     }),
   ).toHaveAttribute("href", "https://simonsynapse.net/ziwei/");
   await expect(
     section.getByRole("link", {
-      name: "開啟作品：小賽 AI 樂透預測：把預測變成可驗證研究 （另開新視窗）",
+      name: "開啟作品 小賽 AI 樂透預測：把預測變成可驗證研究 （另開新視窗）",
       exact: true,
     }),
   ).toHaveAttribute("href", "https://lotto.simonsynapse.net/");
   await expect(
     section.getByRole("link", {
-      name: "開啟作品：Matt Pocock Skills 繁體中文互動速查手冊 （另開新視窗）",
+      name: "開啟作品 Matt Pocock Skills 繁體中文互動速查手冊 （另開新視窗）",
       exact: true,
     }),
   ).toHaveAttribute("href", "https://mps.simonsynapse.net/");
   await expect(
     section.getByRole("link", {
-      name: "開啟作品：2026 世界盃 AI 預測：模型、賠率與結果追蹤 （另開新視窗）",
+      name: "開啟作品 2026 世界盃 AI 預測：模型、賠率與結果追蹤 （另開新視窗）",
       exact: true,
     }),
   ).toHaveAttribute("href", "https://sfiimfoan.simonsynapse.net/");
   await expect(
     section.getByRole("link", {
-      name: "開啟作品：小賽影片壓縮器：瀏覽器本機轉碼的實作與限制 （另開新視窗）",
+      name: "開啟作品 小賽影片壓縮器：瀏覽器本機轉碼的實作與限制 （另開新視窗）",
       exact: true,
     }),
   ).toHaveAttribute("href", "https://ssacompressor.simonsynapse.net/");
   await expect(
     section.getByRole("link", {
-      name: "閱讀案例：掛谷猜想 3D 實驗室：互動、沉浸與數學教學",
+      name: "閱讀案例 掛谷猜想 3D 實驗室：互動、沉浸與數學教學",
       exact: true,
     }),
   ).toHaveAttribute("href", "/projects/kakeya-3d-lab");
   await expect(
     section.getByRole("link", {
-      name: "開啟作品：掛谷猜想 3D 實驗室：互動、沉浸與數學教學 （另開新視窗）",
+      name: "開啟作品 掛谷猜想 3D 實驗室：互動、沉浸與數學教學 （另開新視窗）",
       exact: true,
     }),
   ).toHaveAttribute("href", "https://simonsynapse.net/kakeya/interactive");

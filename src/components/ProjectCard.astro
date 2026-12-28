@@ -37,8 +37,8 @@ const cover = covers[`../assets/projects/${slug}.webp`]?.default;
       <h3>{name}{subtitle && <><span class="sr-only">：</span><span class="work-sub">{subtitle}</span></>}</h3>
       <p class="work-desc">{entry.data.description}</p>
       <div class="work-foot">
-        <ExternalLink class="work-open" href={entry.data.projectUrl}>開啟作品<span class="sr-only">：{entry.data.title}</span></ExternalLink>
-        <a class="work-read" href={`/projects/${slug}`}>閱讀案例<span class="sr-only">：{entry.data.title}</span></a>
+        <ExternalLink class="work-open" href={entry.data.projectUrl}>開啟作品<span class="sr-only">{entry.data.title}</span></ExternalLink>
+        <a class="work-read" href={`/projects/${slug}`}>閱讀案例<span class="sr-only">{entry.data.title}</span></a>
         <span class:list={["work-status", { live: entry.data.status === "運作中" }]}>{entry.data.status}</span>
       </div>
     </div>

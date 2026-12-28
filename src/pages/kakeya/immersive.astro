@@ -1,265 +1,173 @@
 ---
 import KakeyaScene from "../../components/kakeya/KakeyaScene.astro";
 import KakeyaLayout from "../../layouts/KakeyaLayout.astro";
+import { KAKEYA_COLORS } from "../../lib/kakeya/looks";
+import "../../styles/kakeya-bench.css";
+
+const hex = (value: number) => `#${value.toString(16).padStart(6, "0")}`;
+const gradient = (palette: readonly number[]) =>
+  `linear-gradient(90deg, ${palette.map(hex).join(", ")})`;
+const shapes = [
+  ["burst", "煙火"],
+  ["orb", "光球"],
+  ["nebula", "星雲"],
+] as const;
 ---
 
 <KakeyaLayout
   title="掛谷猜想 3D 沉浸藝術"
-  description="以光線、深度與緩慢運動組成的三維沉浸畫面，從藝術視角感受掛谷集合容納所有方向的張力。"
+  description="以光線、深度與緩慢運動組成的三維沉浸畫面，可換排法與顏色、全螢幕欣賞並存成圖片，從藝術視角感受掛谷集合。"
   canonicalPath="/kakeya/immersive"
   activeMode="immersive"
 >
-  <article class="kakeya-page kakeya-immersive">
-    <section
-      class="kakeya-immersive-stage"
-      aria-labelledby="immersive-title"
-    >
-      <KakeyaScene label="掛谷猜想沉浸式光線模型" mode="immersive" />
-
-      <div class="kakeya-immersive__veil" aria-hidden="true"></div>
-      <header class="kakeya-immersive__copy">
-        <p class="kakeya-kicker">沉浸藝術</p>
+  <article class="ki">
+    <section class="ki-bench container" aria-labelledby="immersive-title">
+      <header class="ki-head">
         <h1 id="immersive-title">把無數方向收進一道光</h1>
-        <p>
-          每一道光代表一個方向。它們穿越同一小片空間，在稀薄與密集之間形成一件持續變化的數學光雕。
-        </p>
+        <p>每一道光代表一個方向。光線交會的地方互相疊亮，越擠越亮。</p>
       </header>
 
-      <div class="kakeya-immersive__controls">
-        <span
-          class="kakeya-motion-state"
-          data-motion-state="自動流動"
-          aria-live="polite">自動流動</span
-        >
-        <button id="immersive-toggle" type="button" aria-pressed="true">
-          暫停流動
-        </button>
+      <div class="ki-stage ki-dark" id="ki-stage">
+        <div class="ki-view">
+          <KakeyaScene label="掛谷猜想沉浸式光線模型" mode="immersive" />
+          <div class="ki-legend" aria-hidden="true">
+            <span>平躺</span><i id="legend-bar" style={`background:${gradient(KAKEYA_COLORS.dusk)}`}></i><span>直立</span>
+          </div>
+          <div class="ki-tools" role="group" aria-label="模型視角">
+            <button id="zoom-in" type="button" aria-label="放大模型">＋</button>
+            <button id="zoom-out" type="button" aria-label="縮小模型">－</button>
+            <button id="toggle-motion" type="button">暫停旋轉</button>
+            <button id="leave-fullscreen" type="button" hidden>離開全螢幕</button>
+          </div>
+        </div>
       </div>
 
-      <p class="kakeya-immersive__hint">拖曳探索角度，按下畫面即可暫停</p>
+      <section class="ki-panel" aria-labelledby="immersive-controls-title">
+        <h2 id="immersive-controls-title" class="sr-only">調整光線</h2>
+
+        <fieldset class="ki-choice">
+          <legend>排法</legend>
+          <div>
+            {shapes.map(([id, label], index) => (
+              <label><input type="radio" name="shape" value={id} checked={index === 0} /><span>{label}</span></label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset class="ki-choice">
+          <legend>顏色</legend>
+          <div>
+            {([["dusk", "暮色"], ["aurora", "極光"], ["moon", "月光"]] as const).map(([id, label], index) => (
+              <label>
+                <input type="radio" name="color" value={id} checked={index === 0} />
+                <span><i style={`background:${gradient(KAKEYA_COLORS[id])}`}></i>{label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <div class="ki-control" id="speed-row">
+          <label for="speed">旋轉速度</label>
+          <output for="speed" id="speed-output">慢</output>
+          <input id="speed" type="range" min="0.03" max="0.33" step="0.05" value="0.08" />
+          <span aria-hidden="true">很慢</span><span aria-hidden="true">快</span>
+        </div>
+
+        <div class="ki-actions">
+          <button id="fullscreen" class="ki-main" type="button">全螢幕欣賞</button>
+          <button id="save-image" type="button">存成圖片</button>
+        </div>
+        <p class="sr-only" id="save-status" role="status"></p>
+      </section>
     </section>
 
-    <section class="container kakeya-immersive__afterword" aria-labelledby="immersive-afterword-title">
+    <section class="container ki-why" aria-labelledby="immersive-afterword-title">
       <div>
-        <p class="kakeya-kicker">方向的空間</p>
-        <h2 id="immersive-afterword-title">看見方向的密度</h2>
-      </div>
-      <div class="kakeya-panel">
+        <h2 id="immersive-afterword-title">為什麼中間最亮</h2>
         <p>
-          這不是對定理的精確作圖，而是一種空間感受：方向可以極多、線段可以互相穿越，而承載它們的集合仍試圖縮得極小。
+          512 道光一樣長，各自指向不同的方向，全部擠在同一小塊空間裡。它們在中間交會得最密，所以那裡最亮；越往外，每個方向各走各的，光就散開了。
         </p>
-        <p class="kakeya-disclaimer">
-          畫面中的光暈、透明度與線段粗細屬於藝術表現，不代表集合的實際測度或維度。
+        <p>
+          這正是掛谷猜想迷人的地方：方向可以有無限多個，裝得下它們的空間卻可以小得驚人。
         </p>
+        <p class="ki-links">
+          <a href="/kakeya/interactive">自己動手調整模型</a>
+          <a href="/kakeya/learn">用六個步驟看懂數學</a>
+        </p>
+      </div>
+      <div class="ki-limit">
+        <h3>這是藝術，不是圖表</h3>
+        <ul>
+          <li>亮度、顏色和粗細是為了好看，不代表真正的體積或維度。</li>
+          <li>畫面只有 512 個方向，真正的掛谷集合需要每一個方向。</li>
+        </ul>
       </div>
     </section>
   </article>
 </KakeyaLayout>
 
 <script>
+  import { KAKEYA_COLORS, KAKEYA_SHAPES } from "../../lib/kakeya/looks";
+  import { fillSlider, startKakeyaPage } from "../../lib/kakeya/page";
   import { MODE_PRESETS } from "../../lib/kakeya/presets";
-  import { mountKakeyaScene } from "../../lib/kakeya/scene";
-  import type { KakeyaSceneController } from "../../lib/kakeya/types";
 
-  const host = document.querySelector<HTMLElement>(
-    '[data-kakeya-host][data-mode="immersive"]',
-  );
-  const stage = document.querySelector<HTMLElement>(
-    ".kakeya-immersive-stage",
-  );
-  const toggle =
-    document.querySelector<HTMLButtonElement>("#immersive-toggle");
-  const state = document.querySelector<HTMLElement>("[data-motion-state]");
-  const motionQuery = matchMedia("(prefers-reduced-motion: reduce)");
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const { scene, reduced } = startKakeyaPage({
+    ...MODE_PRESETS.immersive,
+    ...KAKEYA_SHAPES.burst,
+    palette: KAKEYA_COLORS.dusk,
+  });
+  const chosen = (name: string) =>
+    document.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)!.value;
 
-  let scene: KakeyaSceneController | undefined;
-  let paused = motionQuery.matches;
-
-  const showFallback = () => {
-    if (!host) return;
-    host.dataset.state = "error";
-    host.querySelector<HTMLElement>("[data-kakeya-loading]")?.setAttribute(
-      "hidden",
-      "",
-    );
-    host.querySelector<HTMLElement>("[data-kakeya-error]")?.removeAttribute(
-      "hidden",
-    );
+  const applyLook = () => {
+    const palette = KAKEYA_COLORS[chosen("color") as keyof typeof KAKEYA_COLORS];
+    scene?.update({ ...KAKEYA_SHAPES[chosen("shape") as keyof typeof KAKEYA_SHAPES], palette });
+    $("legend-bar").style.background = `linear-gradient(90deg, ${palette
+      .map((value) => `#${value.toString(16).padStart(6, "0")}`)
+      .join(", ")})`;
   };
+  document
+    .querySelectorAll('input[name="shape"], input[name="color"]')
+    .forEach((input) => input.addEventListener("change", applyLook));
 
-  if (host) {
-    try {
-      scene = mountKakeyaScene(host, MODE_PRESETS.immersive);
-    } catch {
-      showFallback();
+  const speed = $<HTMLInputElement>("speed");
+  const applySpeed = () => {
+    const value = Number(speed.value);
+    const label = value < 0.05 ? "很慢" : value < 0.15 ? "慢" : value < 0.25 ? "中等" : "快";
+    $<HTMLOutputElement>("speed-output").value = label;
+    speed.setAttribute("aria-valuetext", label);
+    fillSlider(speed);
+    scene?.update({ rotationSpeed: value });
+  };
+  speed.addEventListener("input", applySpeed);
+  applySpeed();
+  // 系統設定為減少動態時，畫面不會自己旋轉，速度就不用調
+  const syncSpeed = () => { $("speed-row").hidden = reduced.matches; };
+  reduced.addEventListener("change", syncSpeed);
+  syncSpeed();
+
+  const stage = $("ki-stage");
+  const enter = $<HTMLButtonElement>("fullscreen");
+  const leave = $<HTMLButtonElement>("leave-fullscreen");
+  enter.hidden = !document.fullscreenEnabled;
+  enter.addEventListener("click", () => { void stage.requestFullscreen().catch(() => { enter.hidden = true; }); });
+  leave.addEventListener("click", () => { void document.exitFullscreen(); });
+  document.addEventListener("fullscreenchange", () => {
+    leave.hidden = document.fullscreenElement !== stage;
+  });
+
+  $("save-image").addEventListener("click", async () => {
+    const blob = await scene?.snapshot();
+    if (!blob) {
+      $("save-status").textContent = "沒有存成功，請再試一次。";
+      return;
     }
-  }
-
-  const syncMotionUi = () => {
-    if (!state || !toggle) return;
-    const label = motionQuery.matches
-      ? "靜態模式"
-      : paused
-        ? "已暫停"
-        : "自動流動";
-    state.dataset.motionState = label;
-    state.textContent = label;
-    toggle.setAttribute(
-      "aria-pressed",
-      String(!motionQuery.matches && !paused),
-    );
-    toggle.textContent = motionQuery.matches
-      ? "減少動態：保持靜態"
-      : paused
-        ? "繼續流動"
-        : "暫停流動";
-  };
-
-  const pauseScene = () => {
-    paused = true;
-    scene?.setPaused(true);
-    syncMotionUi();
-  };
-
-  toggle?.addEventListener("click", () => {
-    if (motionQuery.matches) return;
-    paused = !paused;
-    scene?.setPaused(paused);
-    syncMotionUi();
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "kakeya-light.png";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+    $("save-status").textContent = "圖片已下載。";
   });
-  stage?.addEventListener("pointerdown", pauseScene);
-  motionQuery.addEventListener("change", () => {
-    paused = motionQuery.matches;
-    scene?.setReducedMotion(motionQuery.matches);
-    scene?.setPaused(paused);
-    syncMotionUi();
-  });
-
-  scene?.setPaused(paused);
-  syncMotionUi();
-  window.addEventListener("pagehide", () => scene?.destroy(), { once: true });
 </script>
-
-<style>
-  .kakeya-immersive-stage {
-    position: relative;
-    min-height: max(38rem, calc(100svh - var(--header-height) - 4rem));
-    overflow: hidden;
-    border-bottom: 1px solid var(--border);
-    /* 光雕本身需要暗場：舞台內改用淺色文字 */
-    --text: #f4f5fb;
-    --text-muted: #c9ccdd;
-    --cyan: #aab4ff;
-    --cyan-strong: #c6ccff;
-    --border: rgb(255 255 255 / 28%);
-    color: var(--text);
-    background: #02030b;
-  }
-
-  .kakeya-immersive-stage :global(button) {
-    border-color: #fff;
-    color: #fff;
-    background: transparent;
-  }
-
-  .kakeya-immersive-stage :global(button:hover) {
-    color: #15151c;
-    background: #fff;
-  }
-
-  .kakeya-immersive-stage::after {
-    position: absolute;
-    z-index: 2;
-    inset: 0;
-    background:
-      linear-gradient(90deg, rgb(2 3 11 / 88%) 0%, transparent 64%),
-      linear-gradient(0deg, rgb(2 3 11 / 72%) 0%, transparent 42%);
-    content: "";
-    pointer-events: none;
-  }
-
-  .kakeya-immersive__veil {
-    position: absolute;
-    z-index: 3;
-    inset: 0;
-    background: radial-gradient(circle at 74% 44%, transparent 0 18%, rgb(2 3 11 / 30%) 70%);
-    pointer-events: none;
-  }
-
-  .kakeya-immersive__copy,
-  .kakeya-immersive__controls,
-  .kakeya-immersive__hint {
-    position: absolute;
-    z-index: 4;
-  }
-
-  .kakeya-immersive__copy {
-    inset: clamp(2rem, 7vw, 6rem) auto auto max(1rem, calc((100% - var(--content-width)) / 2));
-    width: min(42rem, calc(100% - 2rem));
-    pointer-events: none;
-  }
-
-  .kakeya-immersive__copy h1 {
-    max-width: 10ch;
-    text-shadow: 0 0.2rem 2rem rgb(2 3 11 / 90%);
-  }
-
-  .kakeya-immersive__copy p:last-child {
-    max-width: 35rem;
-    color: var(--text-muted);
-  }
-
-  .kakeya-immersive__controls {
-    inset: auto auto clamp(1.25rem, 4vw, 3rem) max(1rem, calc((100% - var(--content-width)) / 2));
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
-  .kakeya-motion-state {
-    display: inline-flex;
-    align-items: center;
-    min-height: 3rem;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 0.45rem 0.9rem;
-    color: var(--cyan-strong);
-    background: rgb(5 8 22 / 80%);
-  }
-
-  .kakeya-immersive__hint {
-    inset: auto max(1rem, calc((100% - var(--content-width)) / 2)) clamp(1.25rem, 4vw, 3rem) auto;
-    margin: 0;
-    color: var(--text-muted);
-    font-size: 0.82em;
-    pointer-events: none;
-  }
-
-  .kakeya-immersive__afterword {
-    display: grid;
-    gap: 1.5rem;
-    padding-block: clamp(3rem, 8vw, 7rem);
-  }
-
-  @media (max-width: 43.99rem) {
-    .kakeya-immersive-stage::after {
-      background: linear-gradient(0deg, rgb(2 3 11 / 88%), transparent 74%);
-    }
-
-    .kakeya-immersive__copy {
-      top: 2.5rem;
-    }
-
-    .kakeya-immersive__copy p:last-child,
-    .kakeya-immersive__hint {
-      display: none;
-    }
-  }
-
-  @media (min-width: 56rem) {
-    .kakeya-immersive__afterword {
-      grid-template-columns: minmax(16rem, 0.65fr) minmax(28rem, 1.35fr);
-    }
-  }
-</style>

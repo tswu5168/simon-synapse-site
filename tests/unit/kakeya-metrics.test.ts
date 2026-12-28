@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createSegmentInstances, sampleSphereDirections } from "../../src/lib/kakeya/math";
-import { largestGapDegrees, nearestLine, occupiedShare } from "../../src/lib/kakeya/metrics";
+import { filledShareOfBall, largestGapDegrees, nearestLine, occupiedShare } from "../../src/lib/kakeya/metrics";
 
 const segment = (x: number) => ({
   center: { x, y: 0, z: 0 },
@@ -35,6 +35,17 @@ describe("掛谷模型的即時數字", () => {
     // 兩根平行圓柱，圓心距等於半徑：交集面積比 = 2/3 − √3/(2π)
     const lens = 2 / 3 - Math.sqrt(3) / (2 * Math.PI);
     expect(occupiedShare([segment(0), segment(0.01)], 0.01, 40000)).toBeCloseTo(1 - lens / 2, 2);
+  });
+
+  it("一根線段占外圍圓球的比例等於體積公式", () => {
+    expect(filledShareOfBall([segment(0)], 0.02)).toBeCloseTo((Math.PI * 0.0004) / (Math.PI / 6), 8);
+  });
+
+  it("細管越細，填滿圓球的比例越小", () => {
+    const all = createSegmentInstances({ count: 512, dispersion: 0, seed: 21 });
+    expect(filledShareOfBall(all, 0.003)).toBeLessThan(0.05);
+    expect(filledShareOfBall(all, 0.02)).toBeGreaterThan(0.4);
+    expect(filledShareOfBall(all, 0.025)).toBeLessThan(1);
   });
 
   it("全部穿過中心時，比散開時更省空間", () => {

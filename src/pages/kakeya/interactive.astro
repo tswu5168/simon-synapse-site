@@ -2,7 +2,7 @@
 import ExternalLink from "../../components/ExternalLink.astro";
 import KakeyaScene from "../../components/kakeya/KakeyaScene.astro";
 import KakeyaLayout from "../../layouts/KakeyaLayout.astro";
-import "../../styles/kakeya-interactive.css";
+import "../../styles/kakeya-bench.css";
 ---
 
 <KakeyaLayout
@@ -126,47 +126,32 @@ import "../../styles/kakeya-interactive.css";
 <script>
   import { createSegmentInstances } from "../../lib/kakeya/math";
   import { largestGapDegrees, nearestLine, occupiedShare } from "../../lib/kakeya/metrics";
+  import { fillSlider, startKakeyaPage } from "../../lib/kakeya/page";
   import { MODE_PRESETS } from "../../lib/kakeya/presets";
-  import { mountKakeyaScene } from "../../lib/kakeya/scene";
-  import type { Direction3, KakeyaView } from "../../lib/kakeya/types";
+  import type { Direction3 } from "../../lib/kakeya/types";
 
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const preset = MODE_PRESETS.interactive;
-  const host = document.querySelector<HTMLElement>('[data-kakeya-host][data-mode="interactive"]')!;
+  const { host, scene, reduced, setPaused } = startKakeyaPage(preset);
   const count = $<HTMLInputElement>("direction-count");
   const radius = $<HTMLInputElement>("tube-radius");
   const spread = $<HTMLInputElement>("dispersion");
-  const motion = $<HTMLButtonElement>("toggle-motion");
   const pickButton = $<HTMLButtonElement>("pick-direction");
   const pickResult = $("pick-result");
 
-  let scene: KakeyaView | undefined;
-  let paused = false;
   let pick: Direction3 | null = null;
   let pending = 0;
 
-  try {
-    scene = mountKakeyaScene(host, preset);
-  } catch {
-    host.dataset.state = "error";
-    host.querySelector("[data-kakeya-loading]")?.setAttribute("hidden", "");
-    host.querySelector("[data-kakeya-error]")?.removeAttribute("hidden");
-  }
-
-  const fill = (input: HTMLInputElement) => {
-    const share = (Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min));
-    input.style.setProperty("--fill", `${share * 100}%`);
-  };
-
   const labels = () => {
     const thickness = `長度的 ${(Number(radius.value) * 200).toFixed(1)}%`;
+    const scattered = `${Math.round(Number(spread.value) * 100)}%`;
     $<HTMLOutputElement>("direction-count-output").value = `${count.value} 根`;
     $<HTMLOutputElement>("tube-radius-output").value = thickness;
-    $<HTMLOutputElement>("dispersion-output").value = `${Math.round(Number(spread.value) * 100)}%`;
+    $<HTMLOutputElement>("dispersion-output").value = scattered;
     count.setAttribute("aria-valuetext", `${count.value} 根`);
     radius.setAttribute("aria-valuetext", thickness);
-    spread.setAttribute("aria-valuetext", `${Math.round(Number(spread.value) * 100)}%`);
-    [count, radius, spread].forEach(fill);
+    spread.setAttribute("aria-valuetext", scattered);
+    [count, radius, spread].forEach(fillSlider);
   };
 
   // 同一個畫面更新內只重算一次
@@ -209,39 +194,14 @@ import "../../styles/kakeya-interactive.css";
     pick = { x: Math.cos(angle) * flat, y, z: Math.sin(angle) * flat };
   };
 
-  const setPaused = (value: boolean) => {
-    paused = value;
-    scene?.setPaused(paused);
-    motion.textContent = paused ? "繼續旋轉" : "暫停旋轉";
-  };
-
   [count, radius, spread].forEach((input) => input.addEventListener("input", apply));
   pickButton.addEventListener("click", () => { choose(); apply(); });
-  motion.addEventListener("click", () => setPaused(!paused));
-  $("zoom-in").addEventListener("click", () => scene?.zoomBy(0.85));
-  $("zoom-out").addEventListener("click", () => scene?.zoomBy(1 / 0.85));
   $("reset-scene").addEventListener("click", () => {
     set(preset.count, preset.tubeRadius, preset.dispersion);
     pick = null;
     setPaused(false);
     scene?.resetView();
     apply();
-  });
-
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const syncMotion = () => { motion.hidden = reduced.matches; };
-  reduced.addEventListener("change", syncMotion);
-  syncMotion();
-
-  host.querySelector("canvas")?.addEventListener("keydown", (event) => {
-    const turn: Record<string, [number, number]> = {
-      ArrowLeft: [-0.15, 0], ArrowRight: [0.15, 0], ArrowUp: [0, -0.12], ArrowDown: [0, 0.12],
-    };
-    if (turn[event.key]) scene?.orbitBy(...turn[event.key]);
-    else if (event.key === "+" || event.key === "=") scene?.zoomBy(0.85);
-    else if (event.key === "-") scene?.zoomBy(1 / 0.85);
-    else return;
-    event.preventDefault();
   });
 
   // 裝置較慢時場景會自動減少線段，調整桿要跟著顯示實際數量
@@ -262,5 +222,4 @@ import "../../styles/kakeya-interactive.css";
   });
 
   apply();
-  window.addEventListener("pagehide", () => scene?.destroy(), { once: true });
 </script>

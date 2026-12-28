@@ -1,10 +1,3 @@
-:root {
-  --kakeya-panel: #ffffff;
-  --kakeya-panel-strong: #f2f2f5;
-  --kakeya-line: #2c2f45;
-  --kakeya-stage: #101220;
-}
-
 .kakeya-mode-nav {
   position: sticky;
   z-index: 15;
@@ -61,41 +54,6 @@
   border-color: var(--cyan);
   color: #fff;
   background: var(--cyan);
-}
-
-.kakeya-page {
-  position: relative;
-  isolation: isolate;
-}
-
-.kakeya-hero {
-  display: grid;
-  gap: clamp(1.5rem, 4vw, 3rem);
-  padding-block: clamp(2.5rem, 7vw, 6rem);
-}
-
-.kakeya-hero__copy {
-  align-self: center;
-}
-
-.kakeya-hero__copy p {
-  max-width: 43rem;
-  color: var(--text-muted);
-}
-
-.kakeya-kicker {
-  margin-block-end: 0.75rem;
-  color: var(--cyan);
-  font-size: 0.95em;
-  font-weight: 800;
-}
-
-.kakeya-stage {
-  position: relative;
-  min-height: clamp(24rem, 62vw, 43rem);
-  overflow: hidden;
-  border-radius: 14px;
-  background: var(--kakeya-stage);
 }
 
 .kakeya-scene,
@@ -175,58 +133,6 @@
   display: none;
 }
 
-.kakeya-panel {
-  border-radius: var(--radius-lg);
-  padding: clamp(1.1rem, 2.5vw, 1.75rem);
-  background: var(--band);
-  container-type: inline-size;
-}
-
-.kakeya-panel > :last-child {
-  margin-block-end: 0;
-}
-
-.kakeya-control-grid {
-  display: grid;
-  gap: 1rem;
-}
-
-.kakeya-control {
-  display: grid;
-  gap: 0.4rem;
-}
-
-.kakeya-control__heading {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.kakeya-control output {
-  color: var(--cyan);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.kakeya-control input[type="range"] {
-  width: 100%;
-  min-height: 2.75rem;
-  accent-color: var(--cyan);
-}
-
-.kakeya-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-
-.kakeya-disclaimer {
-  border-inline-start: 0.25rem solid var(--text);
-  padding: 0.8rem 1rem;
-  color: var(--text-muted);
-  background: var(--band);
-}
-
 @media (max-width: 43.99rem) {
   .kakeya-mode-nav__inner {
     align-items: stretch;
@@ -251,14 +157,7 @@
   .kakeya-mode-nav a {
     min-width: 0;
     padding-inline: 0.35rem;
-    font-size: 0.82em;
-  }
-}
-
-@media (min-width: 56rem) {
-  .kakeya-hero {
-    grid-template-columns: minmax(18rem, 0.78fr) minmax(30rem, 1.35fr);
-    align-items: center;
+    font-size: max(0.82em, 15px);
   }
 }
 

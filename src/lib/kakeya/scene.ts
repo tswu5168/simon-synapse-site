@@ -1,4 +1,5 @@
 import {
+  AdditiveBlending,
   Color,
   CylinderGeometry,
   DirectionalLight,
@@ -7,12 +8,11 @@ import {
   Group,
   HemisphereLight,
   InstancedMesh,
+  Matrix4,
   Mesh,
   MeshBasicMaterial,
-  Matrix4,
   MeshStandardMaterial,
   PerspectiveCamera,
-  PointLight,
   Quaternion,
   Scene,
   Spherical,
@@ -34,16 +34,11 @@ import type {
 } from "./types";
 
 const UP = new Vector3(0, 1, 0);
-const CYAN = new Color(0x58e6ff);
-const VIOLET = new Color(0x9b7bff);
-const MAGENTA = new Color(0xff5fd2);
-// 淺色主題：平躺 → 斜 → 直立（與頁面上的圖例一致）
-const TILT_FLAT = new Color(0xf0a000);
-const TILT_MIDDLE = new Color(0xd8315b);
-const TILT_UPRIGHT = new Color(0x2335c9);
+// 平躺 → 斜 → 直立（與頁面上的圖例一致）
+const TILT_PALETTE = [0xf0a000, 0xd8315b, 0x2335c9] as const;
 const PICK_LINE = new Color(0x15151c);
 const PICK_NEAREST = new Color(0xd0103f);
-const LIGHT_DISTANCE = 2.35;
+const VIEW_DISTANCE = 2.35;
 
 function showSceneError(host: HTMLElement) {
   host.querySelector<HTMLElement>("[data-kakeya-loading]")?.setAttribute(
@@ -81,29 +76,15 @@ export function mountKakeyaScene(
   controls.enablePan = false;
   controls.minDistance = 1.15;
   controls.maxDistance = 4.5;
-
-  const light = initial.theme === "light";
-  if (light) {
-    // 直向滑動留給頁面捲動，橫向拖曳與雙指才控制模型
-    canvas.style.touchAction = "pan-y";
-  }
+  // 直向滑動留給頁面捲動，橫向拖曳與雙指才控制模型
+  canvas.style.touchAction = "pan-y";
 
   const root = new Group();
   scene.add(root);
-  if (light) {
-    scene.add(new HemisphereLight(0xffffff, 0xb9bccb, 2.3));
-    const sun = new DirectionalLight(0xffffff, 1.9);
-    sun.position.set(1.5, 3, 2);
-    scene.add(sun);
-  } else {
-    scene.add(new HemisphereLight(0xa8f4ff, 0x12082b, 2.1));
-    const keyLight = new PointLight(0x58e6ff, 9, 6);
-    keyLight.position.set(1.7, 1.4, 1.9);
-    scene.add(keyLight);
-    const rimLight = new PointLight(0xff5fd2, 7, 5);
-    rimLight.position.set(-1.5, -0.8, -1.4);
-    scene.add(rimLight);
-  }
+  scene.add(new HemisphereLight(0xffffff, 0xb9bccb, 2.3));
+  const sun = new DirectionalLight(0xffffff, 1.9);
+  sun.position.set(1.5, 3, 2);
+  scene.add(sun);
 
   let tubes: InstancedMesh | undefined;
   let markers: Mesh[] = [];
@@ -131,6 +112,15 @@ export function mountKakeyaScene(
     });
     markers = [];
   };
+  const removeTubes = () => {
+    if (!tubes) return;
+    root.remove(tubes);
+    tubes.geometry.dispose();
+    (tubes.material as Material).dispose();
+    tubes.dispose();
+    tubes = undefined;
+  };
+
   let activeConfig = initial;
   let controller: KakeyaSceneController;
   let qualityUpdatePending = false;
@@ -145,37 +135,22 @@ export function mountKakeyaScene(
   const adapter = {
     rebuild(config: KakeyaSceneConfig) {
       activeConfig = config;
-      if (tubes) {
-        root.remove(tubes);
-        tubes.geometry.dispose();
-        (tubes.material as Material).dispose();
-      }
+      removeTubes();
+      removeMarkers();
 
+      const glow = config.theme === "glow";
       renderer.setClearColor(config.background, 1);
-      scene.fog = new FogExp2(config.background, light ? 0.13 : 0.32);
+      scene.fog = glow ? null : new FogExp2(config.background, 0.13);
 
-      const geometry = new CylinderGeometry(1, 1, 1, light ? 12 : 8, 1, !light);
-      const material = light
-        ? new MeshStandardMaterial({ color: 0xffffff, metalness: 0, roughness: 0.55 })
-        : new MeshStandardMaterial({
-        color: 0xffffff,
-        emissive: config.mode === "immersive" ? 0x4d267a : 0x172f74,
-        emissiveIntensity: config.mode === "immersive" ? 1.15 : 0.72,
-        metalness: 0.15,
-        opacity: config.mode === "immersive" ? 0.42 : 0.72,
-        roughness: 0.28,
-        transparent: true,
-        depthWrite: config.mode !== "immersive",
-      });
-
-      tubes = new InstancedMesh(geometry, material, config.count);
-      tubes.instanceMatrix.setUsage(DynamicDrawUsage);
-      const matrix = new Matrix4();
-      const quaternion = new Quaternion();
-      const scale = new Vector3();
-      const position = new Vector3();
-      const direction = new Vector3();
-      const color = new Color();
+      const geometry = new CylinderGeometry(1, 1, 1, glow ? 6 : 12);
+      const material = glow
+        ? new MeshBasicMaterial({
+            blending: AdditiveBlending,
+            depthWrite: false,
+            opacity: 0.2,
+            transparent: true,
+          })
+        : new MeshStandardMaterial({ metalness: 0, roughness: 0.55 });
 
       const segments = createSegmentInstances({
         count: config.count,
@@ -186,6 +161,18 @@ export function mountKakeyaScene(
         ? nearestLine(segments.map((segment) => segment.direction), config.pick).index
         : -1;
       const paper = new Color(config.background);
+      const [flat, middle, upright] = (config.palette ?? TILT_PALETTE).map(
+        (value) => new Color(value),
+      );
+
+      const mesh = new InstancedMesh(geometry, material, config.count);
+      mesh.instanceMatrix.setUsage(DynamicDrawUsage);
+      const matrix = new Matrix4();
+      const quaternion = new Quaternion();
+      const scale = new Vector3();
+      const position = new Vector3();
+      const direction = new Vector3();
+      const color = new Color();
 
       segments.forEach((segment, index) => {
         direction.set(
@@ -197,28 +184,21 @@ export function mountKakeyaScene(
         position.set(segment.center.x, segment.center.y, segment.center.z);
         scale.set(config.tubeRadius, segment.length, config.tubeRadius);
         matrix.compose(position, quaternion, scale);
-        tubes?.setMatrixAt(index, matrix);
+        mesh.setMatrixAt(index, matrix);
 
-        if (light) {
-          const tilt = Math.abs(segment.direction.y);
-          if (tilt < 0.5) color.copy(TILT_FLAT).lerp(TILT_MIDDLE, tilt * 2);
-          else color.copy(TILT_MIDDLE).lerp(TILT_UPRIGHT, (tilt - 0.5) * 2);
-          if (picked >= 0) color.lerp(paper, 0.82);
-          tubes?.setColorAt(index, color);
-          return;
-        }
-
-        const phase = index / Math.max(1, config.count - 1);
-        if (phase < 0.5) color.copy(CYAN).lerp(VIOLET, phase * 2);
-        else color.copy(VIOLET).lerp(MAGENTA, (phase - 0.5) * 2);
-        tubes?.setColorAt(index, color);
+        const tilt = Math.abs(segment.direction.y);
+        if (tilt < 0.5) color.copy(flat).lerp(middle, tilt * 2);
+        else color.copy(middle).lerp(upright, (tilt - 0.5) * 2);
+        if (picked >= 0) color.lerp(paper, 0.82);
+        mesh.setColorAt(index, color);
       });
 
-      tubes.instanceMatrix.needsUpdate = true;
-      if (tubes.instanceColor) tubes.instanceColor.needsUpdate = true;
-      root.add(tubes);
+      mesh.count = Math.min(config.count, config.visible ?? config.count);
+      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      tubes = mesh;
+      root.add(mesh);
 
-      removeMarkers();
       if (config.pick && picked >= 0) {
         const nearest = segments[picked];
         addMarker(
@@ -256,8 +236,7 @@ export function mountKakeyaScene(
     },
     dispose() {
       removeMarkers();
-      tubes?.geometry.dispose();
-      (tubes?.material as Material | undefined)?.dispose();
+      removeTubes();
       controls.dispose();
       renderer.dispose();
     },
@@ -270,8 +249,9 @@ export function mountKakeyaScene(
     cancelFrame: (id) => cancelAnimationFrame(id),
   });
 
-  let zoom = 1;
-  const fitDistance = () => LIGHT_DISTANCE / Math.min(1, camera.aspect);
+  // 直式或窄畫面時拉遠一點，模型才不會被左右切掉
+  const fitDistance = () =>
+    (VIEW_DISTANCE * (initial.theme === "glow" ? 0.8 : 1)) / Math.min(1, camera.aspect);
   const setDistance = (distance: number) => {
     camera.position.setLength(
       Math.min(controls.maxDistance, Math.max(controls.minDistance, distance)),
@@ -282,11 +262,11 @@ export function mountKakeyaScene(
   const resize = () => {
     const width = Math.max(host.clientWidth, 1);
     const height = Math.max(host.clientHeight, 1);
-    if (light) zoom = camera.position.length() / fitDistance();
+    const zoom = camera.position.length() / fitDistance();
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    if (light) setDistance(fitDistance() * zoom);
+    setDistance(fitDistance() * zoom);
     controller.renderOnce();
   };
 
@@ -304,14 +284,42 @@ export function mountKakeyaScene(
   };
   const resetView = () => {
     camera.position.set(1.9, 1.35, 2.15);
-    setDistance(light ? fitDistance() : camera.position.length());
+    setDistance(fitDistance());
     controller.renderOnce();
+  };
+  const snapshot = async () => {
+    // 存檔用的圖固定約 2400 px 寬，不受目前視窗大小影響
+    const ratio = renderer.getPixelRatio();
+    const longest = Math.max(host.clientWidth, host.clientHeight, 1);
+    renderer.setPixelRatio(Math.max(ratio, 2400 / longest));
+    resize();
+    // 畫完立刻讀取；瀏覽器在下一個畫面更新前就會清掉畫布
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/png"),
+    );
+    renderer.setPixelRatio(ratio);
+    resize();
+    return blob;
+  };
+
+  const turns: Record<string, [number, number]> = {
+    ArrowLeft: [-0.15, 0],
+    ArrowRight: [0.15, 0],
+    ArrowUp: [0, -0.12],
+    ArrowDown: [0, 0.12],
+  };
+  const onKeydown = (event: KeyboardEvent) => {
+    if (turns[event.key]) orbitBy(...turns[event.key]);
+    else if (event.key === "+" || event.key === "=") zoomBy(0.85);
+    else if (event.key === "-") zoomBy(1 / 0.85);
+    else return;
+    event.preventDefault();
+    event.stopPropagation();
   };
   // 滾輪留給頁面捲動；按住 Ctrl（觸控板雙指縮放也是）才縮放模型
   const onWheel = (event: WheelEvent) => {
     if (!event.ctrlKey) event.stopPropagation();
   };
-  if (light) host.addEventListener("wheel", onWheel, { capture: true, passive: true });
 
   const motionQuery = matchMedia("(prefers-reduced-motion: reduce)");
   const onMotionPreference = (event: MediaQueryListEvent) =>
@@ -334,6 +342,7 @@ export function mountKakeyaScene(
       "hidden",
       "",
     );
+    host.dataset.state = "ready";
     renderer.resetState();
     controller.update({});
     controller.setVisible(document.visibilityState !== "hidden");
@@ -344,12 +353,14 @@ export function mountKakeyaScene(
   controls.addEventListener("change", controller.renderOnce);
   motionQuery.addEventListener("change", onMotionPreference);
   document.addEventListener("visibilitychange", onVisibility);
+  host.addEventListener("wheel", onWheel, { capture: true, passive: true });
+  canvas.addEventListener("keydown", onKeydown);
   canvas.addEventListener("webglcontextlost", onContextLost);
   canvas.addEventListener("webglcontextrestored", onContextRestored);
 
   controller.setReducedMotion(motionQuery.matches);
   resize();
-  if (light) resetView();
+  resetView();
   host.dataset.ready = "true";
   host.dataset.state = "ready";
   host.dataset.quality = "full";
@@ -363,13 +374,15 @@ export function mountKakeyaScene(
     zoomBy,
     orbitBy,
     resetView,
+    snapshot,
     destroy() {
       live = false;
-      host.removeEventListener("wheel", onWheel, { capture: true });
       resizeObserver.disconnect();
       controls.removeEventListener("change", controller.renderOnce);
       motionQuery.removeEventListener("change", onMotionPreference);
       document.removeEventListener("visibilitychange", onVisibility);
+      host.removeEventListener("wheel", onWheel, { capture: true });
+      canvas.removeEventListener("keydown", onKeydown);
       canvas.removeEventListener("webglcontextlost", onContextLost);
       canvas.removeEventListener("webglcontextrestored", onContextRestored);
       controller.destroy();

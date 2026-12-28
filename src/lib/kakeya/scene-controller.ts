@@ -74,7 +74,9 @@ export function createKakeyaSceneController(
   return {
     update(patch) {
       if (destroyed) return;
-      config = clampSceneConfig({ ...config, ...patch });
+      const next = clampSceneConfig({ ...config, ...patch });
+      if (next.rotationSpeed !== config.rotationSpeed) resumeFromCurrent = true;
+      config = next;
       options.adapter.rebuild(config);
       options.adapter.render(currentRotation);
       scheduleFrame();

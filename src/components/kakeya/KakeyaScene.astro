@@ -6,10 +6,6 @@ interface Props {
 
 const { label, mode } = Astro.props;
 const descriptionId = `kakeya-${mode}-description`;
-const howTo =
-  mode === "interactive"
-    ? "可拖曳或按方向鍵旋轉，按加號與減號縮放。"
-    : "可拖曳旋轉，並以滾輪或雙指縮放。";
 ---
 
 <div
@@ -22,7 +18,7 @@ const howTo =
   <canvas
     tabindex="0"
     role="img"
-    aria-label={`${label}。${howTo}`}
+    aria-label={`${label}。可拖曳或按方向鍵旋轉，按加號與減號縮放。`}
     aria-describedby={descriptionId}
   ></canvas>
   <div class="kakeya-static" aria-hidden="true"></div>

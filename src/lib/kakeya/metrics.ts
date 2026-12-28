@@ -95,3 +95,17 @@ export function occupiedShare(
   }
   return total / samples;
 }
+
+/** 細管合起來的體積，占「剛好包住它們的圓球」的比例（0～1）。 */
+export function filledShareOfBall(
+  segments: readonly SegmentInstance[],
+  tubeRadius: number,
+): number {
+  if (segments.length === 0) return 0;
+  const reach = Math.max(
+    ...segments.map(({ center }) => Math.hypot(center.x, center.y, center.z)),
+  );
+  const ball = (4 / 3) * Math.PI * (0.5 + reach) ** 3;
+  const tubes = segments.length * Math.PI * tubeRadius ** 2;
+  return (tubes * occupiedShare(segments, tubeRadius)) / ball;
+}

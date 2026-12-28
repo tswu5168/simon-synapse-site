@@ -14,11 +14,12 @@ export const MODE_PRESETS: Record<KakeyaMode, KakeyaSceneConfig> = {
   immersive: {
     mode: "immersive",
     count: 512,
-    tubeRadius: 0.0045,
+    tubeRadius: 0.0035,
     dispersion: 0.1,
-    rotationSpeed: 0.075,
+    rotationSpeed: 0.08,
     seed: 77,
-    background: 0x02030b,
+    background: 0x0a0c1c,
+    theme: "glow",
   },
   learn: {
     mode: "learn",
@@ -27,7 +28,8 @@ export const MODE_PRESETS: Record<KakeyaMode, KakeyaSceneConfig> = {
     dispersion: 0.3,
     rotationSpeed: 0,
     seed: 21,
-    background: 0x071022,
+    background: 0xf2f2f5,
+    theme: "light",
   },
 };
 

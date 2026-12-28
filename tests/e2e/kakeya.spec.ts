@@ -101,33 +101,26 @@ test("互動科普頁在矮螢幕也能同時看到模型與所有調整桿", as
   }
 });
 
-test("沉浸藝術頁尊重減少動態設定並可隨時暫停", async ({ page }) => {
+test("沉浸藝術頁可換排法與顏色，並尊重減少動態設定", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/kakeya/immersive");
-
   await expect(
     page.getByRole("heading", { level: 1, name: "把無數方向收進一道光" }),
   ).toBeVisible();
-  await expect(page.locator("[data-motion-state]")).toHaveAttribute(
-    "data-motion-state",
-    "靜態模式",
-  );
-  await expect(page.locator("#immersive-toggle")).toHaveAttribute(
-    "aria-pressed",
-    "false",
-  );
+  await expect(page.locator("#toggle-motion")).toBeHidden();
+  await expect(page.locator("#speed-row")).toBeHidden();
+
+  await page.getByText("星雲", { exact: true }).click();
+  await expect(page.getByRole("radio", { name: "星雲" })).toBeChecked();
+  await page.getByText("極光", { exact: true }).click();
+  await expect(page.getByRole("radio", { name: "極光" })).toBeChecked();
 
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.reload();
-  await expect(page.locator("[data-motion-state]")).toHaveAttribute(
-    "data-motion-state",
-    "自動流動",
-  );
-  await page.locator(".kakeya-immersive-stage").dispatchEvent("pointerdown");
-  await expect(page.locator("[data-motion-state]")).toHaveAttribute(
-    "data-motion-state",
-    "已暫停",
-  );
+  const toggle = page.locator("#toggle-motion");
+  await expect(toggle).toHaveText("暫停旋轉");
+  await toggle.click();
+  await expect(toggle).toHaveText("繼續旋轉");
 });
 
 test("數學教學頁以六步驟說明三維掛谷定理", async ({ page }) => {
@@ -140,8 +133,11 @@ test("數學教學頁以六步驟說明三維掛谷定理", async ({ page }) => 
   await expect(page.locator("[data-learn-step]")).toHaveCount(6);
   await expect(page.locator("#learn-progress")).toHaveText("步驟 1／6");
 
+  await expect(page.locator("#learn-count")).toHaveText("1 個");
+
   await page.getByRole("button", { name: "下一步" }).click();
   await expect(page.locator("#learn-progress")).toHaveText("步驟 2／6");
+  await expect(page.locator("#learn-count")).toHaveText("320 個");
   await expect(page.locator('[data-learn-step="2"]')).toBeVisible();
   await expect(page.locator('[data-learn-step="1"]')).toBeHidden();
 
@@ -158,6 +154,13 @@ test("數學教學頁以六步驟說明三維掛谷定理", async ({ page }) => 
   await expect(page.getByTestId("learn-model-note")).toContainText(
     "有限取樣只用來輔助理解",
   );
+
+  await page.getByRole("button", { name: "步驟 4：變細" }).click();
+  await expect(page.locator("#learn-progress")).toHaveText("步驟 4／6");
+  await page.locator("#delta").focus();
+  await page.locator("#delta").press("ArrowLeft");
+  await expect(page.locator("#learn-progress")).toHaveText("步驟 4／6");
+  await expect(page.locator("#delta-output")).toHaveText("長度的 3.8%");
 });
 
 test("三個掛谷頁面都有獨立 SEO 資訊且不載入廣告", async ({ page }) => {
