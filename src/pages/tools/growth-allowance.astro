@@ -1,0 +1,257 @@
+---
+import ExternalLink from "../../components/ExternalLink.astro";
+import { SITE } from "../../config/site";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { absoluteUrl } from "../../lib/seo";
+import "../../styles/growth-allowance.css";
+
+const pathname = "/tools/growth-allowance";
+const title = "成長津貼試算：0～18 歲每月 5000 元，你家孩子領多少";
+const description =
+  "選孩子的出生年月，立刻算出 2027 年起每月領多少現金、多少存進專戶、到 18 歲總共多少。可加多個孩子，附逐年明細。";
+
+const YEARS = Array.from({ length: 21 }, (_, i) => 2028 - i);
+const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
+
+const known = [
+  ["未滿 6 歲", "每月現金 5,000 元"],
+  ["滿 6 歲當月到滿 18 歲當月", "每月現金 2,500 元，另外 2,500 元存進專戶"],
+  ["專戶", "由政府提撥並委外投資，滿 18 歲後才能領，保底是 2 年期定存利率"],
+  ["對象", "規劃不限家庭收入；要有中華民國國籍，並在台灣設有戶籍"],
+  ["育兒津貼", "初步規劃可以同時領，不會互相扣掉"],
+] as const;
+
+const pending = [
+  ["總預算", "立法院還在審 2027 年總預算，通過後才能撥款"],
+  ["申請網站", "衛福部說元旦起開放申請，但還沒公布網站和要準備的文件"],
+  ["第一次入帳日", "還沒公布；預算較晚通過時，1 月份會不會補發也還沒說明"],
+] as const;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "成長津貼試算",
+  description,
+  url: absoluteUrl(pathname),
+  applicationCategory: "FinanceApplication",
+  operatingSystem: "Any",
+  inLanguage: SITE.locale,
+  isAccessibleForFree: true,
+  dateModified: "2026-12-28",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "TWD" },
+  author: { "@type": "Person", name: SITE.author, url: absoluteUrl("/about") },
+};
+---
+
+<BaseLayout title={title} description={description} canonicalPath={pathname} jsonLd={jsonLd}>
+  <article class="ga">
+    <header class="ga-head">
+      <div class="container ga-head-in">
+        <div>
+          <h1>成長津貼試算</h1>
+          <p class="ga-lead">選孩子的出生年月，馬上知道每月領多少、到 18 歲總共多少。</p>
+        </div>
+        <p class="ga-state">
+          <strong>還不能申請</strong>
+          衛福部預計 2027 年 1 月 1 日開放，預算仍在立法院審議。金額可能會變。
+          <span>資料查證到 <time datetime="2026-12-28">2026 年 12 月 28 日</time></span>
+        </p>
+      </div>
+    </header>
+
+    <div class="container">
+      <section class="ga-tool" aria-labelledby="ga-tool-h">
+        <form class="ga-form" id="ga-form" autocomplete="off">
+          <h2 id="ga-tool-h">孩子的出生年月</h2>
+          <div id="ga-kids"></div>
+          <button type="button" id="ga-add">再加一個孩子</button>
+          <p class="ga-privacy">還沒出生的寶寶，選預產期就可以。你選的資料只在這台裝置上計算，不會傳出去，也不會儲存。</p>
+          <noscript><p>試算需要開啟 JavaScript。規則是：未滿 6 歲每月現金 5,000 元；滿 6 歲起每月現金 2,500 元，另外 2,500 元存進專戶。</p></noscript>
+        </form>
+        <div id="ga-sum" role="status"></div>
+        <div id="ga-plans"></div>
+      </section>
+
+      <section class="ga-two" aria-labelledby="ga-book-h">
+        <div>
+          <h2 id="ga-book-h">逐年明細</h2>
+          <p>像存摺一樣，一年一行。</p>
+          <div class="ga-book">
+            <table>
+              <thead><tr><th scope="col">年</th><th scope="col">現金</th><th scope="col">存進專戶</th><th scope="col">現金累計</th></tr></thead>
+              <tbody id="ga-rows"></tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <h2>怎麼算的</h2>
+          <ol class="ga-steps">
+            <li><b>從 2027 年 1 月起算</b>之前的月份不補發。之後才出生的孩子，從出生那個月算起。</li>
+            <li><b>滿 6 歲那個月換算法</b>5,000 元變成一半現金、一半存進專戶。</li>
+            <li><b>算到滿 18 歲那個月</b>專戶只列政府存進去的本金，投資賺的沒有算進去。</li>
+          </ol>
+          <h3>為什麼不是剛好 108 萬</h3>
+          <p>新聞常說從出生領到 18 歲「至少 108 萬元」。衛福部公布的文字是「滿 18 歲當月」也發，照字面算會多 1 個月，所以新生兒在這裡是 108.5 萬元。最後一個月怎麼算，以正式辦法為準。</p>
+          <h3>和「114 萬元」是不同方案</h3>
+          <p>114 萬元出自立法院 2026 年 7 月 24 日三讀的《臺灣兒少成長及未來帳戶條例》。行政院 8 月 17 日決定不副署，這個條例目前沒有施行。本頁算的是行政院編進 2027 年預算、由衛福部公布的方案，兩邊的金額不能相加。</p>
+          <p class="ga-warn"><strong>小心假的申請連結。</strong>正式網站還沒公布，現在收到「成長津貼申請」的簡訊或網址，不要點，也不要填身分證和帳號。有疑問可以打 1957 福利諮詢專線，懷疑是詐騙就打 165。</p>
+        </div>
+      </section>
+
+      <section class="ga-two ga-facts" aria-label="目前進度">
+        <div>
+          <h2>已經公布的</h2>
+          <dl>{known.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        </div>
+        <div>
+          <h2>還沒確定的</h2>
+          <dl>{pending.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        </div>
+      </section>
+
+      <section class="ga-src" aria-labelledby="ga-src-h">
+        <h2 id="ga-src-h">資料來源</h2>
+        <ul>
+          <li><ExternalLink href="https://www.cna.com.tw/news/ahel/202612280088.aspx">中央社：元旦新制，兒少成長津貼撥專戶</ExternalLink>（金額與年齡）</li>
+          <li><ExternalLink href="https://health.ltn.com.tw/article/breakingnews/5685626">自由健康網：兒少成長津貼元旦開放申請</ExternalLink>（申請時間與專戶）</li>
+          <li><ExternalLink href="https://www.bnext.com.tw/article/93679/growth-allowance-2027-application">數位時代：成長津貼怎麼領、怎麼申請</ExternalLink>（預算進度與育兒津貼）</li>
+          <li><ExternalLink href="https://news.tvbs.com.tw/life/4062513">TVBS：2027 成長津貼懶人包</ExternalLink>（國籍與戶籍條件）</li>
+          <li><ExternalLink href="https://www.ey.gov.tw/Page/9277F759E41CCD91/c5cef458-b658-484a-b7bb-e36f2f2a0c31">行政院：不副署《臺灣兒少成長及未來帳戶條例》</ExternalLink></li>
+        </ul>
+        <p>這是{SITE.author}個人製作的試算工具，不是政府網站，也不受理申請。結果僅供參考，實際金額以<ExternalLink href="https://www.mohw.gov.tw/">衛生福利部</ExternalLink>公告為準。頁面文字與程式由 AI 協助製作，詳見<a href="/editorial-policy">編輯政策</a>；發現錯誤請<a href="/contact">告訴我</a>。</p>
+      </section>
+    </div>
+  </article>
+
+  <template id="ga-kid-tpl">
+    <fieldset class="ga-kid">
+      <legend></legend>
+      <label><span>出生年</span>
+        <select data-k="year">{YEARS.map((y) => <option value={y}>{y}（民國 {y - 1911}）</option>)}</select>
+      </label>
+      <label><span>出生月</span>
+        <select data-k="month">{MONTHS.map((m) => <option value={m}>{m} 月</option>)}</select>
+      </label>
+      <button type="button" class="ga-del">移除</button>
+    </fieldset>
+  </template>
+</BaseLayout>
+
+<script>
+  import { fromIndex, planFor, yearlyRows, type Plan } from "../../lib/growth-allowance";
+
+  const MAX = 6;
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const kids = $("ga-kids");
+  const add = $<HTMLButtonElement>("ga-add");
+  const tpl = $("ga-kid-tpl") as unknown as HTMLTemplateElement;
+  const n = (v: number) => v.toLocaleString("en-US");
+  const ym = (i: number) => {
+    const d = fromIndex(i);
+    return `${d.year} 年 ${d.month} 月`;
+  };
+  let touched = false;
+
+  const rowsOf = () => [...kids.querySelectorAll<HTMLElement>(".ga-kid")];
+
+  function addKid(year: number, month: number) {
+    const node = tpl.content.cloneNode(true) as DocumentFragment;
+    node.querySelector<HTMLSelectElement>('[data-k="year"]')!.value = String(year);
+    node.querySelector<HTMLSelectElement>('[data-k="month"]')!.value = String(month);
+    kids.appendChild(node);
+  }
+
+  function bar(p: Plan) {
+    const pct = (i: number) => Math.min(100, Math.max(0, ((i - p.birth) / 216) * 100));
+    const now = pct(p.start);
+    const six = pct(p.turns6);
+    const past = now > 0 ? `<i class="past" style="left:0;width:${now}%"><b>開始前不補發</b></i>` : "";
+    const full = now < six ? `<i class="cash" style="left:${now}%;width:${six - now}%"><b>現金 5,000 元</b></i>` : "";
+    const from = Math.max(now, six);
+    const half = from < 100
+      ? `<i class="fund" style="left:${from}%;width:${100 - from}%"><b>專戶 2,500 元，18 歲領</b></i><i class="cash low" style="left:${from}%;width:${100 - from}%"><b>現金 2,500 元</b></i>`
+      : "";
+    return `<div class="ga-bar" aria-hidden="true">${past}${full}${half}</div>
+      <div class="ga-axis" aria-hidden="true"><span>出生</span><span style="left:${100 / 3}%">6 歲</span><span>18 歲</span></div>`;
+  }
+
+  function planHtml(p: Plan, i: number, many: boolean) {
+    const b = fromIndex(p.birth);
+    const head = `<h3>${many ? `第 ${i + 1} 個孩子，` : ""}${b.year} 年 ${b.month} 月出生</h3>`;
+    if (!p.phases.length) {
+      return `<section class="ga-plan">${head}<p>2027 年 1 月前已經滿 18 歲，不在發放範圍。</p></section>`;
+    }
+    const li = p.phases.map((x) => {
+      const range = x.months === 1 ? ym(x.from) : `${ym(x.from)}到 ${ym(x.to)}`;
+      const pay = x.kind === "full"
+        ? `<b class="c">現金 ${n(x.cashPerMonth)} 元</b>`
+        : `<b class="c">現金 ${n(x.cashPerMonth)} 元</b> <b class="f">專戶 ${n(x.fundPerMonth)} 元</b>`;
+      return `<li><span>${range}，共 ${x.months} 個月</span><span>每月 ${pay}</span></li>`;
+    }).join("");
+    return `<section class="ga-plan">${head}${bar(p)}<ul>${li}</ul></section>`;
+  }
+
+  function render() {
+    const nodes = rowsOf();
+    nodes.forEach((el, i) => {
+      el.querySelector("legend")!.textContent = `第 ${i + 1} 個孩子`;
+      const del = el.querySelector<HTMLButtonElement>(".ga-del")!;
+      del.hidden = nodes.length === 1;
+      del.setAttribute("aria-label", `移除第 ${i + 1} 個孩子`);
+    });
+    add.hidden = nodes.length >= MAX;
+
+    const plans = nodes.map((el) => planFor({
+      year: Number(el.querySelector<HTMLSelectElement>('[data-k="year"]')!.value),
+      month: Number(el.querySelector<HTMLSelectElement>('[data-k="month"]')!.value),
+    }));
+    const many = plans.length > 1;
+    const live = plans.filter((p) => p.phases.length);
+    const cash = plans.reduce((s, p) => s + p.cashTotal, 0);
+    const fund = plans.reduce((s, p) => s + p.fundTotal, 0);
+
+    let lead: string;
+    if (!live.length) {
+      lead = `<p class="ga-big-l">2027 年 1 月前已滿 18 歲</p><p class="ga-big">不在發放範圍</p>`;
+    } else {
+      const first = Math.min(...live.map((p) => p.phases[0].from));
+      const paid = live.filter((p) => p.phases[0].from === first);
+      const month = paid.reduce((s, p) => s + p.phases[0].cashPerMonth, 0);
+      const later = live.length > paid.length ? "（還沒出生的孩子之後再加）" : "";
+      lead = `<p class="ga-big-l">${ym(first)}起，每月領到的現金${later}</p>
+        <p class="ga-big">${n(month)} <small>元</small></p>
+        <dl><div><dt>到 18 歲的現金</dt><dd class="c">${n(cash)} 元</dd></div>
+        <div><dt>滿 18 歲可領的專戶</dt><dd class="f">${n(fund)} 元</dd></div>
+        <div><dt>兩項合計</dt><dd>${n(cash + fund)} 元</dd></div></dl>`;
+    }
+    $("ga-sum").innerHTML = (touched ? "" : `<p class="ga-eg">範例，請改成你家孩子的出生年月</p>`) + lead;
+    $("ga-plans").innerHTML = plans.map((p, i) => planHtml(p, i, many)).join("");
+
+    const rows = yearlyRows(plans);
+    $("ga-rows").innerHTML = rows.length
+      ? rows.map((r) => {
+          const out = r.released.map((x) =>
+            `<tr class="out"><td colspan="4">${many ? `第 ${x.child + 1} 個孩子` : "孩子"}滿 18 歲，專戶本金 ${n(x.amount)} 元可以領</td></tr>`).join("");
+          return `<tr><th scope="row">${r.year}</th><td>${n(r.cash)}</td><td>${r.fund ? n(r.fund) : "0"}</td><td>${n(r.cashSum)}</td></tr>${out}`;
+        }).join("")
+      : `<tr><td colspan="4">沒有可以列出的月份。</td></tr>`;
+  }
+
+  addKid(2023, 5);
+  render();
+  kids.addEventListener("change", () => { touched = true; render(); });
+  kids.addEventListener("click", (e) => {
+    const del = (e.target as HTMLElement).closest(".ga-del");
+    if (!del) return;
+    del.closest(".ga-kid")!.remove();
+    touched = true;
+    render();
+    kids.querySelector("select")?.focus();
+  });
+  add.addEventListener("click", () => {
+    addKid(2020, 1);
+    touched = true;
+    render();
+    rowsOf().at(-1)?.querySelector("select")?.focus();
+  });
+</script>

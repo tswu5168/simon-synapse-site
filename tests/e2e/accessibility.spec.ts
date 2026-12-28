@@ -13,6 +13,7 @@ const auditedRoutes = [
   "/privacy",
   "/404",
   "/ziwei/guide",
+  "/tools/growth-allowance",
   "/ziwei/guide/main-star",
   "/ziwei/guide/birth-time",
 ];

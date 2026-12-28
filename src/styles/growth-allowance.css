@@ -1,0 +1,195 @@
+/* 成長津貼試算。結果區由程式產生，所以樣式放在全域檔並以 .ga 限定範圍 */
+.ga {
+  --fund: #136e4b;
+  padding-block-end: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.ga-head { border-bottom: 1px solid var(--border); background: var(--band); }
+
+.ga-head-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: clamp(1.25rem, 3vw, 3rem);
+  align-items: end;
+  padding-block: clamp(1.75rem, 4vw, 3rem);
+}
+
+.ga h1 { margin-block-end: 0.5rem; font-size: clamp(2.2rem, 1.3rem + 3.6vw, 4rem); }
+.ga h2 { margin-block-end: 0.75rem; font-size: clamp(1.4rem, 1.1rem + 1.1vw, 1.85rem); line-height: 1.3; }
+.ga h3 { margin-block: 1.75rem 0.4rem; font-size: clamp(1.12rem, 1rem + 0.5vw, 1.3rem); }
+
+.ga-lead { margin: 0; font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.25rem); }
+
+.ga-state { margin: 0; border-radius: var(--radius-lg); padding: 1rem 1.25rem; background: #fff; }
+.ga-state strong { display: block; color: var(--magenta); font-size: 1.2em; }
+.ga-state span { display: block; margin-block-start: 0.25rem; color: var(--text-muted); font-size: max(0.92em, 15px); }
+
+/* 試算 */
+.ga-tool {
+  display: grid;
+  grid-template-columns: minmax(18rem, 1fr) minmax(0, 1.5fr);
+  gap: clamp(1.5rem, 3.5vw, 3.5rem);
+  align-items: start;
+  padding-block: clamp(1.75rem, 4vw, 3rem);
+}
+
+.ga-kid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  padding: 0 0 1rem;
+}
+
+.ga-kid legend { padding: 0 0 0.35rem; font-weight: 900; }
+.ga-kid label span { display: block; color: var(--text-muted); font-size: max(0.92em, 15px); }
+
+.ga-kid select {
+  width: 100%;
+  min-height: 3.25rem;
+  border: 2px solid var(--text);
+  border-radius: 8px;
+  padding: 0 0.6rem;
+  color: var(--text);
+  background: #fff;
+  font: inherit;
+  font-size: max(1em, 16px);
+  font-weight: 700;
+}
+
+.ga-kid select:focus-visible { outline: 0.2rem solid var(--focus); outline-offset: 0.2rem; }
+.ga-kid .ga-del {
+  position: absolute;
+  top: -2.5rem;
+  right: 0;
+  border-color: transparent;
+  padding: 0 0.6rem;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.ga [hidden] { display: none; }
+#ga-add { width: 100%; }
+.ga-privacy { margin: 1rem 0 0; color: var(--text-muted); font-size: max(0.95em, 15px); }
+
+#ga-sum { min-width: 0; border-radius: var(--radius-lg); padding: clamp(1.1rem, 2.5vw, 1.75rem); background: var(--band); }
+#ga-sum p { margin: 0; }
+#ga-sum .ga-eg { margin-block-end: 0.6rem; color: var(--magenta); font-weight: 700; }
+#ga-sum .ga-big-l { font-weight: 700; }
+
+#ga-sum .ga-big {
+  font-size: clamp(2.6rem, 1.6rem + 4.6vw, 4.6rem);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.ga-big small { font-size: 0.4em; letter-spacing: 0; }
+#ga-sum dl { margin: 0.9rem 0 0; }
+
+#ga-sum dl div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  border-top: 1px solid #cfcfd8;
+  padding-block: 0.5rem;
+}
+
+#ga-sum dd { margin: 0 0 0 auto; font-size: 1.15em; font-weight: 900; font-variant-numeric: tabular-nums; }
+.ga .c { color: var(--cyan); }
+.ga .f { color: var(--fund); }
+
+#ga-plans { display: grid; grid-column: 1 / -1; gap: 2rem; min-width: 0; }
+.ga-plan h3 { margin-block: 0 0.6rem; }
+
+.ga-bar { position: relative; height: clamp(5.5rem, 9vw, 8.5rem); border-bottom: 2px solid var(--text); }
+
+/* 每一段自己是容器：寬度放得下才直接標字，放不下就看下面的清單 */
+.ga-bar i {
+  position: absolute;
+  bottom: 0;
+  display: flex;
+  height: 100%;
+  overflow: hidden;
+  container-type: inline-size;
+  color: #fff;
+  font-style: normal;
+}
+
+.ga-bar b { display: none; padding: 0.4rem 0.8rem; white-space: nowrap; }
+.ga-bar .past b { align-self: start; margin: 0.4rem; padding: 0 0.4rem; color: var(--text); background: #fff; font-weight: 700; }
+
+@container (min-width: 9.5rem) { .ga-bar .cash b, .ga-bar .past b { display: block; } }
+@container (min-width: 15rem) { .ga-bar .fund b { display: block; } }
+.ga-bar .cash { background: var(--cyan); }
+.ga-bar .low { height: 50%; }
+.ga-bar .fund { bottom: 50%; height: 50%; background: var(--fund); }
+.ga-bar .past { background: repeating-linear-gradient(135deg, #dcdce3 0 4px, #fff 4px 9px); }
+
+.ga-axis { position: relative; height: 1.9rem; color: var(--text-muted); font-size: max(0.92em, 15px); }
+.ga-axis span { position: absolute; left: 0; }
+.ga-axis span:nth-child(2) { transform: translateX(-50%); }
+.ga-axis span:last-child { right: 0; left: auto; }
+
+.ga-plan ul { margin: 0.4rem 0 0; padding: 0; list-style: none; }
+
+.ga-plan li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1.25rem;
+  border-top: 1px solid var(--border);
+  padding-block: 0.55rem;
+}
+
+.ga-plan li b { white-space: nowrap; }
+.ga-plan li b + b { margin-inline-start: 0.5rem; }
+
+/* 說明與存摺 */
+.ga-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.75rem, 4vw, 4rem);
+  align-items: start;
+  border-top: 1px solid var(--border);
+  padding-block: clamp(1.75rem, 4vw, 3rem);
+}
+
+.ga-two p { margin-block: 0 1em; }
+
+.ga-book { border-radius: var(--radius-md); padding: 0.4rem clamp(0.6rem, 2vw, 1.25rem) 0.75rem; background: #edf5f0; }
+.ga-book table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.ga-book th, .ga-book td { border-bottom: 1px solid #b9d3c5; padding: 0.5rem 0.25rem; text-align: end; }
+.ga-book thead th { border-bottom: 2px solid var(--text); }
+.ga-book th:first-child { text-align: start; }
+.ga-book tr:last-child > * { border-bottom: 0; }
+.ga-book .out td { color: var(--fund); font-weight: 700; text-align: start; }
+
+.ga-steps { display: grid; gap: 0.9rem; margin: 0; padding-inline-start: 1.4em; }
+.ga-steps li::marker { font-weight: 900; }
+.ga-steps b { display: block; }
+
+.ga-facts dl { margin: 0; }
+.ga-facts dl div { border-top: 1px solid var(--border); padding-block: 0.7rem; }
+.ga-facts dt { font-weight: 900; }
+.ga-facts dd { margin: 0; }
+.ga .ga-warn { margin-block: 1.75rem 0; border: 2px solid var(--magenta); border-radius: var(--radius-md); padding: 1rem 1.15rem; }
+.ga-warn strong { display: block; color: var(--magenta); }
+
+.ga-src { border-radius: var(--radius-lg); padding: clamp(1.1rem, 2.5vw, 1.75rem); background: var(--band); }
+.ga-src ul { margin: 0 0 1rem; padding-inline-start: 1.3em; }
+.ga-src li { margin-block: 0.35rem; }
+.ga-src p { margin: 0; }
+
+@media (min-width: 56.01rem) {
+  #ga-sum { position: sticky; top: 1rem; }
+}
+
+@media (max-width: 56rem) {
+  .ga-head-in, .ga-tool, .ga-two { grid-template-columns: minmax(0, 1fr); }
+}
