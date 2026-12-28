@@ -55,10 +55,10 @@ test("互動科普頁能調整有限取樣並清楚標示模型限制", async ({
   for (let index = 0; index < 6; index += 1) {
     await tubeRadius.press("ArrowRight");
   }
-  await expect(page.getByTestId("tube-radius-output")).toHaveText("0.015");
+  await expect(page.getByTestId("tube-radius-output")).toHaveText("長度的 3.0%");
 
   const dispersion = page.locator("#dispersion");
-  await expect(dispersion).toHaveAccessibleName("中心分散程度");
+  await expect(dispersion).toHaveAccessibleName("散開程度");
   await dispersion.focus();
   for (let index = 0; index < 16; index += 1) {
     await dispersion.press("ArrowRight");
@@ -72,6 +72,33 @@ test("互動科普頁能調整有限取樣並清楚標示模型限制", async ({
     "data-state",
     /ready|error/,
   );
+});
+
+test("互動科普頁的即時數字與三個小實驗", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/kakeya/interactive");
+  await expect(page.getByTestId("gap-output")).toHaveText("8.6°");
+  await expect(page.getByTestId("share-output")).toHaveText("92%");
+
+  await page.getByRole("button", { name: "加到 512 根" }).click();
+  await expect(page.getByTestId("gap-output")).toHaveText("5.5°");
+  await page.getByRole("button", { name: "全部擠向中心" }).click();
+  await expect(page.getByTestId("share-output")).toHaveText("59%");
+  await page.getByRole("button", { name: "挑一個方向", exact: true }).click();
+  await expect(page.locator("#pick-result")).toHaveText(/^紅線段和黑線差 \d+\.\d°$/);
+
+  await page.getByRole("button", { name: "重設" }).click();
+  await expect(page.getByTestId("direction-count-output")).toHaveText("192 根");
+  await expect(page.locator("#pick-result")).toBeHidden();
+});
+
+test("互動科普頁在矮螢幕也能同時看到模型與所有調整桿", async ({ page }) => {
+  await page.setViewportSize({ width: 1536, height: 639 });
+  await page.goto("/kakeya/interactive");
+  for (const id of ["#ki-stage", "#dispersion", "#pick-direction"]) {
+    const box = await page.locator(id).boundingBox();
+    expect(box!.y + box!.height, id).toBeLessThanOrEqual(639);
+  }
 });
 
 test("沉浸藝術頁尊重減少動態設定並可隨時暫停", async ({ page }) => {

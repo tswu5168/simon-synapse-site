@@ -8,7 +8,8 @@ export const MODE_PRESETS: Record<KakeyaMode, KakeyaSceneConfig> = {
     dispersion: 0.24,
     rotationSpeed: 0.12,
     seed: 42,
-    background: 0x050816,
+    background: 0xf2f2f5,
+    theme: "light",
   },
   immersive: {
     mode: "immersive",

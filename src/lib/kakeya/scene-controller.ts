@@ -25,6 +25,8 @@ export function createKakeyaSceneController(
     reducedMotion: false,
   };
   let currentRotation = 0;
+  let rotationOffset = 0;
+  let resumeFromCurrent = false;
   let frameId = 0;
   let destroyed = false;
 
@@ -45,7 +47,12 @@ export function createKakeyaSceneController(
     }
     frameId = options.requestFrame((time) => {
       frameId = 0;
-      currentRotation = time * 0.001 * config.rotationSpeed;
+      const clock = time * 0.001 * config.rotationSpeed;
+      if (resumeFromCurrent) {
+        rotationOffset = currentRotation - clock;
+        resumeFromCurrent = false;
+      }
+      currentRotation = clock + rotationOffset;
       options.adapter.render(currentRotation);
       scheduleFrame();
     });
@@ -53,7 +60,10 @@ export function createKakeyaSceneController(
 
   const applyRuntime = (patch: Partial<typeof runtime>) => {
     runtime = { ...runtime, ...patch };
-    if (!shouldAnimate(runtime)) cancelScheduledFrame();
+    if (!shouldAnimate(runtime)) {
+      cancelScheduledFrame();
+      resumeFromCurrent = true;
+    }
     scheduleFrame();
   };
 

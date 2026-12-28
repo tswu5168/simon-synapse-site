@@ -75,6 +75,26 @@ describe("createKakeyaSceneController", () => {
     expect(frames.callbacks.size).toBe(1);
   });
 
+  it("continues from the same angle after a pause", () => {
+    const frames = createFrameHarness();
+    const adapter = { rebuild: vi.fn(), render: vi.fn(), dispose: vi.fn() };
+    const controller = createKakeyaSceneController({
+      initial: MODE_PRESETS.interactive,
+      adapter,
+      requestFrame: frames.request,
+      cancelFrame: frames.cancel,
+    });
+    const next = () => [...frames.callbacks.keys()][0];
+
+    frames.run(next(), 1000);
+    controller.setPaused(true);
+    controller.setPaused(false);
+    frames.run(next(), 60_000);
+    expect(adapter.render.mock.lastCall?.[0]).toBeCloseTo(0.12, 10);
+    frames.run(next(), 61_000);
+    expect(adapter.render.mock.lastCall?.[0]).toBeCloseTo(0.24, 10);
+  });
+
   it("keeps reduced-motion mode still and releases resources on destroy", () => {
     const frames = createFrameHarness();
     const adapter = {
