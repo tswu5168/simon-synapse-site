@@ -2,13 +2,14 @@
 import ExternalLink from "../../components/ExternalLink.astro";
 import { SITE } from "../../config/site";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { planFor, RULES } from "../../lib/growth-allowance";
 import { absoluteUrl } from "../../lib/seo";
 import "../../styles/growth-allowance.css";
 
 const pathname = "/tools/growth-allowance";
-const title = "成長津貼試算：0～18 歲每月 5000 元，你家孩子領多少";
+const title = "2027 成長津貼試算：0～18 歲每月 5000 元，各年齡可領多少";
 const description =
-  "選孩子的出生年月，立刻算出 2027 年起每月領多少現金、多少存進專戶、到 18 歲總共多少。可加多個孩子，附逐年明細。";
+  "選孩子的出生年月，算出成長津貼每月領多少現金、多少存專戶、到 18 歲總共多少。附 0～17 歲金額對照表、兩個孩子怎麼算、申請進度。";
 
 const YEARS = Array.from({ length: 21 }, (_, i) => 2028 - i);
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
@@ -27,28 +28,50 @@ const pending = [
   ["第一次入帳日", "還沒公布；預算較晚通過時，1 月份會不會補發也還沒說明"],
 ] as const;
 
+const n = (v: number) => v.toLocaleString("en-US");
+// 2027 年 1 月時的足歲年齡；以 1 月出生計算
+const ages = Array.from({ length: 18 }, (_, age) => {
+  const p = planFor({ year: RULES.startYear - age, month: 1 });
+  return { age, year: RULES.startYear - age, month: p.phases[0].cashPerMonth, cash: p.cashTotal, fund: p.fundTotal };
+});
+const ten = ages[10];
+
+const image = "/images/og/growth-allowance.png";
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "WebApplication",
-  name: "成長津貼試算",
-  description,
-  url: absoluteUrl(pathname),
-  applicationCategory: "FinanceApplication",
-  operatingSystem: "Any",
-  inLanguage: SITE.locale,
-  isAccessibleForFree: true,
-  dateModified: "2026-12-28",
-  offers: { "@type": "Offer", price: "0", priceCurrency: "TWD" },
-  author: { "@type": "Person", name: SITE.author, url: absoluteUrl("/about") },
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      name: "2027 成長津貼試算",
+      description,
+      url: absoluteUrl(pathname),
+      image: absoluteUrl(image),
+      applicationCategory: "FinanceApplication",
+      operatingSystem: "Any",
+      inLanguage: SITE.locale,
+      isAccessibleForFree: true,
+      dateModified: "2026-12-28",
+      offers: { "@type": "Offer", price: "0", priceCurrency: "TWD" },
+      author: { "@type": "Person", name: SITE.author, url: absoluteUrl("/about") },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "首頁", item: absoluteUrl("/") },
+        { "@type": "ListItem", position: 2, name: "成長津貼試算", item: absoluteUrl(pathname) },
+      ],
+    },
+  ],
 };
 ---
 
-<BaseLayout title={title} description={description} canonicalPath={pathname} jsonLd={jsonLd}>
+<BaseLayout title={title} description={description} canonicalPath={pathname} image={image} jsonLd={jsonLd}>
   <article class="ga">
     <header class="ga-head">
       <div class="container ga-head-in">
         <div>
-          <h1>成長津貼試算</h1>
+          <nav class="ga-crumb" aria-label="麵包屑"><a href="/">首頁</a><span aria-hidden="true">/</span><span aria-current="page">成長津貼試算</span></nav>
+          <h1>2027 成長津貼試算</h1>
           <p class="ga-lead">選孩子的出生年月，馬上知道每月領多少、到 18 歲總共多少。</p>
         </div>
         <p class="ga-state">
@@ -100,6 +123,43 @@ const jsonLd = {
         </div>
       </section>
 
+      <section class="ga-two">
+        <div>
+          <h2>各年齡可以領多少</h2>
+          <p>年齡是 2027 年 1 月時的足歲，以 1 月出生計算，領到滿 18 歲。其他月份請用上面的試算。</p>
+          <div class="ga-ages">
+            <table>
+              <thead><tr><th scope="col">年齡</th><th scope="col">每月現金</th><th scope="col">現金總共</th><th scope="col">專戶本金</th></tr></thead>
+              <tbody>
+                {ages.map((a) => (
+                  <tr>
+                    <th scope="row">{a.age === 0 ? "剛出生" : `${a.age} 歲`}</th>
+                    <td>{n(a.month)}</td><td>{n(a.cash)}</td><td>{n(a.fund)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="ga-qa">
+          <h2>家長常問</h2>
+          <h3>孩子已經 10 歲，還能領嗎？</h3>
+          <p>可以，未滿 18 歲都在範圍內。以 2027 年 1 月剛滿 10 歲來算，每月現金 2,500 元，到滿 18 歲現金共 {n(ten.cash)} 元，專戶本金也是 {n(ten.fund)} 元。</p>
+          <h3>兩個孩子怎麼算？</h3>
+          <p>按孩子人數算，不是一戶一份。例如一個 3 歲、一個 10 歲，每月現金是 5,000 加 2,500，共 7,500 元，另外 2,500 元存進 10 歲孩子的專戶。</p>
+          <h3>可以和育兒津貼一起領嗎？</h3>
+          <p>目前的規劃是可以。以未滿 2 歲、符合育兒津貼資格的孩子為例，第 1 名子女育兒津貼 5,000 元加成長津貼 5,000 元，每月共 1 萬元；第 2 名 1 萬 1,000 元；第 3 名以上 1 萬 2,000 元。</p>
+          <h3>成長津貼怎麼申請？</h3>
+          <p>正式辦法還沒公布。目前的規劃是：未滿 6 歲且已有領補助的帳戶，直接匯進原帳戶；6 歲以上由家長上網登記帳戶。</p>
+          <h3>收入高的家庭也能領嗎？</h3>
+          <p>目前公布的內容沒有收入限制。條件是有中華民國國籍，並在台灣設有戶籍。</p>
+          <h3>專戶的錢可以提早領嗎？</h3>
+          <p>公布的內容是滿 18 歲後才能領，沒有提到可以提早領。</p>
+          <h3>以前的月份會補發嗎？</h3>
+          <p>制度從 2027 年 1 月開始，之前的月份不補發。</p>
+        </div>
+      </section>
+
       <section class="ga-two ga-facts" aria-label="目前進度">
         <div>
           <h2>已經公布的</h2>
@@ -117,7 +177,8 @@ const jsonLd = {
           <li><ExternalLink href="https://www.cna.com.tw/news/ahel/202612280088.aspx">中央社：元旦新制，兒少成長津貼撥專戶</ExternalLink>（金額與年齡）</li>
           <li><ExternalLink href="https://health.ltn.com.tw/article/breakingnews/5685626">自由健康網：兒少成長津貼元旦開放申請</ExternalLink>（申請時間與專戶）</li>
           <li><ExternalLink href="https://www.bnext.com.tw/article/93679/growth-allowance-2027-application">數位時代：成長津貼怎麼領、怎麼申請</ExternalLink>（預算進度與育兒津貼）</li>
-          <li><ExternalLink href="https://news.tvbs.com.tw/life/4062513">TVBS：2027 成長津貼懶人包</ExternalLink>（國籍與戶籍條件）</li>
+          <li><ExternalLink href="https://news.tvbs.com.tw/life/4062513">TVBS：2027 成長津貼懶人包</ExternalLink>（國籍、戶籍與育兒津貼併領）</li>
+          <li><ExternalLink href="https://www.storm.mg/lifestyle/11193635">風傳媒：每月 5000 元成長津貼誰能領</ExternalLink>（發放方式與兩個孩子的算法）</li>
           <li><ExternalLink href="https://www.ey.gov.tw/Page/9277F759E41CCD91/c5cef458-b658-484a-b7bb-e36f2f2a0c31">行政院：不副署《臺灣兒少成長及未來帳戶條例》</ExternalLink></li>
         </ul>
         <p>這是{SITE.author}個人製作的試算工具，不是政府網站，也不受理申請。結果僅供參考，實際金額以<ExternalLink href="https://www.mohw.gov.tw/">衛生福利部</ExternalLink>公告為準。頁面文字與程式由 AI 協助製作，詳見<a href="/editorial-policy">編輯政策</a>；發現錯誤請<a href="/contact">告訴我</a>。</p>
@@ -220,8 +281,14 @@ const jsonLd = {
       const paid = live.filter((p) => p.phases[0].from === first);
       const month = paid.reduce((s, p) => s + p.phases[0].cashPerMonth, 0);
       const later = live.length > paid.length ? "（還沒出生的孩子之後再加）" : "";
+      const one = plans.length === 1 ? plans[0] : null;
+      const why = !one ? ""
+        : one.phases[0].kind === "full"
+          ? `<p class="ga-why">這個孩子 ${ym(one.turns6)}滿 6 歲，從那個月起領現金 2,500 元，另外 2,500 元存進專戶。</p>`
+          : `<p class="ga-why">這個孩子${one.turns6 < one.start ? "已經" : `在 ${ym(one.turns6)}`}滿 6 歲，所以領現金 2,500 元，另外 2,500 元存進專戶。</p>`;
       lead = `<p class="ga-big-l">${ym(first)}起，每月領到的現金${later}</p>
         <p class="ga-big">${n(month)} <small>元</small></p>
+        <p class="ga-rule"><mark>未滿 6 歲，每月 5,000 元全部是現金；滿 6 歲後，現金才變成 2,500 元。</mark></p>${why}
         <dl><div><dt>到 18 歲的現金</dt><dd class="c">${n(cash)} 元</dd></div>
         <div><dt>滿 18 歲可領的專戶</dt><dd class="f">${n(fund)} 元</dd></div>
         <div><dt>兩項合計</dt><dd>${n(cash + fund)} 元</dd></div></dl>`;

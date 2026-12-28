@@ -91,6 +91,19 @@
   line-height: 1.15;
 }
 
+#ga-sum .ga-rule { margin-block-start: 0.6rem; font-size: 1.1em; font-weight: 900; line-height: 1.9; }
+
+.ga-rule mark {
+  border-radius: 3px;
+  padding: 0.2em 0.35em;
+  color: var(--text);
+  background: #ffdf66;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+#ga-sum .ga-why { margin-block-start: 0.35rem; }
+
 .ga-big small { font-size: 0.4em; letter-spacing: 0; }
 #ga-sum dl { margin: 0.9rem 0 0; }
 
@@ -165,13 +178,24 @@
 
 .ga-two p { margin-block: 0 1em; }
 
+.ga-crumb { display: flex; gap: 0.6rem; align-items: center; margin-block-end: 0.35rem; color: var(--text-muted); }
+.ga-crumb a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+
+.ga-ages table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.ga-ages th, .ga-ages td { border-bottom: 1px solid var(--border); padding: 0.42rem 0.25rem; text-align: end; white-space: nowrap; }
+.ga-ages thead th { border-bottom: 2px solid var(--text); vertical-align: bottom; }
+.ga-ages th:first-child { text-align: start; }
+/* 滿 6 歲換算法的分界 */
+.ga-ages tbody tr:nth-child(6) > * { border-bottom: 2px solid var(--cyan); }
+.ga-qa h3:first-of-type { margin-block-start: 0; }
+
 .ga-book { border-radius: var(--radius-md); padding: 0.4rem clamp(0.6rem, 2vw, 1.25rem) 0.75rem; background: #edf5f0; }
 .ga-book table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.ga-book th, .ga-book td { border-bottom: 1px solid #b9d3c5; padding: 0.5rem 0.25rem; text-align: end; }
+.ga-book th, .ga-book td { border-bottom: 1px solid #b9d3c5; padding: 0.5rem 0.25rem; text-align: end; white-space: nowrap; }
 .ga-book thead th { border-bottom: 2px solid var(--text); }
 .ga-book th:first-child { text-align: start; }
 .ga-book tr:last-child > * { border-bottom: 0; }
-.ga-book .out td { color: var(--fund); font-weight: 700; text-align: start; }
+.ga-book .out td { white-space: normal; color: var(--fund); font-weight: 700; text-align: start; }
 
 .ga-steps { display: grid; gap: 0.9rem; margin: 0; padding-inline-start: 1.4em; }
 .ga-steps li::marker { font-weight: 900; }

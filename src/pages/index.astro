@@ -86,6 +86,14 @@ const dateLabel = (date: Date) =>
     </div>
   </section>
 
+  <a class="h-tool" href="/tools/growth-allowance">
+    <span class="h-wrap h-tool-in">
+      <strong>2027 成長津貼試算</strong>
+      <span>0～18 歲每月 5,000 元，選出生年月就知道你家孩子領多少。</span>
+      <span class="h-tool-go">開始試算</span>
+    </span>
+  </a>
+
   <div class="h-band">
     <div class="h-wrap h-reading">
       <section class="h-featured" aria-labelledby="featured-heading">
@@ -512,6 +520,39 @@ const dateLabel = (date: Date) =>
   }
 
   /* ----- 文章帶：焦點＋最新 ----- */
+  body.home .h-tool {
+    display: block;
+    color: #fff;
+    background: var(--cyan);
+    text-decoration: none;
+  }
+
+  body.home .h-tool:hover {
+    color: #fff;
+    background: var(--cyan-strong);
+  }
+
+  .h-tool-in {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1.5rem;
+    padding-block: 1.1rem;
+  }
+
+  .h-tool strong {
+    font-size: 1.25em;
+  }
+
+  .h-tool-go {
+    margin-inline-start: auto;
+    border-radius: 8px;
+    padding: 0.45rem 1.1rem;
+    color: var(--cyan);
+    background: #fff;
+    font-weight: 700;
+  }
+
   .h-band {
     background: var(--band);
   }
