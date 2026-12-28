@@ -61,6 +61,7 @@ const jsonLd = {
 
     <div class="container">
       <section class="ga-tool" aria-labelledby="ga-tool-h">
+        <div class="ga-top">
         <form class="ga-form" id="ga-form" autocomplete="off">
           <h2 id="ga-tool-h">孩子的出生年月</h2>
           <div id="ga-kids"></div>
@@ -68,7 +69,8 @@ const jsonLd = {
           <p class="ga-privacy">還沒出生的寶寶，選預產期就可以。你選的資料只在這台裝置上計算，不會傳出去，也不會儲存。</p>
           <noscript><p>試算需要開啟 JavaScript。規則是：未滿 6 歲每月現金 5,000 元；滿 6 歲起每月現金 2,500 元，另外 2,500 元存進專戶。</p></noscript>
         </form>
-        <div id="ga-sum" role="status"></div>
+        <div class="ga-sum-col"><div id="ga-sum" role="status"></div></div>
+        </div>
         <div id="ga-plans"></div>
       </section>
 

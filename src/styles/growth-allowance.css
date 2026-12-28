@@ -25,13 +25,16 @@
 .ga-state span { display: block; margin-block-start: 0.25rem; color: var(--text-muted); font-size: max(0.92em, 15px); }
 
 /* 試算 */
-.ga-tool {
+.ga-tool { padding-block: clamp(1.75rem, 4vw, 3rem); }
+
+.ga-top {
   display: grid;
   grid-template-columns: minmax(18rem, 1fr) minmax(0, 1.5fr);
   gap: clamp(1.5rem, 3.5vw, 3.5rem);
-  align-items: start;
-  padding-block: clamp(1.75rem, 4vw, 3rem);
+  margin-block-end: clamp(1.5rem, 3.5vw, 3rem);
 }
+
+.ga-sum-col { min-width: 0; }
 
 .ga-kid {
   position: relative;
@@ -104,7 +107,7 @@
 .ga .c { color: var(--cyan); }
 .ga .f { color: var(--fund); }
 
-#ga-plans { display: grid; grid-column: 1 / -1; gap: 2rem; min-width: 0; }
+#ga-plans { display: grid; gap: 2rem; }
 .ga-plan h3 { margin-block: 0 0.6rem; }
 
 .ga-bar { position: relative; height: clamp(5.5rem, 9vw, 8.5rem); border-bottom: 2px solid var(--text); }
@@ -186,10 +189,11 @@
 .ga-src li { margin-block: 0.35rem; }
 .ga-src p { margin: 0; }
 
+/* 總計只在表單旁邊這一欄內跟著捲動，不會蓋到下面的長條圖 */
 @media (min-width: 56.01rem) {
   #ga-sum { position: sticky; top: 1rem; }
 }
 
 @media (max-width: 56rem) {
-  .ga-head-in, .ga-tool, .ga-two { grid-template-columns: minmax(0, 1fr); }
+  .ga-head-in, .ga-top, .ga-two { grid-template-columns: minmax(0, 1fr); }
 }
