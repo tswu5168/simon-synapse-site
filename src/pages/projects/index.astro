@@ -23,10 +23,11 @@ const entries = sortNewestFirst(
     <p>共 {entries.length} 個已發布案例。作品頁與案例文章分開呈現，方便查閱方法與實際成果。</p>
   </header>
 
-  <section class="content-section container" aria-label="作品列表">
+  <section class="content-section container" aria-labelledby="works-title">
+    <h2 class="sr-only" id="works-title">作品列表</h2>
     {
       entries.length > 0 ? (
-        <div class="card-grid">
+        <div class="card-grid works">
           {entries.map((entry) => <ProjectCard entry={entry} />)}
         </div>
       ) : (
@@ -35,3 +36,15 @@ const entries = sortNewestFirst(
     }
   </section>
 </BaseLayout>
+
+<style>
+  .works > :global(:first-child:nth-last-child(odd)) {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 64rem) {
+    .works {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

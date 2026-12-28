@@ -60,7 +60,8 @@ test("home displays the seven approved core projects in order", async ({
 }) => {
   await page.goto("/");
   const section = page.locator('section[aria-labelledby="projects-heading"]');
-  await expect(section.locator(".content-card")).toHaveCount(7);
+  await expect(section.locator(".work-card")).toHaveCount(7);
+  await expect(section.locator(".work-card img")).toHaveCount(7);
   await expect(section.locator("h3")).toHaveText([
     "賽腦爺 提示詞最佳話：免費、不存資料的提示詞改寫工具",
     "天紀紫微斗數：開源排盤與免費模型 AI 解盤",
@@ -325,7 +326,7 @@ test("project routes expose six published production entries and all preview dra
     : publishedProjectSlugs;
 
   await page.goto("/projects");
-  await expect(page.locator(".content-card")).toHaveCount(
+  await expect(page.locator(".work-card")).toHaveCount(
     visibleProjectSlugs.length,
   );
 

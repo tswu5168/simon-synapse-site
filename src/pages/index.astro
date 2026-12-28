@@ -632,16 +632,11 @@ const dateLabel = (date: Date) =>
     container-type: inline-size;
   }
 
-  body.home .h-projects .content-card {
-    background: var(--band);
-  }
-
   body.home .content-card .card-meta {
     color: var(--cobalt);
     font-weight: 700;
   }
 
-  body.home .content-card .status,
   body.home .content-card time {
     color: var(--ink-soft);
     font-weight: 400;
@@ -666,7 +661,6 @@ const dateLabel = (date: Date) =>
     background: rgb(35 53 201 / 9%);
   }
 
-  body.home .content-card .card-actions a,
   body.home .content-card .card-link {
     color: var(--cobalt);
     font-weight: 700;
@@ -681,6 +675,11 @@ const dateLabel = (date: Date) =>
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
     gap: 1rem;
+  }
+
+  /* 作品數為奇數時，第一件放大成整列，下面剛好排滿 */
+  .h-project-grid > :global(:first-child:nth-last-child(odd)) {
+    grid-column: 1 / -1;
   }
 
   @media (min-width: 64rem) {
