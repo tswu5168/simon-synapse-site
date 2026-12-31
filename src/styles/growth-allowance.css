@@ -22,7 +22,7 @@
 
 .ga-state { margin: 0; border-radius: var(--radius-lg); padding: 1rem 1.25rem; background: #fff; }
 .ga-state strong { display: block; color: var(--magenta); font-size: 1.2em; }
-.ga-state span { display: block; margin-block-start: 0.25rem; color: var(--text-muted); font-size: max(0.92em, 15px); }
+.ga-state > span { display: block; margin-block-start: 0.25rem; color: var(--text-muted); font-size: max(0.92em, 15px); }
 
 /* 試算 */
 .ga-tool { padding-block: clamp(1.75rem, 4vw, 3rem); }
